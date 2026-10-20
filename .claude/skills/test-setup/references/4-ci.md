@@ -63,7 +63,7 @@ selected target is represented or blocks generation explicitly.
 
 | Engine | Test ownership | Build ownership | Unavailable capability |
 |--------|----------------|-----------------|------------------------|
-| Godot / GDScript | Installed compatible gdUnit4 runner and fresh JUnit output | Exact native export presets with version-matched binary/templates | BLOCKED until runner/templates/native SDKs are configured |
+| Godot / GDScript | Bundled `tests/support/run_tests.gd` (or owner-approved gdUnit4) and fresh JUnit output | Exact native export presets with version-matched binary/templates | BLOCKED until runner/templates/native SDKs are configured |
 | Unity | Actual EditMode/PlayMode native assemblies and results | Committed deterministic argv build script calling verified editor/build methods | BLOCKED until compatible editor, modules, runner and safe licensing exist |
 | Unreal | Compiled game-module Automation tests and parsed results | Committed deterministic argv adapter using verified UBT/UAT/project targets | BLOCKED until native editor/toolchain and trusted runner exist |
 

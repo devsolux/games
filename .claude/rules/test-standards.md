@@ -9,8 +9,8 @@ paths:
 
 - Test naming follows the engine's language — every name says the scenario and
   the expected result:
-  - **Godot (gdUnit4):** file `[system]_[feature]_test.gd`, function
-    `test_[scenario]_[expected]`
+  - **Godot (bundled runner or gdUnit4):** file `[system]_[feature]_test.gd`,
+    function `test_[scenario]_[expected]`
   - **Unity (NUnit):** class `[System]Tests` in a file of the same name, method
     `[Scenario]_[Expected]` in PascalCase
   - **Unreal (Automation):** class `F[System][Scenario]Test` — one per test:
@@ -43,7 +43,27 @@ paths:
 
 ## Examples
 
-**Correct** (proper naming + Arrange/Act/Assert) — Godot, gdUnit4:
+**Correct** (proper naming + Arrange/Act/Assert) — Godot, the bundled runner
+(`tests/unit/health/health_damage_test.gd`, the default; no download):
+
+```gdscript
+extends "res://tests/support/test_case.gd"
+
+func test_take_damage_reduces_health() -> void:
+    # Arrange
+    var health := HealthComponent.new()
+    health.max_health = 100
+    health.current_health = 100
+
+    # Act
+    health.take_damage(25)
+
+    # Assert
+    assert_eq(health.current_health, 75)
+    health.free()  # a Node left alive fails the test as an orphan
+```
+
+Godot, gdUnit4 (optional upgrade, only after the owner approved its download):
 
 ```gdscript
 extends GdUnitTestSuite

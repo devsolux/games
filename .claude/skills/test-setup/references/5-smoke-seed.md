@@ -13,9 +13,11 @@ not a passed check.
 
 An initial native-project test should assert real bootstrap invariants such as
 loading the configured game resources/settings or a defined deterministic rule.
-Use the installed engine test framework and actual compile root. Do not write a
-custom gdUnit4 runner, an `assert(true)` placeholder, or a test that fabricates a
-report merely to satisfy the count gate. Future gameplay stories add tests for
+Use the installed engine test framework and actual compile root. For Godot that
+is the bundled runner by default: `tests/unit/bootstrap/project_bootstrap_test.gd`
+with `extends "res://tests/support/test_case.gd"` (gdUnit4 suites only when the
+owner approved that download). Do not write another runner, an `assert(true)`
+placeholder, or a test that fabricates a report merely to satisfy the count gate. Future gameplay stories add tests for
 the behavior they implement; this skill does not implement the game.
 
 Run available bootstrap tests with `make game-test`, confirming a fresh parsed

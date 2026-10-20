@@ -20,7 +20,7 @@ existing tests. Verify any changed native assembly boundaries.
 # Test Infrastructure
 
 **Engine**: [engine name + version]
-**Test Framework**: [GdUnit4 | Unity Test Framework | UE Automation]
+**Test Framework**: [Bundled GDScript runner (`tests/support/run_tests.gd`) | GdUnit4 (owner-approved) | Unity Test Framework | UE Automation]
 **CI**: `.github/workflows/game-ci.yml`
 **Setup date**: [date]
 
@@ -94,21 +94,70 @@ sign-off records — the completion summary lists it, so it must exist.
 
 #### Godot 4 (`Engine: Godot`)
 
-**Do not write a runner script.** gdUnit4 ships its own command-line runner,
+**Default: the bundled runner, no download.** The framework ships a small
+dependency-free GDScript runner in this skill's `assets/godot/`. Install both
+files unchanged into the game's `tests/support/` (an existing differing copy is
+user work: show the diff and ask, never overwrite it):
+
+```bash
+mkdir -p tests/support
+cp .claude/skills/test-setup/assets/godot/run_tests.gd .claude/skills/test-setup/assets/godot/test_case.gd tests/support/
+```
+
+Configure `project.yaml`:
+
+```yaml
+commands:
+  test: "godot --headless --path . --script res://tests/support/run_tests.gd"
+testing:
+  report: "reports/junit.xml"
+```
+
+The runner discovers `*_test.gd` under `res://tests/unit` and
+`res://tests/integration` in sorted order, runs each `test_*` method on a fresh
+instance (optional `before_each()`/`after_each()`) and writes JUnit XML to
+`reports/junit.xml`. Exit 0 means at least one test ran and none failed, 1 any
+failure, 2 no tests found. A test fails on a failed assertion, on a script error
+logged while it runs (captured with `OS.add_logger`, so a null call cannot
+return a default and pass), or on leaked orphan nodes. A `*_test.gd` that cannot
+load or does not extend the base is a failure, not a skip. Tests write
+`extends "res://tests/support/test_case.gd"` and use `assert_true`,
+`assert_false`, `assert_eq`, `assert_almost_eq`, `add_to_tree` (freed after the
+test), `wait_frames` and `wait_physics_frames`. This behaviour is executed on
+Godot 4.7.2 by `tests/framework/test_godot_runner.py`; `OS.add_logger` is NOT
+SOURCEABLE in `docs/engine-reference/godot/` for other versions, so on another
+pin that test must pass before the runner is trusted. Do not write a different
+runner or edit the installed copy to make a failing test pass.
+
+**Optional upgrade: gdUnit4, only after the owner approves the download.**
+gdUnit4 is a third-party addon that must be downloaded. Present the exact pinned
+release, source and license and ask the owner; without an explicit yes, keep the
+bundled runner and download nothing. Switching replaces `commands.test` and
+`testing.report` and ports each `*_test.gd` to `GdUnitTestSuite`; never run both
+runners over the same files. The guidance below is source-checked and verified
+on Godot 4.6 (4.6.1 / gdUnit4 6.1.3), not yet re-verified for 4.7.
+
+Do not write a runner script for gdUnit4: it ships its own command-line runner,
 `res://addons/gdUnit4/bin/GdUnitCmdTool.gd` (capital U). Pin the approved compatible
 runner release, retain its license, and read that version's supported options.
-For the source-checked Godot 4.6.1 / gdUnit4 6.1.3 GDScript example (verified on
-4.6; not yet re-verified for 4.7), configure `commands.test` with this direct
-noninteractive invocation:
+For the source-checked GDScript example, configure `commands.test` with this
+direct noninteractive invocation:
 
 ```bash
 godot --headless --path . --script res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode -rd res://reports
 ```
 
-`game-test` already performs one headless editor import before the configured
-test command, rebuilding a fresh checkout's `.godot/` class cache. Do not add
-a duplicate import to `commands.test`. If diagnosing the runner directly outside
-that wrapper, import once first with `godot --headless --path . --editor --import`.
+The gdUnit4 runner explicitly supports `--ignoreHeadlessMode` and `-rd`. Set
+`testing.report` to the actual fresh JUnit XML glob it emits under `reports/`
+(for example `reports/**/*.xml` after inspecting the output). gdUnit4's nonzero
+orphan-node warning fails the gate: repair the leak instead of mapping its exit
+code to success.
+
+**Both runners:** `game-test` already performs one headless editor import before
+the configured test command, rebuilding a fresh checkout's `.godot/` class cache.
+Do not add a duplicate import to `commands.test`. If diagnosing the runner
+directly outside that wrapper, import once first with
+`godot --headless --path . --editor --import`.
 
 Omit both `-d`/`--debug` and `--remote-debug` for unattended tests. Godot's local
 interactive debugger is enabled by `-d`; its default empty debug URI creates no
@@ -116,24 +165,20 @@ debugger. An intentionally unreachable remote port emits engine errors and is
 incompatible with the required error-log gate. Do not suppress those errors,
 filter the log, or weaken `ENGINE_ERRORS` to make a successful run look clean.
 
-The runner explicitly supports `--ignoreHeadlessMode` and `-rd`; headless tests
-must cover deterministic logic/resource behavior. UI/InputEvent behavior needs
-the separately provisioned visible/native path and retained runtime evidence.
-Set `testing.report` to the actual fresh JUnit XML glob emitted under `reports/`
-(for example `reports/**/*.xml` after inspecting the output). A missing report,
-zero executed tests, a script error, or any nonzero runner exit fails the gate.
-This includes gdUnit4's nonzero orphan-node warning: repair the leak instead of
-mapping its exit code to success.
+Headless tests must cover deterministic logic/resource behavior. UI/InputEvent
+behavior needs the separately provisioned visible/native path and retained
+runtime evidence. A missing report, zero executed tests, a script error, or any
+nonzero runner exit fails the gate.
 
-Sources for this invocation are [gdUnit4 6.1.3's CLI runner](https://github.com/godot-gdunit-labs/gdUnit4/blob/v6.1.3/addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd),
+Sources for the gdUnit4 invocation are [gdUnit4 6.1.3's CLI runner](https://github.com/godot-gdunit-labs/gdUnit4/blob/v6.1.3/addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd),
 [Godot 4.6's CLI reference](https://docs.godotengine.org/en/4.6/tutorials/editor/command_line_tutorial.html),
 and [Godot 4.6.1's debugger initialization](https://github.com/godotengine/godot/blob/4.6.1-stable/core/debugger/engine_debugger.cpp).
 For a 4.7 pin, `docs/engine-reference/godot/current-best-practices.md` records the
 4.7 CLI options used here as unchanged from 4.6 and gdUnit4 compatibility with 4.7
 as NOT SOURCEABLE: treat the pair as unverified until it is executed on 4.7.
 These establish supported configuration, not an executed result for the user's
-game. Run the installed pair through `make game-test` and retain the actual
-nonempty report/log evidence before marking the setup verified.
+game. Whichever runner is installed, run it through `make game-test` and retain
+the actual nonempty report/log evidence before marking the setup verified.
 
 Create `tests/unit/.gdignore_placeholder` with content:
 `# Unit tests go here — one subdirectory per system (e.g., tests/unit/combat/)`
@@ -141,7 +186,11 @@ Create `tests/unit/.gdignore_placeholder` with content:
 Create `tests/integration/.gdignore_placeholder` with content:
 `# Integration tests go here — one subdirectory per system`
 
-Note in the README: **Installing the approved GdUnit4 release**
+Note in the README's **Running Tests**: `make game-test`, or directly
+`godot --headless --path . --script res://tests/support/run_tests.gd` after one
+import; report at `reports/junit.xml`; exit 0 pass, 1 failure, 2 no tests.
+
+Only when the owner approved the gdUnit4 download, note instead: **Installing the approved GdUnit4 release**
 ```
 1. Select the approved, engine-compatible pinned GdUnit4 release; do not install an unreviewed floating latest version
 2. Enable the plugin: Project → Project Settings → Plugins → GdUnit4 ✓

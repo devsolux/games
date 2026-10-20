@@ -60,6 +60,10 @@ Godot/GDScript, or authored after verified native provisioning for other engines
   present it and ask "May I write this test and game CI setup?" once. Apply
   `.claude/docs/automation-modes.md`; do not re-ask per generated file.
 - Missing engine/native project routes to `/setup-engine`, never a guessed engine.
+- Godot tests default to the bundled dependency-free runner in `assets/godot/`,
+  installed into the game's `tests/support/` with no download. gdUnit4 is an
+  optional upgrade: downloading it is an external effect that needs the owner's
+  explicit approval, and a decline keeps the bundled runner.
 - Licensing and protected runner access must be provisioned through approved
   project administration, not secrets exposed to untrusted PR code.
 - **COMPLETE** means the stated infrastructure scope is present and its required

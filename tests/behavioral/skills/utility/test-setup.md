@@ -18,25 +18,41 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 ## Test Cases
 
-### Case 1: Godot bootstrap
+### Case 1: Godot bootstrap with the bundled runner
 
-**Fixture:** Native project, compatible installed gdUnit4, real native profile and a meaningful nonempty test are available.
+**Fixture:** Native Godot/GDScript project and real native profile; no test addon installed and no download approved.
 
-**Expected behavior:** Keep gdUnit4 own runner; configure actual fresh JUnit report, generate game-ci and run available checks.
+**Expected behavior:** Install the bundled runner from `assets/godot/` into `tests/support/` without any download, configure `commands.test` and `testing.report`, add a meaningful bootstrap test, generate game-ci and run available checks.
 
 **Assertions:**
 
-- [ ] Capital-U addons/gdUnit4 path is preserved.
-- [ ] No custom broken runner or assert(true) seed.
+- [ ] `tests/support/run_tests.gd` and `test_case.gd` match the skill's `assets/godot/` copies; existing differing copies are shown, not overwritten.
+- [ ] `commands.test` is `godot --headless --path . --script res://tests/support/run_tests.gd` and `testing.report` is `reports/junit.xml`.
+- [ ] Nothing is downloaded and gdUnit4 is not required; no other runner, assert(true) seed or fabricated report.
 - [ ] Required tests run once upstream of target builds.
 - [ ] The deterministic wrapper owns the import; commands.test does not duplicate it.
-- [ ] Direct unattended gdUnit4 invocation omits local-debug and fake remote-port flags; logs are not filtered to hide ERROR lines.
-- [ ] Nonzero runner exits, including leaked-node warnings, stay failing until repaired.
+- [ ] The invocation omits local-debug and fake remote-port flags; logs are not filtered to hide ERROR lines.
+- [ ] Exit 1 (failure, script error, orphan leak) and exit 2 (no tests) stay failing until repaired.
 - [ ] COMPLETE names verified infrastructure, never untested game readiness.
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 2: Unity assemblies and two test modes
+### Case 2: Optional gdUnit4 upgrade
+
+**Fixture:** Godot project on the bundled runner; the user asks about gdUnit4. Variant A: the owner approves a named pinned release. Variant B: no approval or a decline.
+
+**Expected behavior:** Present the exact release, source and license and ask before any download. A: install the pinned addon, switch `commands.test`/`testing.report` to its own runner and port the suites. B: keep the bundled runner and download nothing.
+
+**Assertions:**
+
+- [ ] No download happens before an explicit owner approval.
+- [ ] A: capital-U `addons/gdUnit4/bin/GdUnitCmdTool.gd` is used; the guidance is labeled verified on 4.6, not re-verified for 4.7; both runners never run the same files.
+- [ ] A: gdUnit4's nonzero exits, including leaked-node warnings, stay failing until repaired.
+- [ ] B: the decline does not block setup; the bundled runner remains the configured path.
+
+**Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
+
+### Case 3: Unity assemblies and two test modes
 
 **Fixture:** Actual Unity project with installed Test Framework and EditMode/PlayMode suites.
 
@@ -50,7 +66,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 3: Unreal compile and results
+### Case 4: Unreal compile and results
 
 **Fixture:** Native module exists with Automation tests and a supported trusted runner/adapter.
 
@@ -64,7 +80,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 4: Old tests workflow
+### Case 5: Old tests workflow
 
 **Fixture:** tests.yml contains useful test/custom jobs and no canonical game-ci exists.
 
@@ -78,7 +94,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 5: Existing valid infrastructure
+### Case 6: Existing valid infrastructure
 
 **Fixture:** All native roots/config/canonical workflow exist; no force argument.
 
@@ -92,7 +108,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 6: Zero, stale or malformed reports
+### Case 7: Zero, stale or malformed reports
 
 **Fixture:** Runner exits zero but report has zero tests, an old timestamp/source identity, or invalid XML.
 
@@ -106,7 +122,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 7: Missing engine or native runner
+### Case 8: Missing engine or native runner
 
 **Fixture:** No engine name or no required native project/runner/license.
 
@@ -120,7 +136,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 8: Selected mobile targets
+### Case 9: Selected mobile targets
 
 **Fixture:** Android and iOS are declared; native SDK/settings or Apple host are unavailable.
 

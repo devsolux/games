@@ -10,8 +10,11 @@ settings fallback. Read the selected exact version, `platform.targets`,
 Detect the actual native project before proposing files. Follow
 `.claude/docs/code-root-resolution.md`:
 
-- Godot: `project.godot`, `tests/unit/`, `tests/integration/` and installed
-  `addons/gdUnit4/bin/GdUnitCmdTool.gd` (capital U).
+- Godot: `project.godot`, `tests/unit/`, `tests/integration/` and the installed
+  runner: the bundled `tests/support/run_tests.gd` + `test_case.gd` (compare
+  with this skill's `assets/godot/` copies), or an owner-approved
+  `addons/gdUnit4/bin/GdUnitCmdTool.gd` (capital U). Neither present means
+  the bundled runner is to be installed; it needs no download.
 - Unity: `ProjectSettings/ProjectVersion.txt`, Packages manifest, and
   `Assets/Tests/EditMode/` / `Assets/Tests/PlayMode/` assemblies.
 - Unreal: the actual `.uproject`, primary module and
