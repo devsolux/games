@@ -13,7 +13,7 @@ framework. It is self-contained and separate from any game project.
 | `agents/[tier]/[name].md` | Behavioral spec for an agent — 5 or more test cases + protocol compliance assertions. |
 | `templates/skill-test-spec.md` | Template for writing new skill spec files. |
 | `templates/agent-test-spec.md` | Template for writing new agent spec files. |
-| `results/` | Written by `/skill-test spec` when results are saved. Not gitignored — add it to `.gitignore` to keep results out of commits. |
+| `results/` | Written by `/skill-test spec` when results are saved. Gitignored (`tests/behavioral/results/` in the root `.gitignore`), so saved results stay out of commits. |
 
 ## Path conventions
 

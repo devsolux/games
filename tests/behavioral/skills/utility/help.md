@@ -121,6 +121,45 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
+### Case 9: Configuration does not resolve
+
+**Fixture:** A: the config block prints `CONFIG ERROR` for an invalid `project.yaml` enum. B: it prints the runtime-unavailable `CONFIG ERROR`. C: no config block rendered.
+
+**Expected behavior:** Report the error (or the missing block) and route to the repair — `make install` for B, `python3 tools/games_cli.py validate` then fix and re-run `/help` for A and C — with a BLOCKED verdict.
+
+**Assertions:**
+
+- [ ] No documented default (`minimal`, Concept or any other) is assumed to pick a phase, path or next skill.
+- [ ] The repair is the single next step; no file is written.
+
+**Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
+
+### Case 10: Minimal path, every story complete
+
+**Fixture:** `workflow: minimal`; all stories Complete; no `production/vertical-slices/` report.
+
+**Expected behavior:** Say the build order is done and offer the ways on, naming `/vertical-slice` as an optional way to play and record the complete loop.
+
+**Assertions:**
+
+- [ ] `/vertical-slice` is presented as optional, never as required or a blocker, and is not offered while unfinished stories remain.
+- [ ] A PRESENT slice-report row is described as a report on disk, not a verified target.
+
+**Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
+
+### Case 11: Polish playtest count per tier
+
+**Fixture:** Stage Polish; one report in `production/qa/playtests/`; run once at `workflow: standard` and once at `full`.
+
+**Expected behavior:** Standard reports the playtest step Complete; full reports it Incomplete, two short of the three the polish gate needs.
+
+**Assertions:**
+
+- [ ] The `count=` on the PRESENT row is compared against the tier's count, not only the catalog floor.
+- [ ] No second Glob pass re-derives the count.
+
+**Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
+
 ## Protocol Compliance
 
 - [ ] Existing scope and approvals are reused; unresolved material authority remains with the game owner.

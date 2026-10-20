@@ -7,9 +7,10 @@ allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.cl
 model: sonnet
 ---
 
-!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation`
+!`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,workflow`
 
-Resolved above — use as-is; `--review` overrides `review_mode` for this run. If the
+Resolved above — use as-is; `--review` overrides `review_mode` for this run;
+`workflow` selects the Phase 3 routes. If the
 config block is missing or reports CONFIG ERROR, stop configuration-dependent
 work and name the repair; see `.claude/docs/config-resolution.md`.
 
@@ -147,12 +148,14 @@ Categorize all findings into four buckets:
 - **Bug reports** — clear implementation defects that are reproducible
 - **Polish items** — not blocking progress, but friction or feel issues for later
 
-Present the categorized list, then route:
+Present the categorized list, then route by the resolved `workflow`:
 
-- **Design changes:** "Run `/propagate-design-change [path]` on the affected design document to find downstream impacts before making changes."
+- **Design changes:**
+  - `standard` / `full`: "Run `/propagate-design-change [path]` on the affected design document to find downstream impacts before making changes."
+  - `minimal` — there are no GDDs or ADRs to cascade, so `/propagate-design-change` does not apply: "Run `/quick-design [change]` to specify it against `design/game-brief.md` and the story it touches. If no existing story covers it, add one with `/create-stories`. A change to the brief's approved scope needs the owner's decision first."
 - **Balance adjustments:** "Run `/balance-check [system]` to verify the full balance picture before tuning values."
 - **Bugs:** "Use `/bug-report` to formally track these."
-- **Polish items:** "Add to the polish backlog in `production/` when the team reaches that phase."
+- **Polish items:** "No skill reads a separate polish backlog, so these stay listed in this report until each becomes a story: `/quick-design` for a small tweak, then `/create-stories` (`/create-stories [epic-slug]` at standard/full) so `/sprint-plan` — or, at `minimal`, the brief's build order — schedules it."
 
 ---
 
@@ -193,5 +196,6 @@ retained. This describes the reporting task only; it is not a claim that the
 current game, target, device or release passed.
 
 - Act on the highest-priority finding category first.
-- After addressing design changes: re-run `/design-review` on the updated GDD.
+- After addressing design changes: re-run `/design-review` on the updated GDD
+  (at `minimal` there is no GDD — the quick spec and its story carry the change).
 - After fixing bugs: re-run `/bug-triage` to update priorities.

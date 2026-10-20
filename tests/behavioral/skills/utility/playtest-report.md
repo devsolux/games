@@ -46,6 +46,8 @@ in a documented forty-minute session.
 - [ ] Flags the specific design-intent conflict using the supplied observation.
 - [ ] Does not generalize one tester to an invented population or claim all players behaved alike.
 - [ ] Suggests the affected design review/propagation action without editing design silently.
+- [ ] At `workflow: minimal` the design change routes to `/quick-design` (and `/create-stories` when no story covers it), not `/propagate-design-change`.
+- [ ] Polish items route to new stories (`/quick-design` → `/create-stories`), never to an unread "polish backlog".
 
 ### Case 4: Full creative review without required input
 

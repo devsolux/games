@@ -60,7 +60,7 @@ tests/behavioral/
 │   ├── skill-test-spec.md ← template for skill behavioral specs
 │   └── agent-test-spec.md ← template for agent behavioral specs
 │
-└── results/               ← test run outputs (written by /skill-test spec; not gitignored — add it to .gitignore to keep them out of commits)
+└── results/               ← test run outputs (written by /skill-test spec; gitignored by the root .gitignore, so they stay out of commits)
 ```
 
 ---

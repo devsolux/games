@@ -171,8 +171,12 @@ changes it any time). At `minimal`, use this delivery path:
    story files own status and acceptance.
 5. `/dev-story` then `/story-done`, story by story, using current execution and
    observation evidence. `/story-done` names the next story.
-6. `/vertical-slice` -- build and play the complete loop in the canonical engine
-   project, then verify every selected native/device target before claiming it.
+6. Optional, after the stories: `/vertical-slice` -- validates one complete loop
+   built from those same stories (through `/dev-story` and `/story-done`) in the
+   canonical engine project and records an actual playthrough in
+   `production/vertical-slices/<slug>/REPORT.md`. `/help` offers it once every
+   story is Complete. Each selected native/device target is still verified
+   separately before it is claimed.
 
 This route does not require formal `/gate-check` phase reviews, so a stage
 that stays at Concept is expected. Every skill is still available at any tier.
@@ -663,23 +667,27 @@ Vertical Slice that proves the core loop is fun.
 ### Phase 4 Pipeline
 
 ```
-/ux-design  -->  /vertical-slice  -->  /create-epics  -->  /create-stories  -->  /sprint-plan
-    |                   |                   |                   |                       |
-    v                   v                   v                   v                       v
-  UX specs       Production-quality   Epic files in       Story files in          First sprint with
-  design/ux/     end-to-end build     production/         production/             prioritized stories
-                 in engine source     epics/*/EPIC.md     epics/*/story-*.md      production/sprints/
-                 PROCEED/PIVOT/KILL   (one per module)    (one per behaviour)     sprint-*.md
-    |                                                          |
-    v                                                          v
- /ux-review                                             /story-readiness
- (validates specs                                       (validates each story
-  before epics)                                          before pickup)
-                                                               |
-                                                               v
-                                                           /dev-story
-                                                         (implements the story,
-                                                          routes to right agent)
+/ux-design  ---->  /create-epics  ---->  /create-stories  ---->  /sprint-plan  ---->  /vertical-slice
+    |                  |                     |                       |                    |
+    v                  v                     v                       v                    v
+  UX specs         Epic files in         Story files in          First sprint with    Runs the slice's
+  design/ux/       production/           production/             prioritized stories  existing stories
+                   epics/*/EPIC.md       epics/*/story-*.md      production/sprints/  via /dev-story +
+                   (one per module)      (one per behaviour)     sprint-*.md          /story-done; played
+                                                                                      loop report in
+                                                                                      production/vertical-
+                                                                                      slices/[slug]/
+                                                                                      PROCEED/PIVOT/KILL
+    |                                        |
+    v                                        v
+ /ux-review                              /story-readiness
+ (validates specs                        (validates each story
+  before epics)                           before pickup)
+                                             |
+                                             v
+                                         /dev-story
+                                         (implements the story,
+                                          routes to right agent)
 ```
 
 ### Step 4.1: UX Specs for Key Screens
@@ -727,39 +735,7 @@ dialogue box, etc.) with animation and sound standards.
 Validates UX specs for GDD alignment and accessibility tier compliance.
 Produces APPROVED / NEEDS REVISION / MAJOR REVISION NEEDED verdict.
 
-### Step 4.2: Build the Vertical Slice
-
-The vertical slice is the production-quality proof that you can build the full
-game loop end-to-end before committing to full Production.
-
-```
-/vertical-slice
-```
-
-**What it proves:** Does a player, starting from nothing, experience the core
-fantasy within a few minutes, without developer guidance?
-
-**What it builds:** A near-production-quality playable build covering at least
-one complete [start → challenge → resolution] cycle. Uses real architecture
-layers, real naming conventions, no hardcoded values — but not final art or
-audio. Keep the implementation in the canonical engine source and reuse it
-for the next stories. A separate concept experiment can inform this work;
-its report alone does not establish production build or native readiness.
-
-**Note on concept prototyping:** If you ran `/prototype` in Phase 1 (Concept),
-its actual playthrough findings inform the slice. A completed prototype file
-alone does not prove fun or execution. The vertical slice establishes whether
-the full loop works in the real engine project. If you skipped the
-concept prototype, now is a reasonable time to run one first before investing
-in the full slice.
-
-**Verdict:** The vertical slice produces a PROCEED / PIVOT / KILL verdict, or
-NOT ASSESSED while nobody has played it through.
-- **PROCEED** → move to Step 4.3 (epics and stories)
-- **PIVOT** → revise affected GDDs with `/design-system [mechanic]`, then re-run `/vertical-slice`
-- **KILL** → return to `/brainstorm` with what you learned
-
-### Step 4.3: Create Epics and Stories From Design Artifacts
+### Step 4.2: Create Epics and Stories From Design Artifacts
 
 ```
 /create-epics layer: foundation
@@ -780,7 +756,7 @@ implementable story files in `production/epics/[slug]/`. Each story embeds:
 Once stories exist, run `/dev-story [story-path]` to implement one — it routes
 automatically to the correct programmer agent.
 
-### Step 4.4: Validate Stories Before Pickup
+### Step 4.3: Validate Stories Before Pickup
 
 ```
 /story-readiness production/epics/combat/story-combat-damage-calc.md
@@ -789,7 +765,7 @@ automatically to the correct programmer agent.
 Checks: Design completeness, Architecture coverage, Scope clarity, Definition
 of Done. Verdict: READY / NEEDS WORK / BLOCKED / NOT ASSESSED.
 
-### Step 4.5: Effort Estimation
+### Step 4.4: Effort Estimation
 
 ```
 /estimate production/epics/combat/story-combat-damage-calc.md
@@ -797,7 +773,7 @@ of Done. Verdict: READY / NEEDS WORK / BLOCKED / NOT ASSESSED.
 
 Provides effort estimates with risk assessment.
 
-### Step 4.6: Plan Your First Sprint
+### Step 4.5: Plan Your First Sprint
 
 ```
 /sprint-plan new
@@ -810,18 +786,50 @@ Provides effort estimates with risk assessment.
 - Creates `production/sprints/sprint-001.md`
 - Populates `production/sprint-status.yaml` (machine-readable story tracking)
 
-### Step 4.7: Vertical Slice
+### Step 4.6: Build the Vertical Slice
 
-Before advancing to Production, build and playtest a Vertical Slice:
+The vertical slice is the production-quality proof that the full game loop works
+end-to-end in the real engine project before Production. It does not re-plan:
+it takes the existing approved stories (Step 4.2) that implement one complete
+[start → challenge → resolution] loop and runs them through `/dev-story` and
+`/story-done`. `/create-stories` runs again only for a missing decomposition of
+approved requirements.
 
-- One complete end-to-end core loop, playable from start to finish
-- Representative quality (not placeholder everything)
-- Played unguided in at least 1 documented session (3+ recommended)
-- Playtest report written (`/playtest-report`)
+```
+/vertical-slice
+```
 
-Use `/vertical-slice` to integrate the complete loop in the canonical engine
-project and retain its test, build, artifact and playthrough evidence. The
-production gate requires this at every workflow tier. A skipped or unplayed
+**What it proves:** Does a player, starting from nothing, experience the core
+fantasy within a few minutes, without developer guidance?
+
+**What it builds:** The slice stories' real source, scenes and tests in the
+canonical engine project — production naming, architecture and error handling,
+no hardcoded values, but not final art or audio. Nothing goes under
+`prototypes/`; the code stays and the next stories extend it.
+
+**What it records:** `production/vertical-slices/<slug>/REPORT.md` and its row
+in `production/vertical-slices/index.md` — story IDs, source paths, current
+test/build/artifact evidence and at least one actual, unguided, documented
+playthrough (write it with `/playtest-report`; more sessions improve
+confidence). Retained screenshots go under `production/qa/evidence/<slug>/`.
+
+**Note on concept prototyping:** If you ran `/prototype` in Phase 1 (Concept),
+its actual playthrough findings inform the slice. A completed prototype file
+alone does not prove fun or execution. If you skipped the concept prototype
+and the mechanic is high-risk, run one before building the slice stories.
+
+**Verdict:** PROCEED / PIVOT / KILL, or NOT ASSESSED while nobody has played it
+through.
+- **PROCEED** → keep the implementation, continue with the next approved
+  stories, and run the Phase 4 gate
+- **PIVOT** → what worked and failed is recorded in
+  `production/vertical-slices/<slug>/PIVOT-NOTE.md`; revise affected GDDs with
+  `/design-system [mechanic]`, update the affected stories, then re-run
+  `/vertical-slice` on the same project
+- **KILL** → the decision is recorded in the report; return to `/brainstorm`
+  with what you learned
+
+The production gate requires this at every workflow tier. A skipped or unplayed
 slice is NOT ASSESSED; a broken or failed slice blocks advancement. A separate
 throwaway experiment cannot stand in for the actual game build.
 
@@ -1049,19 +1057,21 @@ performance, balance, accessibility, audio, visual polish, and playtesting.
 ### Phase 6 Pipeline
 
 ```
-/perf-profile  -->  /balance-check  -->  /asset-audit  -->  /playtest-report (x3)
+/perf-profile  -->  /balance-check  -->  /asset-audit  -->  /playtest-report (1+; 3 at full)
        |                  |                    |                    |
        v                  v                    v                    v
-  Profile CPU/GPU    Analyze formulas     Verify naming,      Cover: new player,
-  memory, optimize   and data for         formats, sizes      mid-game, difficulty
-  bottlenecks        broken progressions                      curve
+  Profile CPU/GPU    Analyze formulas     Verify naming,      At full, cover: new
+  memory, optimize   and data for         formats, sizes      player, mid-game,
+  bottlenecks        broken progressions                      difficulty curve
 
   /tech-debt  -->  /team-polish
        |                |
        v                v
   Track and        Coordinated pass:
-  prioritize       performance + art +
-  debt items       audio + UX + QA
+  prioritize       performance + art by
+  debt items       default; + audio, QA,
+                   engine at larger
+                   team.size
 
   /security-audit  -->  /localize qa  -->  /release-checklist  -->  /changelog
                         (per language)                           + /patch-notes
@@ -1097,16 +1107,21 @@ degenerate strategies, and economy imbalances.
 Verifies naming conventions, file format standards, and size budgets across
 all assets.
 
-### Step 6.4: Playtesting (Required: 3 Sessions)
+### Step 6.4: Playtesting (Required: 1 Session; 3 at Full)
 
 ```
 /playtest-report
 ```
 
-Generates structured playtest reports. Three sessions are required, covering:
+Generates structured playtest reports. The Production → Polish gate needs at
+least one documented playtest of the current candidate at `standard`; at
+`full` it needs three, covering:
 - New player experience
 - Mid-game systems
 - Difficulty curve
+
+Extra sessions are still recommended at `standard`. See
+`.claude/skills/gate-check/references/gate-polish.md`.
 
 ### Step 6.5: Technical Debt Assessment
 
@@ -1123,15 +1138,30 @@ missing tests, and outdated dependencies. Each item categorized and prioritized.
 /team-polish "combat system"
 ```
 
-Coordinates 4 specialists in parallel:
-1. Performance optimization (performance-analyst lists the optimisations; a
-   programmer in the active set implements them — at `team.size: individual`,
-   where none is active, the list is handed to `/dev-story`)
-2. Visual polish (technical-artist)
-3. Audio polish (sound-designer)
-4. Feel/juice (gameplay-programmer + technical-artist)
+Which agents run is set by `team.size`, and the run opens by announcing the
+active set and the agents it will not spawn:
 
-You set priorities; the team executes with your approval at each step.
+- **`individual`** (the default at every rigor except `full`): 2 agents —
+  `performance-analyst` profiles the area and writes the prioritized
+  optimisation list, and `technical-artist` handles rendering-side items and
+  visual polish (VFX, shaders, screen shake and other juice). No programmer is
+  active, so the list's programmer items are handed to `/dev-story`; audio
+  polish and QA hardening are only consulted through these two, not run, so the
+  result is NOT ASSESSED (or NEEDS MORE WORK for a known problem), never READY
+  FOR RELEASE.
+- **`small`**: adds `sound-designer` (audio polish), `qa-tester` (edge-case,
+  soak, stress and regression hardening) and `engine-programmer` (engine-level
+  items from the list), plus `tools-programmer` when profiling traces a cause
+  to a content authoring tool.
+- **`studio`** (the `full` default): the `small` set plus an adversarial
+  hardening pass, where qa-tester looks for how the polished feature breaks.
+
+Visual and audio polish run in parallel with the optimisation phase. An item
+owned by a programmer the pipeline does not name — gameplay-programmer for a
+gameplay-script hot spot, for example — is handed to `/dev-story` at any size.
+Decision points between phases follow `modes.automation`: you approve each
+phase in `collaborative` mode, and `guided` / `autonomous` advance unless a
+phase is BLOCKED.
 
 ### Step 6.7: Localization and Accessibility
 
@@ -1737,7 +1767,7 @@ conflicts go to `producer`.
 | `/team-ui` | UI feature: UX spec through polished implementation | 5 |
 | `/team-level` | Level: layout through dressed encounters | 5 |
 | `/team-audio` | Audio: direction through implemented events | 5-6 |
-| `/team-polish` | Coordinated polish: perf + art + audio + QA | 6 |
+| `/team-polish` | Coordinated polish: perf + art by default; audio, QA and engine fixes at larger `team.size` | 6 |
 | `/team-release` | Release coordination: build + QA + deployment | 7 |
 | `/team-live-ops` | Live-ops planning: seasonal events, battle pass, retention | 7+ |
 | `/team-qa` | Full QA cycle: strategy, execution, coverage, sign-off | 6-7 |
@@ -1770,9 +1800,9 @@ conflicts go to `producer`.
 7. /art-bible (sections 1–4 now) + /test-setup + /ux-design accessibility + /ux-design patterns
 8. /gate-check pre-production
 9. /ux-design per key screen + /ux-review
-10. /vertical-slice (recommended before committing to epics)
-11. /create-epics layer: foundation + /create-stories [slug] (define epics, break into stories)
-12. /sprint-plan new
+10. /create-epics layer: foundation + /create-stories [slug] (define epics, break into stories)
+11. /sprint-plan new
+12. /vertical-slice (runs the slice's stories through /dev-story + /story-done; the production gate needs its played report)
 13. /gate-check production
 14. /story-readiness -> implement -> /story-done (story lifecycle)
 ```

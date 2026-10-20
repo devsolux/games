@@ -28,7 +28,7 @@ paths:
 
   minimal:
     label: "Minimal path"
-    description: "Engine, canonical brief, native tests/game CI, stories and their implementation summary, then verified game builds"
+    description: "Engine, canonical brief, native tests/game CI, stories and their implementation summary, then verified game builds; optionally a played vertical slice"
     steps:
       - id: engine-setup
         name: "Engine Setup"
@@ -87,6 +87,14 @@ paths:
         required: true
         repeatable: true
         description: "Verify the acceptance criteria and mark the story Complete, then build the next one"
+
+      - id: vertical-slice
+        name: "Vertical Slice (optional)"
+        command: /vertical-slice
+        required: false
+        artifact:
+          glob: "production/vertical-slices/*/REPORT.md"
+        description: "Optional at this tier, after the stories: validate one complete loop built from the existing stories through /dev-story and /story-done, and record an actual playthrough. Nothing on this path runs /gate-check; per-target native/device evidence is still required before claiming a target"
 
 phases:
 
@@ -299,9 +307,10 @@ phases:
         required: false
         artifact:
           # /prototype writes prototypes/[name]-concept/REPORT.md. The `-concept`
-          # suffix matters: /vertical-slice writes the same REPORT.md basename
-          # under `-vertical-slice`, so a bare `prototypes/*/REPORT.md` here
-          # would let either step satisfy the other.
+          # suffix keeps any other prototypes/ subfolder from counting.
+          # /vertical-slice reports live under production/vertical-slices/
+          # (its step below), never under prototypes/, so neither step can
+          # satisfy the other.
           glob: "prototypes/*-concept/REPORT.md"
           min_count: 1
         description: "Build a throwaway prototype to validate the core mechanic is fun before committing to full production. Recommended for first-time mechanics or high-risk design decisions. Solo devs with proven concepts may skip."
@@ -338,13 +347,14 @@ phases:
       - id: vertical-slice
         name: "Vertical Slice"
         command: /vertical-slice
-        required: false
+        # Required: gate-production.md reads this report at every tier.
+        required: true
         artifact:
           # A report in the actual game's validation workflow; source stays
           # in the engine-native project, separate from disposable experiments.
           glob: "production/vertical-slices/*/REPORT.md"
           min_count: 1
-        description: "Build and playtest a vertical slice — a complete end-to-end pass through the core loop. Recommended before committing epics and stories to production. Skipping is a valid solo dev call but increases risk of late-stage design pivots. If built, must be played and documented before advancing."
+        description: "Validate one complete start → challenge → resolution loop in the real engine project: run the slice's existing approved stories (from the steps above) through /dev-story and /story-done, then record an actual playthrough in production/vertical-slices/[slug]/REPORT.md. The Pre-Production → Production gate reads this report at every tier; a skipped or unplayed slice is NOT ASSESSED there, never a pass."
 
   production:
     label: "Production"
@@ -456,20 +466,23 @@ phases:
         description: "Verify naming conventions, file format standards, and size budgets"
 
       - id: playtest-polish
-        name: "Playtest Sessions (×3)"
+        name: "Playtest Sessions"
         command: /playtest-report
         required: true
         artifact:
           # /playtest-report writes production/qa/playtests/, not production/playtests/.
+          # min_count is the standard floor from gate-polish.md (one documented
+          # playtest). At `full` that gate needs three; /help applies the higher
+          # count to the reported count= at that tier.
           glob: "production/qa/playtests/*.md"
-          min_count: 3
-        description: "Cover: new player experience, mid-game systems, difficulty curve"
+          min_count: 1
+        description: "At least one documented playtest of the current candidate (standard). Full requires three, covering new player experience, mid-game systems and difficulty curve"
 
       - id: team-polish
         name: "Polish Team Pass"
         command: /team-polish
         required: true
-        description: "Coordinated polish pass across performance, audio, visual, and UX"
+        description: "Coordinated polish pass: performance and visual by default (team.size individual); sound, QA and engine work join at small and studio"
 
       - id: security-audit
         name: "Security Audit"

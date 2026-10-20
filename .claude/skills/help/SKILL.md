@@ -25,8 +25,15 @@ These are resolved before this skill runs. Use them as-is:
   — it resolves canonical YAML and preserves values containing spaces
   (`Systems Design`).
 - **`workflow`** from the config block is the tier for Steps 2 and 5 — do not re-read it.
-- If no config block rendered, shell preprocessing is disabled; fall back to the
-  defaults in `.claude/docs/config-resolution.md`.
+- **If the block reports `CONFIG ERROR`, or no config block rendered, do not
+  assume defaults** — phase and tier routing depend on configuration, and
+  `.claude/docs/config-resolution.md` never substitutes permissive defaults for
+  a broken or unread file. Stop before Step 2. Report the error line as printed
+  (or that the block did not render), and make the repair the one next step:
+  `make install` when the configuration runtime is unavailable; otherwise
+  `python3 tools/games_cli.py validate`, which names the invalid
+  `project.yaml` / `project.local.yaml` setting — fix it, then re-run `/help`.
+  Verdict: **BLOCKED** — configuration did not resolve.
 
 ---
 
@@ -152,6 +159,12 @@ against the working tree and reports one line per step. Map its statuses:
 | `PATTERN_MISS` | **Incomplete** — the file exists but lacks its marker; say so, since "missing" would send the user to recreate a file they already have |
 | `NO_CHECK` | **MANUAL** if the step carries a `note=`, else **UNKNOWN** — completion is not trackable (e.g. repeatable implementation work) |
 
+**Tier counts.** A step's `min_count` is its lowest-tier floor. Where the
+catalog names a higher count for the resolved `workflow` — `playtest-polish`
+needs three documented playtests at `full` (`gate-polish.md`) — compare the
+row's `count=` with that number and report a lower count as **Incomplete**,
+saying how far short.
+
 Do not re-derive structural observations with a second Glob/Grep pass.
 `any_of` is a list of alternatives, not separate requirements. Config lives only
 in YAML. **PRESENT means the artifact exists, not that its checks passed.** For
@@ -183,7 +196,7 @@ Label these differently — show what's been detected, then note it may be ongoi
 
 At `minimal` the route is the catalog's `paths.minimal`: engine → canonical
 brief → native tests/game CI → stories and their derived implementation summary
-→ `/dev-story` ↔ `/story-done`. Resolve it in
+→ `/dev-story` ↔ `/story-done`, then an optional `/vertical-slice`. Resolve it in
 one call:
 
 ```
@@ -191,7 +204,10 @@ Bash: bash .claude/scripts/artifact-check.sh --path minimal
 ```
 
 Map the statuses exactly as in Step 4. `implement` and `story-done` are
-`NO_CHECK` by design — the story status lines below are their check. The next
+`NO_CHECK` by design — the story status lines below are their check.
+`vertical-slice` is `required=false`: it is never the next required step or a
+blocker; it is offered only in the every-story-Complete branch below. A PRESENT
+row means a slice report exists, not that a target is verified. The next
 step is the first of these that applies:
 
 1. `engine-setup` not PRESENT → `/setup-engine`, consuming any supplied source
@@ -232,7 +248,10 @@ step is the first of these that applies:
      `OTHER` or `NO_STATUS` story a `Status:` line the route reads (`Ready`
      once it can be built)
    - **every story `Complete` (or `Done`)** → the brief's build order is done.
-     Say so, and offer three ways on: play the build; add the next stories from
+     Say so, and offer three ways on: play the build — optionally through
+     `/vertical-slice`, which records a played complete loop built from these
+     stories in `production/vertical-slices/` (if its row is already PRESENT,
+     say a slice report exists instead); add the next stories from
      the brief with `/create-stories`; or, if the game has outgrown a one-page
      brief, `/settings` to raise `modes.rigor`.
 

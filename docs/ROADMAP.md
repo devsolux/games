@@ -152,5 +152,5 @@ Effort: **S** ≈ a session, **M** ≈ a few sessions, **L** ≈ a week or more.
 | 1.3 framework CI on push and weekly schedule | Done — `a68f2ae` |
 | 4.2 (part) `commit-msg` git hook for Conventional Commits; `make github-push` refuses uncommitted work | Done — `907d105` |
 | 6.3 engine-reference freshness warning in `make doctor` | Done — `9127f96`; today all three references are about 250 days old |
-| 2.6 workflow doc drift | In this batch |
+| 2.6 workflow doc drift | Done — vertical-slice placement, polish playtest count, `/team-polish` roster, `/help` config errors, playtest routing at minimal |
 | Decision 1 (pilot) | Decided above; M1 starts once Godot is installed |

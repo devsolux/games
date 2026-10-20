@@ -32,6 +32,8 @@ MINIMAL PATH (modes.rigor: minimal — the default; no /gate-check, stage stays 
         │
         └── back to /dev-story until every story is Complete, then:
               play the build · /create-stories for more · /settings to raise rigor
+              (optional: /vertical-slice ──► production/vertical-slices/[slug]/REPORT.md,
+               a played complete loop built from these same stories)
 ```
 
 The overview below is the `standard`/`full` pipeline.
@@ -83,14 +85,15 @@ PHASE 4: PRE-PRODUCTION
   /ux-design [screen/hud] ──────────────────────────────────────► design/ux/*.md
   /ux-review ──────────────────────────────────────────────────► UX specs approved (HARD gate for /team-ui)
 
-  [Vertical slice — before epics, validate full game loop]
-  /vertical-slice ─────────────────────────────────────────────► prototypes/[name]-vertical-slice/REPORT.md
-  /playtest-report ────────────────────────────────────────────► production/qa/playtests/
-
-  [Stories + sprint plan — only after vertical slice PROCEEDS]
+  [Stories + sprint plan — the slice is built from these approved stories]
   /create-epics [layer] ───────────────────────────────────────► production/epics/*/EPIC.md
   /create-stories [epic-slug] ─────────────────────────────────► production/epics/*/story-*.md
   /sprint-plan new ────────────────────────────────────────────► production/sprints/sprint-001.md
+
+  [Vertical slice — runs the slice's existing stories through /dev-story + /story-done
+   in the real engine project, then records an actual played loop]
+  /vertical-slice ─────────────────────────────────────────────► production/vertical-slices/[slug]/REPORT.md (+ index.md)
+  /playtest-report ────────────────────────────────────────────► production/qa/playtests/
   /gate-check ─────────────────────────────────────────────────► PASS → advance to production
         │
         ▼
