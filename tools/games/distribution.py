@@ -14,8 +14,9 @@ import zipfile
 from .common import input_files, output_lock, safe_path, sha256
 
 
-# The template's own planning record; a game made with make init plans itself.
-FRAMEWORK_ONLY = frozenset({"docs/ROADMAP.md"})
+# The template's own planning records; a game made with make init plans itself
+# (/create-stories writes the game's docs/IMPLEMENTATION_PLAN.md).
+FRAMEWORK_ONLY = frozenset({"docs/ROADMAP.md", "docs/IMPLEMENTATION_PLAN.md"})
 
 
 def executable(name: str) -> bool:

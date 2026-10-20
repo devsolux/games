@@ -39,6 +39,9 @@ GODOT_PLATFORMS = {
 NATIVE_HOST = {"windows-x64": "windows", "linux-x64": "linux", "macos": "macos", "ios": "macos"}
 MACHO = {b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xce", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca", b"\xca\xfe\xba\xbf"}
 ENGINE_ERRORS = re.compile(r"(?m)^(?:SCRIPT ERROR:|ERROR:|Parse Error:)")
+# Release export template the Godot editor needs per target (export_templates/<build>/).
+GODOT_TEMPLATES = {"linux-x64": "linux_release.x86_64", "windows-x64": "windows_release_x86_64.exe",
+                   "macos": "macos.zip", "android": "android_release.apk", "ios": "ios.zip"}
 
 
 def host_name() -> str:
@@ -192,7 +195,9 @@ def godot_presets(root: Path, data: dict) -> dict[str, dict]:
             raise ConfigError(f"{target}: artifact extension must be one of {sorted(required[target])}")
         if read("encrypt_pck", False) or _value(section, "encrypt_pck", False):
             raise ConfigError("Encrypted exports require a separate reviewed release procedure")
-        resolved[target] = {"name": name, "platform": actual, "embed_pck": read("binary_format/embed_pck", False)}
+        resolved[target] = {"name": name, "platform": actual, "embed_pck": read("binary_format/embed_pck", False),
+                            "custom_template": read("custom_template/release", "") or "",
+                            "gradle_build": read("gradle_build/use_gradle_build", False) is True}
     return resolved
 
 
@@ -297,7 +302,50 @@ def preflight(root: Path, data: dict, target: str | None = None) -> dict:
                 raise ConfigError("BLOCKED: JAVA_HOME does not contain a Java executable")
             if get_path(data, "engine.name") == "Godot" and host != "linux":
                 raise ConfigError("BLOCKED: automated Godot Android export currently uses an isolated Linux editor configuration; use the Linux CI job")
-    return {"engine": get_path(data, "engine.name"), "engine_version": get_path(data, "engine.version"), "actual_engine_version": actual, "engine_binary": binary, "host": host, "architecture": platform.machine(), "capability": "headless-only"}
+        if get_path(data, "engine.name") == "Godot":
+            _require_godot_template(root, data, target, binary, actual)
+    # Preflight never opens a window, so it cannot say whether this host can
+    # run the game windowed; a constant "headless-only" here read like a probe.
+    return {"engine": get_path(data, "engine.name"), "engine_version": get_path(data, "engine.version"), "actual_engine_version": actual,
+            "engine_binary": binary, "host": host, "architecture": platform.machine(),
+            "runtime_capability": "NOT ASSESSED: preflight does not launch the game; record it from an actual windowed run"}
+
+
+def godot_template_dirs(binary: str, actual: str) -> list[Path]:
+    """Directories where this exact Godot build looks for its export templates."""
+    match = re.match(r"(\d+(?:\.\d+)+\.[A-Za-z0-9]+)", actual)
+    if not match:
+        return []
+    build = match.group(1) + (".mono" if ".mono." in actual + "." else "")
+    host = host_name()
+    if host == "macos":
+        base = Path.home() / "Library/Application Support/Godot"
+    elif host == "windows":
+        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData/Roaming") / "Godot"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "godot"
+    directories = [base / "export_templates" / build]
+    # Self-contained mode keeps editor data beside the binary.
+    executable = Path(binary).resolve().parent
+    if (executable / "._sc_").exists() or (executable / "_sc_").exists():
+        directories.insert(0, executable / "editor_data/export_templates" / build)
+    return directories
+
+
+def _require_godot_template(root: Path, data: dict, target: str, binary: str, actual: str) -> None:
+    """A missing export template is a BLOCKED toolchain, never a failed (or passing) build."""
+    preset = godot_presets(root, data)[target]
+    if preset["custom_template"]:
+        custom = Path(preset["custom_template"]).expanduser()
+        if not (custom if custom.is_absolute() else root / custom).is_file():
+            raise ConfigError(f"BLOCKED: preset {preset['name']!r} names a custom export template that is missing: {preset['custom_template']}")
+        return
+    name = "android_source.zip" if target == "android" and preset["gradle_build"] else GODOT_TEMPLATES[target]
+    directories = godot_template_dirs(binary, actual)
+    if not any((directory / name).is_file() for directory in directories):
+        searched = ", ".join(str(directory) for directory in directories) or "no location (unrecognized version string)"
+        raise ConfigError(f"BLOCKED: Godot export templates for this build are not installed: {name} not found in {searched}. "
+                          "Install them (Editor > Manage Export Templates); a missing toolchain is not a failed build")
 
 
 def _ensure_run(root: Path, result: dict, *, godot: bool = False) -> None:

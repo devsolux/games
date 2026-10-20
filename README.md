@@ -135,7 +135,8 @@ a second planner or choose an engine without approval.
 `production/epics/**/story-*.md` owns individual story status and acceptance.
 The game-specific `docs/IMPLEMENTATION_PLAN.md` is a derived navigation summary,
 identified with a game-plan marker. This distribution's refactor record at the
-same path is clearly labeled and does not satisfy game planning or approval.
+same path is clearly labeled, does not satisfy game planning or approval, and is
+not copied into new games by `make init`.
 
 Approved vertical slices live in the **actual game project**. `prototypes/`
 remains available for expressly disposable experiments with an extraction or

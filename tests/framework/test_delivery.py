@@ -151,6 +151,41 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"pid 4242.*delete build/\.games\.lock"):
             game.game_test(self.root)
 
+    def test_missing_export_template_blocks_the_target_before_any_build(self):
+        templates = self.root / "templates/4.6.1.stable"
+        with patch.object(game, "engine_version", return_value=("godot", "4.6.1.stable.official.fixture")), \
+                patch.object(game, "godot_template_dirs", return_value=[templates]):
+            with self.assertRaisesRegex(ConfigError, "BLOCKED: Godot export templates .*linux_release.x86_64"):
+                game.preflight(self.root, self.data, "linux-x64")
+            templates.mkdir(parents=True)
+            (templates / "linux_release.x86_64").write_bytes(b"template")
+            info = game.preflight(self.root, self.data, "linux-x64")
+        # Preflight launches nothing, so it must not claim a runtime capability.
+        self.assertTrue(info["runtime_capability"].startswith("NOT ASSESSED"))
+        self.assertNotIn("capability", info)
+
+    def test_custom_preset_template_is_checked_instead_of_the_default(self):
+        presets = self.root / "export_presets.cfg"
+        presets.write_text(presets.read_text() + 'custom_template/release="templates/custom.x86_64"\n')
+        with patch.object(game, "engine_version", return_value=("godot", "4.6.1.stable.official.fixture")), \
+                patch.object(game, "godot_template_dirs", return_value=[]):
+            with self.assertRaisesRegex(ConfigError, "BLOCKED: .*custom export template that is missing"):
+                game.preflight(self.root, self.data, "linux-x64")
+            (self.root / "templates").mkdir()
+            (self.root / "templates/custom.x86_64").write_bytes(b"template")
+            game.preflight(self.root, self.data, "linux-x64")
+
+    def test_template_directory_names_the_exact_build(self):
+        with patch.object(game, "host_name", return_value="linux"), patch.dict(os.environ, {"XDG_DATA_HOME": "/data"}):
+            self.assertEqual(game.godot_template_dirs("/usr/bin/godot", "4.7.2.stable.official.ed1daf0bf")[-1],
+                             Path("/data/godot/export_templates/4.7.2.stable"))
+            self.assertEqual(game.godot_template_dirs("/usr/bin/godot", "4.3.stable.official.77dcf97d8")[-1].name, "4.3.stable")
+            self.assertEqual(game.godot_template_dirs("/usr/bin/godot", "4.7.2.stable.mono.official.x")[-1].name, "4.7.2.stable.mono")
+            self.assertEqual(game.godot_template_dirs("/usr/bin/godot", "garbage"), [])
+        with patch.object(game, "host_name", return_value="macos"):
+            self.assertEqual(game.godot_template_dirs("/usr/bin/godot", "4.7.2.stable.official.x")[-1],
+                             Path.home() / "Library/Application Support/Godot/export_templates/4.7.2.stable")
+
     def test_missing_and_wrong_platform_presets_fail(self):
         presets = self.root / "export_presets.cfg"
         original = presets.read_text()
