@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -15,6 +17,10 @@ from xml.parsers.expat import ExpatError
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+# Engine API references go stale with every release; past this age an agent
+# should refresh before trusting them (docs/ROADMAP.md 6.3).
+REFERENCE_MAX_AGE_DAYS = 90
+ENGINE_REFERENCES = {"Godot": "godot", "Unity": "unity", "Unreal": "unreal"}
 
 try:
     import yaml
@@ -95,6 +101,46 @@ def run_tests(root: Path) -> None:
         raise ValueError("Framework regression suite failed or executed no tests")
 
 
+def _series(engine: str, version: str) -> list[str]:
+    """major.minor; Unity editor 6000.3.x is the "Unity 6.3" series."""
+    parts = version.split(".")[:2]
+    if engine == "Unity" and parts and parts[0] == "6000":
+        parts[0] = "6"
+    return parts
+
+
+def reference_freshness(root: Path, data: dict, today: date) -> list[str]:
+    """Observations on docs/engine-reference: age, and whether it covers the configured engine version."""
+    selected = get_path(data, "engine.name")
+    notes = []
+    for engine, folder in ENGINE_REFERENCES.items():
+        if selected and engine != selected:
+            continue
+        relative = f"docs/engine-reference/{folder}/VERSION.md"
+        path = root / relative
+        if not path.is_file():
+            notes.append(f"NOT ASSESSED: {relative} is missing, so the {engine} reference age is unknown")
+            continue
+        text = path.read_text(encoding="utf-8")
+        verified = re.search(r"\*\*Last Docs Verified\*\*\s*\|\s*(\d{4}-\d{2}-\d{2})", text)
+        pinned = re.search(r"\*\*Engine Version\*\*\s*\|[^|0-9]*(\d+(?:\.\d+)*)", text)
+        if not verified:
+            notes.append(f"NOT ASSESSED: {relative} has no Last Docs Verified date")
+            continue
+        age = (today - date.fromisoformat(verified.group(1))).days
+        series = pinned.group(1) if pinned else "unknown version"
+        if age > REFERENCE_MAX_AGE_DAYS:
+            notes.append(f"WARNING: {engine} reference ({series}) was last verified {verified.group(1)}, {age} days ago "
+                         f"(limit {REFERENCE_MAX_AGE_DAYS}); run /setup-engine refresh before relying on it")
+        else:
+            notes.append(f"OK: {engine} reference ({series}) verified {verified.group(1)}, {age} days ago")
+        configured = str(get_path(data, "engine.version") or "")
+        if selected and configured and pinned and _series(engine, configured) != _series(engine, pinned.group(1)):
+            notes.append(f"WARNING: engine.version {configured} is not covered by the {engine} {pinned.group(1)} reference; "
+                         "run /setup-engine refresh or upgrade")
+    return notes
+
+
 def doctor(root: Path, *, selected_game: bool, target: str | None = None, ci_mode: bool = False) -> None:
     if target and not selected_game:
         raise ValueError("--target checks a configured game's toolchain; use doctor --game --target <id>")
@@ -106,7 +152,9 @@ def doctor(root: Path, *, selected_game: bool, target: str | None = None, ci_mod
     print(json.dumps(checks, indent=2))
     if sys.version_info < (3, 10) or not checks["git"] or not checks["bash"]:
         raise ValueError("Framework requires Python >=3.10, Git and Bash")
-    load_project(root)
+    data = load_project(root)
+    for note in reference_freshness(root, data, date.today()):
+        print(note)
     if not checks["claude"]:
         print("Claude Code is not installed here; deterministic framework checks can run, semantic skill sessions cannot.")
     print("PASS: framework prerequisites available. Use doctor --game --target <id> for configured engine/SDK readiness.")
