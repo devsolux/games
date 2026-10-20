@@ -104,4 +104,4 @@ def initialize(root: Path, destination: str) -> None:
         # This directory was created exclusively by this invocation.
         shutil.rmtree(target)
         raise
-    print(f"Created {target}. Run make install there, add your brief, then open Claude Code and run /start.")
+    print(f"Created {target.resolve()}. Run make install there, add your brief, then open Claude Code and run /start.")
