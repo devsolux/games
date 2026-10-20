@@ -48,9 +48,13 @@ class DistributionTests(unittest.TestCase):
 
     def test_init_copies_new_template_without_git_and_refuses_existing_destination(self):
         target = self.base / "my game"
+        (self.root / "docs").mkdir(exist_ok=True)
+        (self.root / "docs/ROADMAP.md").write_text("# Framework roadmap\n")
         distribution.initialize(self.root, str(target))
         self.assertEqual((target / "VERSION").read_text(), "1.0.0\n")
         self.assertFalse((target / ".git").exists())
+        # The framework's own roadmap stays with the template.
+        self.assertFalse((target / "docs/ROADMAP.md").exists())
         (target / "user-work").write_text("retain")
         with self.assertRaisesRegex(ValueError, "already exists"):
             distribution.initialize(self.root, str(target))

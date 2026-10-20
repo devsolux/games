@@ -14,6 +14,10 @@ import zipfile
 from .common import input_files, output_lock, safe_path, sha256
 
 
+# The template's own planning record; a game made with make init plans itself.
+FRAMEWORK_ONLY = frozenset({"docs/ROADMAP.md"})
+
+
 def executable(name: str) -> bool:
     """Shell scripts and git hooks keep their executable bit: git ignores a hook without it."""
     return name.endswith(".sh") or name.startswith(".githooks/")
@@ -88,7 +92,7 @@ def initialize(root: Path, destination: str) -> None:
     for parent in target.parents:
         if parent.is_symlink():
             raise ValueError(f"Destination parent is a symlink: {parent}")
-    files = contents(root)
+    files = {name: data for name, data in contents(root).items() if name not in FRAMEWORK_ONLY}
     target.mkdir(parents=True, exist_ok=False)
     try:
         for name, data in files.items():
