@@ -65,7 +65,7 @@ Effort: **S** ≈ a session, **M** ≈ a few sessions, **L** ≈ a week or more.
 | 1.1 | Build a tiny pilot game (one-screen 2D arcade, Godot 4.x/GDScript) through the minimal path on a machine with Godot installed; fix every framework break it exposes | separate repo from `make init`, framework fixes here | playable build on Linux and Windows, stories Complete with retained screenshots, every framework fix has a regression test | L |
 | 1.2 | Run the generated `game-ci.yml` on GitHub for the pilot | pilot repo | green hosted run producing unsigned Linux/Windows candidates | M |
 | 1.3 | Run framework CI on every push to `main`, plus a weekly schedule | `.github/workflows/framework-ci.yml` | `push` + `schedule` triggers; Windows, macOS and Python 3.10 cells green | S |
-| 1.4 | Pin and provision gdUnit4 in `/test-setup` (exact version, install step, JUnit output) | `test-setup` skill, `game.py` | pilot tests run headless locally and in CI from a fresh checkout | M |
+| 1.4 | ~~Pin and provision gdUnit4~~ — superseded (owner decision 2026-10-21): the framework bundles a dependency-free Godot runner installed by `/test-setup` (`0cd145f`); gdUnit4 is an optional, owner-approved upgrade | `test-setup` assets | pilot tests run headless locally and in CI from a fresh checkout with no download | Done |
 | 1.5 | Keep the pilot as the living example: link it from README, refresh it on every framework release | README, `docs/VALIDATION.md` | VALIDATION lists real exports and hosted CI as VERIFIED with dates | S |
 
 ### Phase 2 — Close the shipping loop on the default path (closes G2)
@@ -119,6 +119,7 @@ Effort: **S** ≈ a session, **M** ≈ a few sessions, **L** ≈ a week or more.
 | 6.2 | Make behavioral coverage real: run `/skill-test static all` locally on a schedule and commit results; move mechanical spec checks into `make lint` | `tests/behavioral/`, `games_cli.py` | `catalog.yaml` records dated runs; lint enforces the static part | M |
 | 6.3 | Engine reference freshness: record verified dates and installed version; `make doctor` warns after 90 days or on a version mismatch | `docs/engine-reference/*/VERSION.md`, `doctor` | stale references are visible before they mislead an agent | S |
 | 6.4 | Context diet: measure tokens per skill, keep the always-loaded set small, split `effects-map.md` by topic, add the router from 4.1 | `.claude/docs/`, `model-tiers.md` | a typical implementation turn loads measurably less framework text | M |
+| 6.5 | Framework upgrade for existing games: `make framework-sync SOURCE=<template>` copies framework-owned files (`.claude/**`, `tools/**`, `docs/engine-reference/**`, `Makefile`) from a template checkout, never game-owned ones, shows the diff and commits it as one `chore`; it never lifts a permission restriction without the owner confirming in that game | `tools/games/distribution.py`, Makefile | the pilot receives framework fixes without hand copying | M |
 
 ## 5. Milestones
 
@@ -154,3 +155,18 @@ Effort: **S** ≈ a session, **M** ≈ a few sessions, **L** ≈ a week or more.
 | 6.3 engine-reference freshness warning in `make doctor` | Done — `9127f96`; today all three references are about 250 days old |
 | 2.6 workflow doc drift | Done — vertical-slice placement, polish playtest count, `/team-polish` roster, `/help` config errors, playtest routing at minimal |
 | Decision 1 (pilot) | Decided above; M1 starts once Godot is installed |
+
+## 8. Pilot progress (M1, item 1.1)
+
+`../games-pilot` (local only, by owner choice): one-screen 2D "rock dodger",
+Godot 4.7.2, targets linux-x64 and windows-x64.
+
+- Done: `/start`, `/setup-engine`, brief, `/test-setup` (in-game runner, `make
+  game-test` passing with executed tests), `/create-stories` (5 stories), game
+  CI generated. Builds blocked on export templates (owner: "not now"), recorded
+  NOT VERIFIED.
+- Next: the story loop (`/dev-story`, `/story-done`) for stories 001–005.
+- Findings: 15 logged in the pilot's `production/framework-findings.md`; fixed
+  upstream in `74644da` (F-015), `9c092d6` (F-003, F-004, F-011), `0180b65`
+  (F-001, F-002, F-005, F-006, F-007, F-009, F-010, F-012, F-013) and `0cd145f`
+  (F-008, F-014). Framework fixes reach the pilot by hand until 6.5 exists.
