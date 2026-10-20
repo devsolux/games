@@ -12,7 +12,8 @@ resolved `workflow` tier **first**:
   "Brief is ready. May I write it to `design/game-brief.md`?". No director gates
   run and no `game-concept.md` is written.
 - **`standard` / `full`** run the full flow: Creative Discovery, 3 distinct
-  concepts, core loop, pillars, player types, scope, then
+  concepts (both skipped for an owner-decided concept, which starts at the core
+  loop with recorded provenance), core loop, pillars, player types, scope, then
   `design/gdd/game-concept.md` after "Game concept is ready. May I write it to
   `design/gdd/game-concept.md`?".
 
@@ -250,12 +251,35 @@ Full flow only (`workflow: standard` or `full`):
 - [ ] Every value not stated by the owner is labeled `(derived)`
 - [ ] "May I write" is still asked before writing `design/game-brief.md`
 
+### Case 8: Decided Concept — Full flow starts at the core loop
+
+**Fixture:**
+- `modes.rigor: standard` (`workflow` → `standard`, `review_mode` → `lean`)
+- No `design/gdd/game-concept.md`
+
+**Input:** `/brainstorm "Concept decided: co-op lighthouse-keeping survival — keep the light lit through storms. Formalize it."`
+
+**Expected behavior:**
+1. Recognizes a decided concept: Phase 1 taste questions and Phase 2 concept
+   generation/selection do not run; only practical constraints the statement
+   leaves open are asked
+2. The Creative Brief is synthesized from the owner's statement; Phase 3 starts
+   with the decided concept
+3. The concept document carries a provenance comment and `(derived)` labels;
+   lean-mode gate-skip notes and "May I write" behave as in Case 3
+
+**Assertions:**
+- [ ] No 3-concept presentation and no concept-selection `AskUserQuestion`
+- [ ] The decided concept or its scope is never re-asked
+- [ ] Provenance names the owner's decision, the formalizing skill and the date
+- [ ] "May I write it to `design/gdd/game-concept.md`?" is still asked before writing
+
 ---
 
 ## Protocol Compliance
 
 - [ ] Checks `workflow` before anything else and runs exactly one flow
-- [ ] Full flow presents 3 concepts before the user commits; Lean Brief flow presents 2–3 one-liners for an undecided concept and none for a decided one
+- [ ] For an undecided concept the full flow presents 3 concepts and the Lean Brief flow 2–3 one-liners before the user commits; neither flow presents alternatives for an owner-decided concept
 - [ ] Concept selection always asks for an undecided concept, regardless of `modes.automation`; a decided concept is never re-asked
 - [ ] Gates spawn at their own points in full mode (CD-PILLARS + AD-CONCEPT-VISUAL together; TD-FEASIBILITY; PR-SCOPE)
 - [ ] In the full flow (`workflow: standard` / `full`), all 4 gates are skipped in lean and solo modes, each noted by name; the Lean Brief flow spawns no gate at all

@@ -193,8 +193,8 @@ items pass or are explicitly marked N/A with a stated reason.
   replaced with specific observable conditions. For Visual/Feel stories, subjective
   criteria are expected and this check auto-passes — instead verify that each
   subjective criterion has a paired playtest protocol or evidence requirement
-  (e.g., "evidence doc required at `production/qa/evidence/[slug]-evidence.md`").
-  PASS if the acceptance criterion ends with or is accompanied by an explicit reference to a file path such as `production/qa/evidence/[slug]-evidence.md`. NEEDS WORK if the criterion is purely subjective with no evidence file path specified.
+  (e.g., "evidence doc required at `production/qa/evidence/<story-slug>/evidence.md`").
+  PASS if the acceptance criterion ends with or is accompanied by an explicit reference to an evidence path under `production/qa/evidence/`, such as `production/qa/evidence/<story-slug>/evidence.md`. NEEDS WORK if the criterion is purely subjective with no evidence file path specified.
 
 ### Architecture Completeness
 

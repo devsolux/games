@@ -160,6 +160,20 @@ changes a .NET subsystem and Android touch behavior. Desktop tests pass.
 - [ ] Records headless tests with actual host separately from Android build/device evidence.
 - [ ] Desktop success cannot verify touch/lifecycle; required physical-device proof stays open.
 
+### Case 13: Game-assessed engine risk is not raised to the version-wide rating
+
+**Fixture:** Minimal story with `Risk: MEDIUM (game assessment: Input — production/engine-setup.md)`.
+`production/engine-setup.md` rates `Input` MEDIUM; `VERSION.md` rates the pinned
+version HIGH version-wide. Variant B: the story touches `Audio`, which the record
+does not cover. Variant C: no `production/engine-setup.md`; the story carries
+`HIGH (version-wide VERSION.md rating — no game assessment)`.
+
+**Assertions:**
+- [ ] Base case routes on MEDIUM from the game record; the version-wide HIGH does not override it, and the routing decision names the source.
+- [ ] Variant B treats the uncovered area as unknown (HIGH) and asks the specialist only that bounded question.
+- [ ] Variant C uses the labeled VERSION.md fallback HIGH.
+- [ ] A story Risk lower than its own source's current rating is raised to that rating.
+
 ## Protocol Compliance
 
 - [ ] One implementation owner; no duplicate replan, full ADR review or whole-suite execution per delegate.

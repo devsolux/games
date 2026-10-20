@@ -19,7 +19,7 @@ Installed-version observation (2026-10-20, not a `/setup-engine` probe of a
 configured game): the owner reported, and this reference update re-ran,
 `godot --version` → `4.7.2.stable.official.ed1daf0bf` (`godot` on `PATH`). The
 owner decided the pilot game pins 4.7.2; that game's `/setup-engine` run records
-its own probe in the row above.
+its own probe in its `production/engine-setup.md`.
 
 ## Knowledge Gap Warning
 
@@ -33,8 +33,9 @@ The warning above is one-directional — it covers the **model** knowing less th
 this pin. The reverse gap is real and `/setup-engine` §3 creates it deliberately
 ("pin the newer one and upgrade later"): this reference can sit **ahead of the
 installed editor**, and an agent citing it correctly then emits APIs that do not
-compile locally. **Check `Installed at pin time` above before trusting a
-version-qualified claim** — `NOT DETERMINED` means the gap is unknown, not absent.
+compile locally. **Check the game's installed-editor probe — `Installed at pin time`
+in its `production/engine-setup.md` — before trusting a version-qualified claim**;
+a missing record or `NOT DETERMINED` means the gap is unknown, not absent.
 
 ## Post-Cutoff Version Timeline
 

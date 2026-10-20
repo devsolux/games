@@ -242,11 +242,11 @@ After each FAIL result: use `AskUserQuestion` to collect the failure description
 **After each PASS or PASS WITH NOTES on a Visual/Feel or UI story, record its
 evidence in `production/qa/evidence/`.** The retained screenshot is the
 evidence: ask the tester to save one of each screen or effect the story touched
-under `production/qa/evidence/[story-slug]/`, and confirm it is on disk —
+under `production/qa/evidence/<story-slug>/`, and confirm it is on disk —
 `/story-done` checks for a retained image, not just the write-up. Screenshots satisfy visual-state criteria; actual input/focus/lifecycle criteria
 still need recorded interaction. A Visual/Feel story also needs actual lead
 assessment. Within existing authorization, write the evidence artifact; ask
-once per group only if those writes are outside scope. Use `production/qa/evidence/[story-slug]-evidence.md` from
+once per group only if those writes are outside scope. Use `production/qa/evidence/<story-slug>/evidence.md` from
 `.claude/docs/templates/test-evidence.md`, carrying the sign-off table intact and
 referencing the screenshots. If no screenshot was saved, name that story in the
 Phase 5 summary as missing its retained evidence rather than writing a doc that

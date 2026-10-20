@@ -38,8 +38,8 @@ engine has a native way.
    criteria. Clipped text, an overflowing panel, a missing element, the wrong
    colour — these are defects, and this is the only step that finds them.
 5. **Retain.** Copy the image to
-   `production/qa/evidence/[story-slug]/[NN]-[what-it-shows].png` and reference
-   it from the evidence doc. A screenshot that was taken and discarded is an
+   `production/qa/evidence/<story-slug>/[NN]-[what-it-shows].png` and reference
+   it from the evidence record `evidence.md` in the same folder. A screenshot that was taken and discarded is an
    assertion, not evidence.
 6. **Report** one `Run result:` line in the implementation summary — vocabulary
    below.

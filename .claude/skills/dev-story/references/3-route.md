@@ -42,11 +42,25 @@ disjoint file scope. If the primary is already that specialist, do not spawn it
 again. Reuse a current sourced answer instead of asking another agent to repeat
 the same reasoning.
 
-**Engine risk:** read the governing ADR and
-`docs/engine-reference/<engine>/VERSION.md`. If the story's Risk is absent,
-NOT ASSESSED or contradicts the pinned reference, use the higher documented risk;
-unknown counts as HIGH. HIGH requires a bounded engine compatibility review of
-the actual unresolved assumption before implementation proceeds. It does not
+**Engine risk:** resolve the authoritative source first — the governing ADR's
+Engine Compatibility when one exists; otherwise this game's own assessment, the
+`API knowledge risk` rows of `production/engine-setup.md` for the areas the story
+touches (written by `/setup-engine` §6). Only when no game assessment exists is
+the version-wide rating in `docs/engine-reference/<engine>/VERSION.md` the
+source, and then it is a labeled fallback. Compare the story's Risk with it:
+
+- Absent or NOT ASSESSED Risk, or a touched area the record does not cover:
+  unknown counts as HIGH.
+- The story's Risk is lower than its source now rates it (the record or ADR
+  changed, or the story under-copied it): the higher rating wins.
+- A Risk taken from the game assessment is not raised to the version-wide
+  `VERSION.md` rating: a game-assessed MEDIUM stays MEDIUM. A story still
+  carrying the version-wide fallback while a game assessment now exists is
+  re-read from the record, and the change is named in the summary.
+
+Record the risk used and its source in the routing decision. HIGH requires a
+bounded engine compatibility review of the actual unresolved assumption before
+implementation proceeds. It does not
 authorize a second full implementation. Missing authoritative API information
 is `NOT SOURCEABLE` and a blocker on the affected work, not permission to invent
 an API.

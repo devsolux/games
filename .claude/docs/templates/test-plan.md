@@ -58,7 +58,7 @@
 ### [Story Title] — Visual/Feel
 
 **Verification method**: Screenshot + [designer / art-director] sign-off
-**Evidence file**: `production/qa/evidence/[story-slug]-evidence.md`
+**Evidence file**: `production/qa/evidence/<story-slug>/evidence.md` (screenshots beside it)
 **Who must sign off**: [art-director / owning designer]
 
 - [ ] [Specific observable condition — e.g., "hit flash appears on frame of impact, not the frame after"]
@@ -67,7 +67,7 @@
 ### [Story Title] — UI
 
 **Verification method**: Retained screenshot of each screen touched
-**Evidence**: `production/qa/evidence/[story-slug]/[NN]-[what-it-shows].png`, one per screen
+**Evidence**: `production/qa/evidence/<story-slug>/[NN]-[what-it-shows].png`, one per screen, recorded in `production/qa/evidence/<story-slug>/evidence.md`
 
 - [ ] [Every acceptance criterion translated into a manual check item]
 
@@ -104,8 +104,8 @@ A story is DONE when ALL of the following are true:
 
 - [ ] All acceptance criteria verified — automated test result OR documented manual evidence
 - [ ] Test file exists for all Logic and Integration stories and passes
-- [ ] Retained screenshot of each screen touched, in `production/qa/evidence/`, for all Visual/Feel and UI stories
-- [ ] Signed-off evidence doc at `production/qa/evidence/[story-slug]-evidence.md` for all Visual/Feel stories
+- [ ] Retained screenshot of each screen touched, in `production/qa/evidence/<story-slug>/`, for all Visual/Feel and UI stories
+- [ ] Signed-off evidence doc at `production/qa/evidence/<story-slug>/evidence.md` for all Visual/Feel stories
 - [ ] Smoke check passes (run `/smoke-check sprint` before QA hand-off)
 - [ ] No regressions introduced — previous sprint's features still pass
 - [ ] Code reviewed (via `/code-review` or documented peer review)

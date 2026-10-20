@@ -291,8 +291,8 @@ baseline pass, at every QA level:
 - [ ] All acceptance criteria verified — via automated test result OR documented
       manual evidence (screenshot, video, or playtest notes with sign-off)
 - [ ] Meaningful core/integration tests executed and passed, with nonzero test count and current CLI evidence
-- [ ] Retained screenshot of each screen touched, in `production/qa/evidence/`, for all Visual/Feel and UI stories *(every qa.level)*
-- [ ] Signed-off evidence doc at `production/qa/evidence/[story-slug]-evidence.md` for all Visual/Feel stories *(every qa.level)*
+- [ ] Retained screenshot of each screen touched, in `production/qa/evidence/<story-slug>/`, for all Visual/Feel and UI stories *(every qa.level)*
+- [ ] Signed-off evidence doc at `production/qa/evidence/<story-slug>/evidence.md` for all Visual/Feel stories *(every qa.level)*
 - [ ] Smoke and primary-target build pass; evidence-check verifies current records and artifact identity
 - [ ] No regressions introduced
 - [ ] Code reviewed (via `/code-review` or documented peer review)

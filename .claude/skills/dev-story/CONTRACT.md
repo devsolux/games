@@ -15,6 +15,7 @@ current executed evidence. `/story-done` owns final completion.
 | Brief/GDD and TR registry | Current requirement text; TR registry required at full, optional at standard, absent at minimal | Design requirement owner |
 | Referenced ADR | Accepted status, current version, decision and implementation guidance | Accepted architecture |
 | Control manifest, when present | Current layer rules and version | Compiled architecture constraints |
+| Game setup record `production/engine-setup.md`, when present | Installed-engine probe and this game's per-area API risk | Game engine risk; the version-wide reference rating is only the labeled fallback when it is absent |
 | Pinned engine reference | Engine version and sourced compatibility risks | Engine/API guidance |
 
 A missing, Proposed, Deprecated or Superseded referenced ADR blocks at every

@@ -113,9 +113,10 @@ contains the story slug or its system. Test files are named per
 `Assets/Tests/PlayMode/`, or Unreal's test root)
   - Also check `production/session-logs/` for playtest records mentioning the story
 
-**Visual/Feel and UI stories**: Glob `production/qa/evidence/` for a retained image
-(`*.png`, `*.jpg`, `*.gif`) belonging to this story, and for
-`[story-slug]-evidence.*`
+**Visual/Feel and UI stories**: Glob `production/qa/evidence/<story-slug>/` for a
+retained image (`*.png`, `*.jpg`, `*.gif`) and the evidence record `evidence.md`
+beside it (a story written before this layout may still carry a legacy
+`production/qa/evidence/<story-slug>-evidence.*`; read it if present)
 
 **Config/Data stories**: require current CLI smoke/core-suite records and
 relevant observations, not an arbitrary old smoke report.

@@ -99,10 +99,11 @@ user's narrower read-only or section-by-section review request.
 **CRITICAL**: Your training data has a knowledge cutoff. Before suggesting engine
 API code, you MUST:
 
-1. Read `docs/engine-reference/unity/VERSION.md` to confirm the engine version. If its
-   `Installed at pin time` is `NOT DETERMINED`, the installed editor may differ
-   from the pin — ask which version is installed before relying on a
-   version-qualified API
+1. Read the game's `production/engine-setup.md` (`Installed at pin time`) for the
+   installed editor, then `docs/engine-reference/unity/VERSION.md` for the framework
+   reference version. If the record is absent or says `NOT DETERMINED`, the
+   installed editor may differ from the pin — ask which version is installed
+   before relying on a version-qualified API
 2. Check `docs/engine-reference/unity/deprecated-apis.md` for any APIs you plan to use
 3. Check `docs/engine-reference/unity/breaking-changes.md` for relevant version transitions
 4. Read `docs/engine-reference/unity/current-best-practices.md` and the `modules/*.md` or `plugins/*.md` file for the area in question

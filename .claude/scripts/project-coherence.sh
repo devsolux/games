@@ -18,10 +18,13 @@
 # desktop-focused"). Prose is in place and does not hold on its own. What was
 # missing was a step that reads back what was written.
 #
-# F1's root cause was subtler and is fixed elsewhere: `/setup-engine` is told to
-# write an `Installed at pin time` row into VERSION.md, and no VERSION.md had
-# such a row. There was no slot, so the step vanished leaving no trace. The row
-# now ships in all three reference files, and check 1 below reads it.
+# F1's root cause was subtler and is fixed elsewhere: `/setup-engine` was told
+# to record its installed-binary probe with no slot to put it in, so the step
+# vanished leaving no trace. The probe now has a slot in the game's own setup
+# record, `production/engine-setup.md` (`Installed at pin time` row, format in
+# .claude/skills/setup-engine/references/12-output-summary.md), and check 1
+# below reads it. docs/engine-reference/*/VERSION.md is framework-owned and
+# shared by every game, so its row only points to that record.
 #
 # OBSERVATIONS, NEVER VERDICTS
 #
@@ -95,22 +98,43 @@ fi
 ENGINE_LC="$(printf '%s' "$ENGINE" | tr 'A-Z' 'a-z')"
 VERFILE="docs/engine-reference/$ENGINE_LC/VERSION.md"
 
-# --- 1. VERSION.md carries a recorded installed-version probe -----------------
+# --- 1. The game's setup record carries the installed-version probe ----------
+SETUPREC="production/engine-setup.md"
+setup_row() {
+  grep -E "^\| \*\*$1\*\* \|" "$SETUPREC" | head -1 \
+    | sed -E "s/^\| \*\*$1\*\* \| *//; s/ *\|\$//"
+}
+if [ ! -f "$SETUPREC" ]; then
+  skipped "recorded installed-version probe — $SETUPREC does not exist. /setup-engine §3 records the game's probe there; a probe never recorded has not established a match."
+else
+  INSTALLED_ROW="$(setup_row 'Installed at pin time')"
+  if [ -z "$INSTALLED_ROW" ]; then
+    skipped "recorded installed-version probe — $SETUPREC has no 'Installed at pin time' row. Its absence means the probe result was never recorded, not that the versions agree."
+  elif printf '%s' "$INSTALLED_ROW" | grep -qE 'NOT DETERMINED'; then
+    skipped "recorded installed-version probe — $SETUPREC records '$INSTALLED_ROW'. A probe that did not run has not established a match."
+  else
+    # The row reads "`<command>` → `<output>` (...)"; the version is in the
+    # output after the arrow, not in a command or path before it.
+    RECORDED="$(vmm "$(printf '%s' "$INSTALLED_ROW" | sed -E 's/^.*→//')")"
+    WANT1="$(vmm "$VERSION")"
+    if [ -z "$RECORDED" ]; then
+      skipped "recorded installed-version probe — no version number could be read from $SETUPREC's '$INSTALLED_ROW'"
+    elif [ -z "$VERSION" ]; then
+      skipped "recorded installed-version probe vs engine.version — project.yaml has no engine.version ($SETUPREC records '$INSTALLED_ROW')"
+    elif [ "$RECORDED" = "$WANT1" ]; then
+      match "$SETUPREC records the installed version at pin time ($INSTALLED_ROW), agreeing with engine.version $VERSION"
+    else
+      DECISION="$(setup_row 'Pin decision')"
+      differs "$SETUPREC records the installed version at pin time as '$INSTALLED_ROW', but engine.version is '$VERSION'. Recorded pin decision: '${DECISION:-none}'."
+    fi
+  fi
+fi
+
 if [ ! -f "$VERFILE" ]; then
   skipped "pinned-reference checks — $VERFILE does not exist"
 else
   PINNED="$(grep -E '^\| \*\*Engine Version\*\* \|' "$VERFILE" \
             | sed -E 's/^\| \*\*Engine Version\*\* \| *//; s/ *\|$//')"
-  INSTALLED_ROW="$(grep -E '^\| \*\*Installed at pin time\*\* \|' "$VERFILE" \
-            | sed -E 's/^\| \*\*Installed at pin time\*\* \| *//; s/ *\|$//')"
-
-  if [ -z "$INSTALLED_ROW" ]; then
-    differs "$VERFILE has no 'Installed at pin time' row. /setup-engine is required to write one; its absence means the probe result was never recorded, not that the versions agree."
-  elif printf '%s' "$INSTALLED_ROW" | grep -qE 'NOT DETERMINED'; then
-    skipped "pinned-vs-installed — $VERFILE records '$INSTALLED_ROW'. A probe that did not run has not established a match."
-  else
-    match "VERSION.md records the installed version at pin time: $INSTALLED_ROW"
-  fi
 
   # --- 2. project.yaml version vs the pinned reference ------------------------
   # Compared on major.minor, as check 3 does: engine.version is usually the full

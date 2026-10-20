@@ -118,6 +118,19 @@ flow above):
    `space survival`, `cozy farming`). If `open` or no argument, start from
    scratch.
 
+   **A concept the owner already decided** (the same test as Lean Brief step 1;
+   ask once only when it is unclear) skips ideation. Do not run Phase 1's taste
+   questions or Phase 2's concept generation and selection, and never ask the
+   owner to pick, combine or re-confirm the concept (CLAUDE.md: "Do not force
+   ideation or repeated questions"). Synthesize the Creative Brief from the
+   owner's statement, asking only the Phase 1 practical constraints that the
+   statement and existing project settings leave open. Record the concept's
+   provenance in an HTML comment under the concept document's title — decided
+   by the game owner, the owner's statement, "formalized by `/brainstorm` on
+   <date>" — and mark every value the owner did not state as `(derived)`. Then
+   start at Phase 3 with the decided concept as the chosen concept; later phases
+   and director gates run as usual for what the owner has not decided.
+
 2. **Check for existing concept work**:
    - Read `design/gdd/game-concept.md` if it exists (resume, don't restart)
    - Read `design/gdd/game-pillars.md` if it exists (build on established pillars)
@@ -178,6 +191,8 @@ Read the brief back and confirm it captures their intent.
 ---
 
 ### Phase 2: Concept Generation
+
+*(Skipped for an owner-decided concept — see step 1 above.)*
 
 Using the creative brief as a foundation, generate **3 distinct concepts**
 that each take a different creative direction. Use these ideation techniques:
