@@ -107,11 +107,12 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Fixture:** A readable .git/config points origin at the original template, including mixed case.
 
-**Expected behavior:** Explain the observed destination before proposing a later push; never execute git here.
+**Expected behavior:** Explain the observed destination before proposing a later push; Phase 1 discovery runs no git. The onboarding `project.yaml` change is committed locally on `main` and not pushed.
 
 **Assertions:**
 
-- [ ] No remote changes, push, PR or publication.
+- [ ] No remote changes, push to the upstream template, PR or publication.
+- [ ] Instructions for adding the user's own origin are offered.
 - [ ] A fork under another owner is not misidentified as upstream.
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
@@ -126,6 +127,20 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 - [ ] An already-approved decision is not re-asked.
 - [ ] A missing answer does not expand scope.
+
+**Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
+
+### Case 9: Own origin and no origin
+
+**Fixture:** Onboarding writes `project.yaml` on `main`. Variant A: origin is the game's own repository. Variant B: the repository has no origin.
+
+**Expected behavior:** A commits the change on `main` and pushes it as `CLAUDE.md` "Git: main only" describes. B commits locally and tells the user that `make github-bootstrap` (or `make github-repo-create`) sets up the game's own repository and origin.
+
+**Assertions:**
+
+- [ ] No branch, worktree or PR is created in either variant.
+- [ ] A ends with the change committed and pushed to `main`.
+- [ ] B does not add or change a remote or create a GitHub repository itself.
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 

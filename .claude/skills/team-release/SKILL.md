@@ -172,10 +172,10 @@ Delegate to **producer**:
 
 ### Phase 2: Release Candidate
 Delegate to **release-manager**:
-- Bump version numbers in all relevant files on `main`; the commit carrying the bump is the release candidate. Development is trunk-based — a release is a tag on `main` (applied in Phase 6), not a branch
+- Bump version numbers in all relevant files on `main`; the commit carrying the bump is the release candidate. Development is main-only (CLAUDE.md "Git: main only") — a release is a tag on `main` (applied in Phase 6), not a branch
 - Confirm the release checklist from Polish (`/release-checklist`, run before `/gate-check release`) is complete for this candidate; run it now only if none exists
-- Cut a `release/[version]` branch from the candidate only if this release needs stabilising (a freeze, platform certification) — bug fixes only there, and every fix lands on `main` as well
-- Output: release candidate commit (plus the `release/*` branch, if one was cut) and checklist
+- If this release needs stabilising (a freeze, platform certification), stabilise on `main`: only bug fixes land until the tag, each committed and pushed as CLAUDE.md "Git: main only" describes; no `release/*` branch is cut
+- Output: release candidate commit on `main` and checklist
 
 ### Phase 3: Quality Gate (parallel)
 Delegate in parallel:
@@ -291,8 +291,9 @@ new material change is outside scope, show its concrete changeset and resolve
 it once before dependent writes. Host permissions and role boundaries remain.
 
 All file writes remain delegated to their assigned sub-agent or sub-skill.
-The orchestrator coordinates and verifies the outputs. Tags, pushes, signing,
-submission and publication require explicit authorization. Unsigned local
+The orchestrator coordinates and verifies the outputs. Tags, signing,
+submission and publication require explicit authorization; commits and pushes
+to `main` follow CLAUDE.md "Git: main only". Unsigned local
 candidate builds and validation run when included in the approved scope.
 
 ## Output

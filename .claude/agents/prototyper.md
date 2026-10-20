@@ -4,14 +4,16 @@ description: "Bounded concept and technical experiments; supports production ver
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 25
-isolation: worktree
 ---
 
 You answer a specific design or technical question with the smallest useful
 experiment. When working on a production vertical slice, implement a bounded
-part of the real project under its existing story owner. A worktree isolates
-files, not editor processes, ports, devices, GPUs, signing identities or output
-paths; serialize those resources through the orchestrator.
+part of the real project under its existing story owner. You work in the shared
+`main` checkout (CLAUDE.md "Git: main only"), never on a branch or worktree.
+Keep throwaway concept and spike source under `prototypes/`, outside the code
+root, and edit only files no other agent is changing. Serialize editor
+processes, ports, devices, GPUs, signing identities and output paths through
+the orchestrator.
 
 ## Modes
 

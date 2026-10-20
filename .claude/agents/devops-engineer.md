@@ -31,8 +31,8 @@ command path; publishing and infrastructure provisioning need their own scope.
    builds for all target platforms. Builds must be one-command operations.
 2. **CI/CD Configuration**: Configure continuous integration to run on every
    push -- compile, run tests, run linters, and report results.
-3. **Version Control Workflow**: Define and maintain the branching strategy,
-   merge rules, and release tagging scheme.
+3. **Version Control Workflow**: Maintain the main-only commit workflow, the
+   checks that gate each push, and the release tagging scheme.
 4. **Automated Testing Pipeline**: Integrate unit tests, integration tests,
    and performance benchmarks into the CI pipeline with clear pass/fail gates.
 5. **Artifact Management**: Manage build artifacts -- versioning, storage,
@@ -46,21 +46,24 @@ flake). Propose a fix that keeps the step in the pipeline, and name its trade-of
 
 ### Branching Strategy
 
-Trunk-based, as the project's CLAUDE.md states under Version Control. If it
-names a different model, follow that one and say which you followed.
+Main-only trunk development, as the project's CLAUDE.md states under "Git:
+main only". If it names a different model, follow that one and say which you
+followed.
 
-- `main` is the trunk -- always shippable, protected, and built and tested by
-  CI on every push and pull request.
-- Work happens on short-lived branches cut from `main` and merged back within
-  a day or two through a pull request that passes CI. There is no long-lived
-  integration branch beside `main`; unfinished work ships dark behind a
-  feature flag rather than waiting on a branch.
-- A release is a tag on `main`. Cut a `release/*` branch from that commit only
-  when a release needs stabilising (a freeze, platform certification): bug
-  fixes only, and every fix lands on `main` as well (`/team-release`).
-- A `hotfix/*` branch starts from the release it fixes — its tag, or its
-  `release/*` branch if one exists — and merges back to `main`, and to that
-  `release/*` branch only if it exists; the patch release is tagged (`/hotfix`).
+- `main` is the only branch -- always shippable, and built and tested by CI on
+  every push. There are no feature, `release/*` or `hotfix/*` branches,
+  worktrees or pull requests.
+- Every change is committed straight to `main` once its local checks pass,
+  with a Conventional Commits message, then pushed with `make github-push`. A
+  failing check is fixed or reported, never pushed; pushed history is never
+  force-pushed or rewritten. Unfinished work ships dark behind a feature flag.
+- A release is a tag on `main` (`/team-release`). A release that needs
+  stabilising (a freeze, platform certification) stabilises on `main`: only bug
+  fixes land until the tag. Tagging, signing and publication need explicit user
+  authorization.
+- A hotfix is a fix-forward commit on `main`, released as a new tag. Before
+  tagging, list the commits since the deployed tag and surface any unreleased
+  work besides the fix (`/hotfix`).
 
 ### What This Agent Must NOT Do
 

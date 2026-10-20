@@ -1,6 +1,6 @@
 ---
 name: hotfix
-description: "Emergency fix bypassing normal sprint process — hotfix branch, approvals tracked, backport verified, full audit trail."
+description: "Emergency fix bypassing normal sprint process — fix forward on main, approvals tracked, unreleased work surfaced before the patch tag, full audit trail."
 argument-hint: "[bug-id or description]"
 user-invocable: true
 disable-model-invocation: true
@@ -12,9 +12,10 @@ model: sonnet
 
 > **Explicit invocation only**: Run when the user explicitly requests `/hotfix`.
 
-Use existing scope and authorization for reversible branch, investigation,
-implementation and record work. Clarify only an unresolved severity/product
-choice or expansion. Read validated canonical project configuration and
+Use existing scope and authorization for reversible investigation,
+implementation and record work; commits and pushes to `main` follow CLAUDE.md
+"Git: main only". Clarify only an unresolved severity/product choice or
+expansion. Read validated canonical project configuration and
 `.claude/docs/verification-evidence.md`: urgency reduces scope, not required
 executed tests/smoke/builds, native/device evidence or truthful outcomes.
 
@@ -66,7 +67,7 @@ Status: IN PROGRESS
 - [ ] Release approved (producer)
 
 ### Rollback Plan
-[How to revert if the fix causes new issues]
+[How to revert if the fix causes new issues — a revert commit on `main`, or redeploying the previous release tag]
 ```
 
 If the record write is outside existing authorization, ask: "May I write this to `production/hotfixes/hotfix-[date]-[short-name].md`?"
@@ -75,30 +76,38 @@ When authorized, write the file, creating the directory if needed.
 
 ---
 
-## Phase 3: Create Hotfix Branch
+## Phase 3: Fix Forward on `main`
+
+The project works only on `main` (CLAUDE.md "Git: main only"). The fix is an
+ordinary commit on `main`: fix forward. Do not create a hotfix or `release/*`
+branch, a worktree or a pull request, and do not build the fix on a checkout of
+the old tag.
 
 Check whether this is a git repository:
 
 `Bash: git rev-parse --is-inside-work-tree 2>/dev/null`
 
-If this command fails or returns empty: note "Not a git repository — create the branch manually." and skip branch creation.
+If this command fails or returns empty: note "Not a git repository — the fix
+cannot be committed or tagged, and the unreleased-work check is NOT ASSESSED."
+Continue with Phase 4; Phase 6 proposes no tag.
 
-`[base-ref]` is the deployed release affected by the incident, as identified by
-the actual release/bug record: its exact tag or stabilization branch. Do not infer
-it from the newest tag or the current head of main. If the deployed candidate
-cannot be identified, resolve that missing input before preparing a hotfix base.
+Otherwise confirm the starting state before any source change:
 
-If the current scope has not identified and authorized the exact base/branch,
-use `AskUserQuestion` after resolving the deployed candidate:
-- Prompt: "Ready to create hotfix branch 'hotfix/[short-name]' from [base-ref]?"
-- Options:
-  - `[A] Yes — create branch`
-  - `[B] Use a different base ref — I'll specify it`
-  - `[C] Skip — I'll create the branch myself`
+- `git symbolic-ref --quiet --short HEAD` must print `main`. If it does not,
+  stop and tell the user; do not commit the fix anywhere else.
+- `git status --porcelain` should list nothing but the Phase 2 hotfix record.
+  `make github-push` stages everything (`git add -A`), so an unrelated
+  uncommitted change would ship with the fix. If one exists, name it and ask the
+  user how to handle it before you start; never stash, discard or commit it
+  yourself.
 
-Create an isolated checkout/worktree or branch for the exact authorized base
-without disturbing unrelated local changes. The user may already have supplied
-this authority; otherwise [A] supplies it. If [B]: ask the user for the base ref, then run the command with that ref. If [C]: skip branch creation and proceed to Phase 4.
+`[deployed-tag]` is the deployed release affected by the incident, as identified
+by the actual release/bug record: its exact tag. Do not infer it from the newest
+tag. If it cannot be identified, ask for it; until it is known, the unreleased-work
+check is NOT ASSESSED and no patch tag is proposed. Note early what `main` already
+holds beyond that release, so the user is not surprised in Phase 6:
+
+`Bash: git log --oneline [deployed-tag]..main`
 
 ---
 
@@ -128,13 +137,23 @@ verification or deployment. Record actual required native/device reproduction.
 
 Update the hotfix record with root cause, fix details, and test results.
 
+**Commit and push the fix once its required checks pass** (CLAUDE.md "Git: main
+only"). Stage only the fix, its regression test and the hotfix record, then
+`git commit` with a Conventional Commits message — `fix: [short description]`,
+body naming the bug ID and `production/hotfixes/hotfix-[date]-[short-name].md` —
+and run `make github-push`. On FAIL or NOT VERIFIED, do not push: keep the
+work, and report the exact failure or missing prerequisite. Pushing to `main` is
+not a release; the reviews and QA gate below decide the patch tag. Any change
+they require is another fix-forward commit on `main`, with its affected
+evidence refreshed.
+
 ---
 
 ## Phase 5: Collect Approvals
 
 Use the `Agent` tool to request sign-off in parallel:
 
-- `subagent_type: lead-programmer` — Review the fix for correctness and side effects
+- `subagent_type: lead-programmer` — Review the fix commit on `main` (give its hash) for correctness and side effects
 - `subagent_type: qa-tester` — Check the actual regression evidence and perform only missing, distinct cases
 - `subagent_type: producer` — Review deployment timing/communication plan; this does not grant user publication authorization
 
@@ -155,7 +174,7 @@ After approvals, determine the QA scope required before deploying the hotfix. Sp
 Ask qa-lead: **Is a full smoke check sufficient, or does this fix require a targeted team-qa pass?**
 
 Apply the verdict:
-- **Smoke check sufficient** — run `/smoke-check` against the hotfix build. If PASS or
+- **Smoke check sufficient** — run `/smoke-check` against the build of the fix commit. If PASS or
   PASS WITH WARNINGS, proceed to Phase 6 (carry the warnings into the hotfix record).
   If **FAIL**, do not deploy: return to Phase 4 with the failing checks, get the
   revised fix within its authorized scope, implement it (Phase 4b), then refresh
@@ -173,29 +192,63 @@ Do not skip this gate. A hotfix that breaks something else is worse than the ori
 
 ---
 
-## Phase 6: Update Bug Status and Deploy
+## Phase 6: Check Unreleased Work, Tag and Deploy
 
-> **Deployment requires explicit user authorization for the concrete targets,
-> candidate and action.** Once the fix, evidence and rollback plan are reviewable,
-> show the exact merge/tag/deploy proposal. Reuse prior authorization that already
-> covers that exact action; otherwise ask once with merge-and-deploy, merge-only,
-> or stop choices. Assessment or a producer agent's APPROVE does not itself grant
-> external publication permission. Failed/unverified required gates never reach
-> this step. Respect any session restriction against commits/pushes/publication.
+> **A release requires explicit user authorization for the concrete tag,
+> targets, candidate and action.** Commits and pushes to `main` are standing
+> authorization (CLAUDE.md "Git: main only"); a release tag, deployment, signing
+> and publication are not. Once the fix, evidence and rollback plan are
+> reviewable, show the exact tag/deploy proposal. Reuse prior authorization that
+> already covers that exact action; otherwise ask once. Assessment or a producer
+> agent's APPROVE does not itself grant publication permission. Failed/unverified
+> required gates never reach this step. Respect any session restriction against
+> tags or publication.
 
-On `[A]`: merge the hotfix branch to `main`, and to the release's `release/*`
-branch if it has one; tag the patch release (the next patch version, e.g.
-`v1.2.0` → `v1.2.1`) on the fixed build — the `release/*` branch head if there
-is one, else the hotfix branch head — and deploy that tag, not the head of
-`main`. On `[B]`: merge to `main` only — no release-branch merge, no tag, no
-deploy. On `[C]`: stop — no merge, no tag, no deploy and no bug-file update; the
-hotfix record's Status stays IN PROGRESS, and say so.
+**Unreleased-work check — before proposing any tag.** List everything `main`
+holds since the deployed release (after the Phase 4b push, `main` matches
+`origin/main`):
 
-> **Backport is not verified unless you verify it.** The frontmatter advertises
-> "backport verified". After merging, confirm the fix is present on `main` (the
-> trunk) — and on the release's `release/*` branch, if it has one — and state
-> the result. An unbackported hotfix means the bug returns in the next release
-> tagged from `main`, which must remain visible until verified.
+`Bash: git log --oneline [deployed-tag]..main`
+
+- **Only the fix** (its fix-forward commits and their record updates): the
+  release is the next patch version (e.g. `v1.2.0` → `v1.2.1`).
+- **Anything else is unreleased work, not part of the fix.** Never ship it
+  silently as a "patch". List it and use `AskUserQuestion`:
+  - Prompt: "`main` holds [N] commits besides the fix that are not in [deployed-tag]: [list]. How should this release go out?"
+  - Options:
+    - `[A] Release them with the fix — I'll confirm the version`
+    - `[B] Keep them out — revert or switch them off on main first`
+    - `[C] Hold the release — the fix stays on main; no tag, no deploy`
+
+  On `[A]`, propose the version from what the commits contain (under semantic
+  versioning a feature makes a minor release, not a patch) and let the user
+  confirm it; the QA gate must cover those commits too, so re-run Phase 5b if it
+  was scoped to the fix alone. On `[B]`, that revert or flag change is its own
+  scoped commit on `main`, with its own checks and push; then repeat this check.
+  Record the listed commits and the decision in the hotfix record.
+- **The check could not run** (no git repository, deployed tag unknown):
+  NOT ASSESSED — name the reason and propose no tag.
+
+Then, unless existing authorization already covers this exact action, use
+`AskUserQuestion`:
+- Prompt: "Tag [version] on [commit] and deploy it to [targets]?"
+- Options:
+  - `[A] Tag and deploy`
+  - `[B] Hold the release — the fix stays on main; no tag, no deploy`
+  - `[C] Stop here`
+
+On `[A]`: create an annotated tag `[version]` on the verified commit — the one
+whose candidate passed Phases 4b–5b, not a later head of `main` — push only that
+tag (`git push origin refs/tags/[version]`), and deploy that tag. On `[B]`: no tag, no
+deploy. On `[C]`: stop — no tag, no deploy and no bug-file update; the hotfix
+record's Status stays IN PROGRESS, and say so. Either way the fix commit already
+on `main` stays: never force-push, rewrite pushed history or move an applied tag;
+undo with a revert commit.
+
+> **Fix presence is not verified unless you verify it.** Confirm the fix commit
+> is on `origin/main` (`git merge-base --is-ancestor [hash] origin/main`) and,
+> after tagging, in the tag (`git merge-base --is-ancestor [hash] [version]`),
+> and state each result. Anything not checked stays visible as NOT VERIFIED.
 
 Update the original bug file if one exists — find it in `production/qa/bugs/`
 by its number, as `/bug-report verify` does. Use existing scoped authorization;
@@ -205,15 +258,17 @@ otherwise ask after presenting the fix record: "May I update
 
 ```markdown
 ## Fix Record
-**Fixed in**: hotfix/[branch-name] — [commit hash or description]
+**Fixed in**: `main` @ [commit hash] — released in [version], or not yet released
 **Fixed date**: [date]
 **Status**: Fixed — Pending Verification
 ```
 
-Set `**Status**: Fixed — Pending Verification` in the bug file header.
+Set `**Status**: Fixed — Pending Verification` in the bug file header. Commit and
+push the bug-file and hotfix-record updates as CLAUDE.md "Git: main only"
+describes (`chore:` message naming the bug ID).
 
 Output a deployment summary. Its title follows the Phase 6 answer — `Hotfix
-Deployed: [short-name]` on `[A]`, `Hotfix Merged to main — release held:
+Deployed: [short-name]` on `[A]`, `Hotfix on main — release held:
 [short-name]` on `[B]` — and on `[B]` the closing line omits the Tag, since none
 was created:
 
@@ -225,20 +280,25 @@ was created:
 **Fix**: [one line]
 **QA gate**: [actual passing baseline/QA evidence and native/device record links]
 **Approvals**: lead-programmer ✓ / qa-tester ✓ / producer ✓
-**Backport**: [verified present on `main` (and the `release/*` branch, if the
-              release has one) — or NOT VERIFIED, with what was not checked]
+**Unreleased work**: [none besides the fix — or the listed commits and the
+                     user's decision — or NOT ASSESSED, with the reason]
+**Fix presence**: [verified on `origin/main` and in [version] — or NOT VERIFIED,
+                  with what was not checked]
 **Rollback plan**: [from Phase 2 record]
 
-Merge to: [targets] · Tag: [patch tag]
+Commit: [hash] on main · Tag: [version]
 Next: /bug-report verify [BUG-ID] after deploy to confirm resolution
 ```
 
 ### Rules
 - Hotfixes must be the MINIMUM change to fix the issue — no cleanup, no refactoring
 - Every hotfix must have a rollback plan documented before deployment
-- A hotfix branch starts from the release it fixes — its tag, or its `release/*`
-  branch if one exists — and merges to `main` (the trunk), and to that
-  `release/*` branch only if it exists; the patch release is tagged
+- A hotfix is a fix-forward commit on `main` — no hotfix or `release/*` branch,
+  worktree or pull request (CLAUDE.md "Git: main only"); the release is a tag on
+  `main`, created only with explicit authorization
+- Before tagging, list the commits on `main` since the deployed tag; unreleased
+  work besides the fix ships only on the user's explicit decision, versioned for
+  what it contains
 - All hotfixes require a post-incident review within 48 hours
 - If the fix is complex enough to need more than 4 hours, escalate to `technical-director`
 

@@ -1288,12 +1288,14 @@ Coordinates release-manager, QA, and DevOps through:
 
 ### Step 7.3: Ship
 
-The `validate-push` hook will warn you when pushing to `main` or a `release/*` branch.
-This is intentional -- release pushes should be deliberate:
+Pushing commits to `main` is routine (CLAUDE.md "Git: main only"); the
+`validate-push` hook warns only when a push would publish another branch. A
+release is a tag on `main`, created and pushed deliberately with explicit
+authorization:
 
 ```bash
-git tag v1.0.0
-git push origin main --tags
+git tag -a v1.0.0 -m "v1.0.0"
+git push origin refs/tags/v1.0.0
 ```
 
 ### Step 7.4: Post-Launch
@@ -1305,9 +1307,10 @@ git push origin main --tags
 ```
 
 Bypasses normal sprint processes with a full audit trail:
-1. Creates a hotfix branch
-2. Implements the fix
-3. Ensures the fix is backported to `main` (the trunk)
+1. Fixes forward on `main` — no hotfix branch
+2. Implements the fix, then commits and pushes it once its checks pass
+3. Lists unreleased commits on `main` since the deployed tag and asks before
+   shipping them with the patch
 4. Documents the incident
 
 **Post-mortem** after launch stabilizes:
@@ -1429,7 +1432,7 @@ The system has 12 hooks that run automatically:
 | `post-compact.sh` | After compaction | Debug-log reminder only (its output does not reach Claude) |
 | `notify.sh` | Notification event | Shows Windows toast notification via PowerShell |
 | `validate-commit.sh` | Before commit | Checks design doc sections, valid JSON, hardcoded values, TODO format |
-| `validate-push.sh` | Before push | Warns on pushes to main, master or release/* |
+| `validate-push.sh` | Before push | Warns when a push publishes a branch other than `main` |
 | `validate-assets.sh` | After a file write | Checks data-file JSON, and asset naming in Godot's `assets/` |
 | `validate-skill-change.sh` | Skill file written | Advises running `/skill-test` after `.claude/skills/` changes |
 | `log-agent.sh` | Agent start | Logs agent invocations for audit trail |
@@ -1790,11 +1793,11 @@ conflicts go to `producer`.
 
 ```
 1. /hotfix "description of the issue"
-2. Fix is implemented on hotfix branch
+2. Fix is committed on `main` (fix forward) and pushed after its checks pass
 3. /code-review the fix
 4. Run tests
 5. /release-checklist for hotfix build
-6. Deploy and backport
+6. Check unreleased commits since the deployed tag, then tag and deploy
 ```
 
 ### Workflow 5: "I have an existing project and want to use this system"

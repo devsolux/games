@@ -56,7 +56,8 @@ acceptance. A model cannot replace an unavailable check with a confident verdict
 Report what changed, why, checks actually executed, their results and material
 remaining blockers. Preserve a difference between passing tests, built candidate,
 inspected artifact, native runtime, device acceptance and release readiness.
-Do not commit, push, sign, publish or change credentials without explicit approval.
+Commit and push every change on `main` as `CLAUDE.md` "Git: main only"
+describes; do not sign, publish or change credentials without explicit approval.
 
 The exact automation procedure is
 [automation-modes.md](../.claude/docs/automation-modes.md). Host permission rules

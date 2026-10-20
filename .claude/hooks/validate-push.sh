@@ -28,8 +28,8 @@ fi
 [ -n "$GAMES_ROOT" ] && cd "$GAMES_ROOT" 2>/dev/null || true
 
 # Claude Code PreToolUse hook: Validates git push commands
-# Warns on pushes to protected branches -- as hook JSON on stdout, the only
-# channel the user or Claude sees on exit 0.
+# Warns when a push publishes any branch other than main (main-only workflow)
+# -- as hook JSON on stdout, the only channel the user or Claude sees on exit 0.
 # Exit 0 = allow (the normal permission flow still applies), Exit 2 = block
 #
 # Input schema (PreToolUse for Bash):
@@ -127,76 +127,64 @@ git_segment() {
 # Only process git push commands
 PUSH_SEG=$(git_segment push "$COMMAND") || exit 0
 
+# Main-only project (CLAUDE.md "Git: main only"): a push to main is the normal
+# path and stays quiet; a push that publishes any other branch breaks the rule,
+# so it is named. Advisory, not a block: tags and deletions are legitimate.
 CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-MATCHED_BRANCH=""
 
-# The current branch is the destination only for a bare `git push [remote]`.
-# Once a refspec follows the remote it decides where the push goes: on main,
-# `git push origin feature/x` pushes feature/x and must stay quiet. Words after
-# options that take a separate value (-o ci.skip) are not the remote.
-REFSPECS=$(printf '%s\n' "${PUSH_SEG#*[[:space:]]push}" | awk '{
-    n = 0
-    for (i = 1; i <= NF; i++) {
-        if ($i ~ /^(-o|--push-option|--repo|--receive-pack|--exec)$/) { i++; continue }
-        if ($i ~ /^-/) continue
-        n++
+# Branches each push publishes. Words after options that take a separate value
+# (-o ci.skip) are skipped; the first remaining word is the remote, the rest are
+# refspecs, whose destination is the part after `:`. A bare `git push [remote]`
+# publishes the current branch; `--tags` alone publishes only tags.
+CANDIDATES=$(printf '%s\n' "$PUSH_SEG" | awk -v current="$CURRENT_BRANCH" '{
+    # One push per line, and a chained command yields several: start after
+    # the push word of every line, not only of the first one.
+    s = 0
+    for (i = 1; i <= NF; i++) if ($i == "push") { s = i; break }
+    if (!s) next
+    n = 0; tags = 0; del = 0; all = 0
+    for (i = s + 1; i <= NF; i++) {
+        w = $i
+        if (w ~ /^(-o|--push-option|--repo|--receive-pack|--exec)$/) { i++; continue }
+        if (w == "--tags") { tags = 1; continue }
+        if (w == "--delete" || w == "-d") { del = 1; continue }
+        if (w == "--all" || w == "--mirror" || w == "--branches") { all = 1; continue }
+        if (w ~ /^-/) continue
+        if (++n == 1 || del) continue
+        sub(/^\+/, "", w)
+        if (w ~ /^:/) continue
+        if (index(w, ":")) w = substr(w, index(w, ":") + 1)
+        sub(/^refs\/heads\//, "", w)
+        if (w ~ /^refs\/tags\//) continue
+        if (w == "HEAD") w = current
+        print w
     }
-    print (n > 1) ? "yes" : "no" }')
-[ "$REFSPECS" = yes ] && CURRENT_BRANCH=""
+    if (n <= 1 && !all && !tags && !del && current != "" && current != "HEAD") print current
+    if (all) print "--all"
+}' | sort -u)
 
-# --all and --mirror push every local branch, protected ones included.
-if printf '%s\n' "$PUSH_SEG" | grep -qE '[[:space:]]--(all|mirror)([[:space:]]|$)'; then
-    for branch in main master; do
-        if git show-ref --verify --quiet "refs/heads/$branch" 2>/dev/null; then
-            MATCHED_BRANCH="$branch"
-            break
-        fi
-    done
-fi
-
-# Check if pushing to a protected branch: main, master, or any release/*
-# branch (the trunk model's only other protected line -- no GitFlow develop).
-for branch in main master; do
-    [ -n "$MATCHED_BRANCH" ] && break
-    if [ "$CURRENT_BRANCH" = "$branch" ]; then
-        MATCHED_BRANCH="$branch"
-        break
+OTHERS=""
+while IFS= read -r name; do
+    [ -n "$name" ] && [ "$name" != main ] || continue
+    if [ "$name" = "--all" ]; then
+        OTHERS="$OTHERS $(git for-each-ref --format='%(refname:short)' refs/heads 2>/dev/null | grep -vx main | tr '\n' ' ')"
+        continue
     fi
-    # Also check if pushing to a protected branch explicitly: as its own word,
-    # or as a refspec's destination (HEAD:main, feature:main, +main,
-    # refs/heads/main). `main:feature` pushes TO feature and stays quiet.
-    if echo "$PUSH_SEG" | grep -qE "([[:space:]+:]|refs/heads/)${branch}([[:space:]]|$)"; then
-        MATCHED_BRANCH="$branch"
-        break
-    fi
-done
+    git show-ref --verify --quiet "refs/tags/$name" 2>/dev/null && continue
+    OTHERS="$OTHERS $name"
+done <<EOF
+$CANDIDATES
+EOF
+OTHERS=$(printf '%s' "$OTHERS" | tr -s ' ' | sed 's/^ //; s/ $//')
 
-# release/* is a name pattern, not a fixed branch, so it needs its own checks:
-# pushing FROM a release/* branch (a bare `git push`), or explicitly TO one.
-if [ -z "$MATCHED_BRANCH" ]; then
-    case "$CURRENT_BRANCH" in
-        release/*) MATCHED_BRANCH="$CURRENT_BRANCH" ;;
-    esac
-fi
-if [ -z "$MATCHED_BRANCH" ] && echo "$PUSH_SEG" | grep -qE "([[:space:]+:]|refs/heads/)release/[^[:space:]:]+([[:space:]]|$)"; then
-    MATCHED_BRANCH=$(echo "$PUSH_SEG" | grep -oE "release/[^[:space:]:]+" | head -1)
-fi
-
-if [ -n "$MATCHED_BRANCH" ]; then
-    # Allow the push, but warn where it is seen. stderr on exit 0 goes to the
-    # debug log only, so this warning reached neither the user nor Claude.
-    # systemMessage is shown to the user; additionalContext reaches Claude next
-    # to the tool result. No permissionDecision: "allow" would skip the user's
-    # permission prompt. MATCHED_BRANCH is no longer a fixed name -- for
-    # release/* it is the current branch or text taken from the command, and
-    # git allows a literal `"` or `\` in a branch name, so it must be escaped
-    # before it goes into the JSON string below.
-    SAFE_BRANCH=$(printf '%s' "$MATCHED_BRANCH" | sed 's/\\/\\\\/g; s/"/\\"/g')
-    MSG="Push to protected branch '$SAFE_BRANCH' detected. Reminder: Ensure build passes, unit tests pass, and no open bugs the release gate blocks (S1; S1-S3 at workflow: full)."
+if [ -n "$OTHERS" ]; then
+    # Hook JSON on stdout: systemMessage reaches the user, additionalContext
+    # reaches Claude. stderr on exit 0 would reach neither. No permissionDecision:
+    # "allow" would skip the user's permission prompt. git allows `"` and `\` in
+    # a branch name, so escape before it goes into the JSON string.
+    SAFE=$(printf '%s' "$OTHERS" | sed 's/\\/\\\\/g; s/"/\\"/g')
+    MSG="Push publishes a branch other than main: $SAFE. This project works only on main (CLAUDE.md 'Git: main only'): commit on main, then run make github-push."
     printf '{"systemMessage":"%s","hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"%s"}}\n' "$MSG" "$MSG"
-    # To block instead, replace the printf above with:
-    # echo "BLOCKED: Run tests before pushing to $MATCHED_BRANCH" >&2
-    # exit 2
 fi
 
 exit 0

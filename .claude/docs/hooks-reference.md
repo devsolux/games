@@ -5,7 +5,7 @@ Hooks are configured in `.claude/settings.json` and fire automatically:
 | Hook | Event | Trigger | Action |
 | ---- | ----- | ------- | ------ |
 | `validate-commit.sh` | PreToolUse (Bash, PowerShell) | `git commit` commands | Validates design doc sections, JSON data files, hardcoded values, TODO format |
-| `validate-push.sh` | PreToolUse (Bash, PowerShell) | `git push` commands | Warns on pushes to protected branches (`main`, `master` and `release/*`) |
+| `validate-push.sh` | PreToolUse (Bash, PowerShell) | `git push` commands | Warns when a push publishes any branch other than `main` (main-only workflow); pushes to `main`, tags and deletions stay quiet |
 | `validate-assets.sh` | PostToolUse (Write/Edit) | Asset file changes | Checks data-file JSON under `assets/`, `Assets/` or `Content/`, and asset naming in Godot's `assets/` only |
 | `session-start.sh` | SessionStart | Session begins | Loads sprint context, milestone, git activity; detects and previews active session state file for recovery |
 | `detect-gaps.sh` | SessionStart | Session begins | Detects fresh projects (suggests /start) and missing documentation when code/prototypes exist, suggests /reverse-document or /project-stage-detect |

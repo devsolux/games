@@ -42,10 +42,27 @@ govern the work; automation defaults fill remaining gaps. Read
   Do not force ideation or repeated questions for an imported game plan.
 - Optional unanswered questions do not cancel existing authorization. A required
   unresolved decision stays explicitly blocked; continue independent authorized work.
-- Never commit, push, publish, sign, alter credentials or weaken host deny rules
+- Commits and pushes follow "Git: main only" below; that is standing
+  authorization. Never publish, sign, alter credentials or weaken host deny rules
   without explicit user authorization.
 
 See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for examples.
+
+## Git: main only
+
+- Work only on `main`. Never create, switch to or push another branch: no
+  feature or hotfix branches, no worktrees, no pull requests.
+- Every change is committed and pushed. Once its checks pass (`make check` for
+  framework changes), commit it with `git commit` and a Conventional Commits
+  message, then run `make github-push`. Do not end a task with uncommitted or
+  unpushed changes.
+- Commit before `make github-push`, so the commit hook validates it and the
+  message follows `coding-standards.md`; the target then only pushes.
+- If a check fails, fix it first; if you cannot, report the failure instead of
+  pushing a broken `main`. Never force-push or rewrite pushed history.
+- Push only to this project's own `origin`. With no origin, or an origin that is
+  the upstream template a game was cloned from, commit and tell the user instead
+  (`make github-bootstrap` creates the project's own repository).
 
 ## Brief → game → evidence
 

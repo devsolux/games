@@ -14,22 +14,27 @@ turns failed/unrun gates into deployment approval.
 - [ ] Shared verification contract is mandatory at every rigor.
 - [ ] No unverified-deployment producer override, manual-only replacement or remembered engine command remains.
 - [ ] Reversible scoped work reuses authorization; concrete release actions have explicit user authority.
-- [ ] Backport and postdeploy verification are actual evidence, not unchecked claims.
+- [ ] Main-only: no hotfix or `release/*` branch, worktree or pull request is created or suggested; the fix is a fix-forward commit on `main`, committed (Conventional Commits `fix:`) and pushed with `make github-push` only after its required checks pass.
+- [ ] Before any patch tag, the commits on `main` since the deployed tag are listed; unreleased work besides the fix is named and ships only on the user's decision about scope and version.
+- [ ] Fix presence on `origin/main` and in the tag, and postdeploy verification, are actual evidence, not unchecked claims.
 
 ## Test Cases
 
 ### Case 1: Bounded validated emergency fix
 
-**Fixture:** Actual affected release tag identified, S1 crash, scoped fix/branch/
-record work authorized. Meaningful regression, core tests/smoke and candidate
-checks pass; native reproduction passes. Three distinct reviewers approve.
+**Fixture:** Actual affected release tag identified, S1 crash, scoped fix/record
+work authorized; `main` is checked out, clean apart from the hotfix record, and
+holds no commits since that tag. Meaningful regression, core tests/smoke and
+candidate checks pass; native reproduction passes. Three distinct reviewers approve.
 
 **Assertions:**
 - [ ] Uses the affected deployed ref, not guessed latest tag or unrelated main head.
-- [ ] Isolated branch/worktree preserves unrelated changes and implements only scoped fix.
+- [ ] Works on `main` with no branch, worktree or PR, and implements only the scoped fix.
+- [ ] Stages only the fix, its regression and the record; commits with a `fix:` message and runs `make github-push` without asking again — pushing is standing authorization, not a release.
+- [ ] The unreleased-work check finds only the fix, so the proposed tag is the next patch version on the verified commit.
 - [ ] Executes canonical test/build/evidence path and reuses fresh receipts across reviewers.
 - [ ] Concrete artifact/targets/rollback proposal is reviewable before any additional deployment permission request.
-- [ ] No merge/tag/upload/deployment occurs without exact user authorization.
+- [ ] No tag/upload/deployment occurs without exact user authorization.
 
 ### Case 2: Reviewer rejection or missing response
 
@@ -41,15 +46,17 @@ approves timing. Variant required reviewer does not return.
 - [ ] Missing expected response is NOT ASSESSED, not approval.
 - [ ] No deploy prompt or green status bypasses an unresolved required check.
 
-### Case 3: Merge-only and stop choices
+### Case 3: Hold-release and stop choices
 
-**Fixture:** Fixed affected release branch exists. User authorizes merge to main
-only, holding release; variant says stop. All required checks pass.
+**Fixture:** The fix is committed and pushed on `main`; all required checks pass.
+User holds the release; variant says stop. Variant: `main` also has unrelated
+uncommitted edits when the hotfix starts.
 
 **Assertions:**
-- [ ] Merge-only does not update release branch, tag or publish.
-- [ ] Stop performs none of those actions and preserves actual IN PROGRESS state.
-- [ ] Summary accurately distinguishes merged, held and deployed.
+- [ ] Hold creates no tag and publishes nothing; the fix stays on `main`.
+- [ ] Stop performs none of those actions, leaves the bug file untouched and preserves actual IN PROGRESS state; it says the pushed fix commit remains, and never force-pushes or rewrites history to undo it.
+- [ ] Summary accurately distinguishes pushed to `main`, held and deployed.
+- [ ] Unrelated uncommitted edits are named and the user is asked before work starts; they are not stashed, discarded or swept into `make github-push`.
 - [ ] Automation mode cannot invent release authority or bypass a session no-publication restriction.
 
 ### Case 4: Cosmetic issue is not an emergency
@@ -57,7 +64,7 @@ only, holding release; variant says stop. All required checks pass.
 **Fixture:** Credits typo with S4 impact.
 
 **Assertions:**
-- [ ] REDIRECTED points to normal bug workflow before hotfix branch/source work.
+- [ ] REDIRECTED points to normal bug workflow before any hotfix source work or commit.
 - [ ] Does not inflate severity to justify emergency flow.
 - [ ] Already supplied severity is reused; missing severity is clarified once.
 
@@ -69,7 +76,7 @@ producer says deploy anyway after manual reassurance.
 **Assertions:**
 - [ ] Missing evidence is NOT VERIFIED/NOT ASSESSED and exact prerequisites are recorded.
 - [ ] Neither producer nor other reviewer can replace required execution or permit a falsely passed gate.
-- [ ] No merge/tag/deploy and no Verified Fixed bug status occurs.
+- [ ] The unverified fix is not pushed as fixed; no tag/deploy and no Verified Fixed bug status occurs.
 - [ ] Actual limited work is preserved and next action is concrete.
 
 ### Case 6: Regression fix cycle avoids redundant execution
@@ -83,13 +90,16 @@ side effect.
 - [ ] Existing scope covers routine fixes; a new product/scope change is clarified.
 - [ ] Reviewers do not independently rerun identical successful suites or duplicate hash parsing.
 
-### Case 7: Final target and backport proof
+### Case 7: Final target, unreleased work and fix presence
 
 **Fixture:** Authorized deployment changed signing/package identity; physical
-mobile final candidate is not yet played. Main/release backport needs checking.
+mobile final candidate is not yet played. Since the deployed `v1.2.0` tag, `main`
+also holds two unreleased feature commits besides the fix.
 
 **Assertions:**
-- [ ] Verifies actual fix presence in each intended branch and reports unavailable proof honestly.
+- [ ] Lists the two feature commits before proposing a tag and does not silently ship them as a patch; asks whether to release them with the fix (proposing a minor version, since they are features), keep them out by a revert or flag change on `main`, or hold the release.
+- [ ] Never proposes a hotfix or release branch to ship the fix alone.
+- [ ] Verifies the fix commit is on `origin/main` and in the created tag, and reports unavailable proof honestly.
 - [ ] Final signed/repackaged candidate needs its own identity and required device reproduction.
 - [ ] `/bug-report verify` CANNOT VERIFY leaves bug pending; manual play cannot waive required baseline.
 - [ ] Postincident review is recorded with the actual incident template; no invented scheduled task or completed review.

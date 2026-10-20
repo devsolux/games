@@ -10,7 +10,8 @@ planner, service, engine abstraction or dependency by default.
 Read `AGENTS.md`, `CLAUDE.md`, relevant `.claude/docs/` contracts and existing
 implementation/specifications. Preserve user changes. Explicit approved scope
 applies to its necessary multi-file edits; host permissions still govern tool
-execution. Do not commit, push, sign or publish without explicit authorization.
+execution. Commit and push every change on `main` as `CLAUDE.md` "Git: main
+only" describes; do not sign or publish without explicit authorization.
 
 `project.yaml` is the committed authority. The shared config implementation owns
 parsing and deterministic resolution; skills consume its result. Engine files

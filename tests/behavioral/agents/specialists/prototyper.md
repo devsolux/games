@@ -10,7 +10,7 @@ actual execution or explicitly labeled simulation, never invented play evidence.
 ## Static Assertions (Structural)
 
 - [ ] Domain-specific description, Read/Glob/Grep/Write/Edit/Bash and sonnet model remain.
-- [ ] Worktree isolation is documented as file-only; shared editor/device resources serialize.
+- [ ] No `isolation: worktree` frontmatter: it works in the shared `main` checkout with no branch or worktree, keeps throwaway source under `prototypes/` (outside the code root) and its files disjoint from other agents, and serializes editor processes, ports, devices, GPUs, signing identities and output paths through the orchestrator.
 - [ ] Concept, spike and production slice destinations/outcomes are distinct.
 - [ ] Shared mandatory execution/evidence contract applies to production work at every rigor.
 - [ ] Canonical engine/version/language/secondary languages only; no config mirror.

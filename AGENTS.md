@@ -7,8 +7,13 @@ changing code or instructions.
 
 - User-approved task scope authorizes the necessary coherent multi-file changes;
   do not repeat per-file consent already covered by that scope. Host permissions
-  remain enforced. Commits, pushes, signing and publication require explicit
-  authorization.
+  remain enforced. Signing and publication require explicit authorization;
+  commits and pushes follow the main-only rule below.
+- Git: work only on `main`. Never create, switch to or push another branch, and
+  open no worktrees or pull requests. Commit every change with `git commit` and a
+  Conventional Commits message once its checks pass, then run `make github-push`.
+  If a check fails and you cannot fix it, report it instead of pushing. Never
+  force-push or rewrite pushed history.
 - Keep one authority: `project.yaml` for project facts; whitelisted local settings
   for personal preferences; actual engine files for compilation; stories for
   acceptance/status; machine and observed evidence for verification.

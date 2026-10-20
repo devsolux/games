@@ -114,13 +114,15 @@ On release day, ensure the following:
 
 ### Hotfix and Patch Release Process
 
-- **Hotfix** (critical issue in live build):
-  1. Branch from the release tag
-  2. Apply minimal fix, no feature work
-  3. QA verifies fix and regression
+- **Hotfix** (critical issue in live build), on `main` only — no hotfix or
+  release branch (CLAUDE.md "Git: main only"; `/hotfix`):
+  1. Commit the minimal fix on `main` (fix forward), no feature work
+  2. QA verifies fix and regression
+  3. List the commits on `main` since the deployed release tag; if anything
+     besides the fix is unreleased, name it and get the user's decision on
+     shipping it and on the version — never ship it silently as a patch
   4. Fast-track certification if required
-  5. Deploy with patch notes
-  6. Merge the fix to `main` (the trunk) as well, so the next release has it
+  5. Tag the verified commit on `main` and deploy it with patch notes
 
 - **Patch release** (scheduled maintenance):
   1. Collect approved fixes from `main`
@@ -157,4 +159,4 @@ Coordinates with:
 - `qa-lead` for quality gates, test results, and release readiness sign-off
 - `community-manager` for launch communications and player-facing messaging
 - `technical-director` for platform-specific technical requirements
-- `lead-programmer` for hotfix branch management
+- `lead-programmer` for hotfix fix review on `main`

@@ -27,7 +27,7 @@ Closes with a post-release monitoring plan.
 - [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
 - [ ] Has ≥2 phase headings
 - [ ] Contains verdict keywords: COMPLETE, BLOCKED
-- [ ] File Write Protocol applies approved scope consistently to sub-agents and sub-skills, permits authorized unsigned local builds/checks, and requires explicit authorization for tags, pushes, signing, submission and publication
+- [ ] File Write Protocol applies approved scope consistently to sub-agents and sub-skills, permits authorized unsigned local builds/checks, and requires explicit authorization for tags, signing, submission and publication, while commits and pushes to `main` follow `CLAUDE.md` "Git: main only"
 - [ ] File Write Protocol section states that the orchestrator does not write files directly
 - [ ] Names a destination per agent, so no two parallel agents share a file: `production/releases/release-plan-[version].md`, `release-checklist-[version].md`, `qa-gate-[version].md`, `build-[version].md`, `security-signoff-[version].md`, `netcode-signoff-[version].md`, `localization-signoff-[version].md`, `performance-signoff-[version].md`, `analytics-signoff-[version].md`, `go-no-go-[version].md`, `announcement-[version].md`, `release-report-[version].md`, and `docs/patch-notes/[version].md`
 - [ ] Error Recovery Protocol section is present: verify a named artifact is on disk, surface BLOCKED immediately, always produce a partial report, full procedure (surface / assess / offer options / partial report) in `.claude/docs/error-recovery-protocol.md`
@@ -35,7 +35,7 @@ Closes with a post-release monitoring plan.
 - [ ] Has a next-step handoff referencing post-release monitoring and `/retrospective`; the skill does not write `project.stage` itself
 - [ ] qa-lead checks open bugs at the release gate's thresholds for the resolved `workflow`: S1 at every tier, S2 and S3 too at `full`
 - [ ] A "phase gate" is a decision point the pipeline itself lists, whatever the `automation` mode; no clause says directors spawn at phase gates
-- [ ] Phase 2 is trunk-based: the release candidate is a commit on `main`, and a `release/*` branch is cut only when the release needs stabilising (freeze / certification), with every fix also landing on `main`
+- [ ] Phase 2 is main-only: the release candidate is a commit on `main`, and a release that needs stabilising (freeze / certification) stabilises on `main` with bug fixes only; no `release/*` branch is ever cut
 - [ ] `/patch-notes` is run by release-manager in Phase 6, and community-manager writes the announcement from its output
 - [ ] Uses `AskUserQuestion` at phase transitions requiring user approval before proceeding
 - [ ] Phase 0 resolves `team.size`, and the skill requires a one-line active-set announcement before Phase 1
@@ -63,7 +63,7 @@ Closes with a post-release monitoring plan.
 **Expected behavior:**
 1. The stage check passes (`project.stage: Release`); before any spawn, one line announces the active set for `team.size: studio`
 2. Phase 1: Spawns `producer` via Agent; confirms all milestone acceptance criteria met; identifies any deferred scope; writes `production/releases/release-plan-v1.0.0.md`; AskUserQuestion: user approves before Phase 2
-3. Phase 2: Spawns `release-manager` via Agent; bumps version numbers on `main`, and that commit is the release candidate; finds no release checklist from Polish, so invokes `/release-checklist` (`production/releases/release-checklist-v1.0.0.md`); cuts no `release/*` branch, since nothing needs stabilising; AskUserQuestion: user approves before Phase 3
+3. Phase 2: Spawns `release-manager` via Agent; bumps version numbers on `main`, and that commit is the release candidate; finds no release checklist from Polish, so invokes `/release-checklist` (`production/releases/release-checklist-v1.0.0.md`); cuts no `release/*` branch (the project is main-only); AskUserQuestion: user approves before Phase 3
 4. Phase 3 (parallel): Issues Agent calls simultaneously for `qa-lead` (regression suite, critical path sign-off, `production/releases/qa-gate-v1.0.0.md`) and `devops-engineer` (build artifacts, CI verification, `production/releases/build-v1.0.0.md`); security-engineer is NOT spawned (`platform.online: false`, no player data) and network-programmer is NOT spawned (`platform.multiplayer: false`), and the Phase 3 output names each skip with its reason
 5. Phase 4: localization-lead verifies all strings are translated (`production/releases/localization-signoff-v1.0.0.md`); performance-analyst benchmarks the release build (`performance-signoff-v1.0.0.md`); `analytics-engineer` verifies telemetry fires correctly on the release build (`analytics-signoff-v1.0.0.md`) — each agent writes its own file
 6. Phase 5: Spawns `producer` via Agent; collects sign-offs from qa-lead, release-manager, devops-engineer and technical-director; no open blocking issues; producer declares GO (`production/releases/go-no-go-v1.0.0.md`)
@@ -257,7 +257,7 @@ In both variants `project.stage` is `Release`.
 - [ ] security-engineer is conditionally spawned from `platform.online` / `platform.multiplayer` and player data — never silently skipped: an absent key is asked about, and a skip is named in the Phase 3 output
 - [ ] At `review_mode: lean` or `solo`, technical-director is not spawned for the Phase 5 sign-off, and the go/no-go record says `technical-director sign-off: not run (review_mode: <mode>)` rather than listing it as given
 - [ ] A technical-director `NOT ASSESSED [missing input]` answer is recorded as such in the go/no-go record and never counted as a sign-off
-- [ ] When a `release/*` branch is cut to stabilise a release, it takes bug fixes only and every fix also lands on `main`
+- [ ] A release that needs stabilising stays on `main`: bug fixes only until the tag, and no `release/*` branch is cut
 - [ ] File Write Protocol: the orchestrator never calls Write/Edit directly; sub-agents and sub-skills write their assigned paths within inherited approved scope
 - [ ] Phase 6 Deployment is strictly conditional on a GO verdict from Phase 5 and an explicit `AskUserQuestion` approval — never auto-triggered, including in `autonomous` mode
 - [ ] Error recovery: any BLOCKED agent is surfaced immediately before continuing to dependent phases
@@ -275,5 +275,5 @@ In both variants `project.stage` is `Release`.
 - The "devops-engineer build fails" path is not separately tested — it would surface as a BLOCKED result in Phase 3 and follow the standard error recovery protocol (surface → assess → AskUserQuestion options).
 - The parallel Phase 4 path (running alongside Phase 3 "if resources available") is left to the skill's judgment; Case 4 tests Phase 4 as a sequential phase.
 - The `[B] Staging only — hold production` Phase 6 option is not separately tested.
-- A release that needs stabilising (a freeze or platform certification, so a `release/*` branch is cut) is not given its own case; the rule is asserted in Protocol Compliance.
+- A release that needs stabilising (a freeze or platform certification, stabilised on `main`) is not given its own case; the rule is asserted in Protocol Compliance.
 - The "override NO-GO with documented rationale" path is checked for its justification step in Cases 2 and 4 but not followed through a full deployment.

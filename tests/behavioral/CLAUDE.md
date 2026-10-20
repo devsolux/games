@@ -79,7 +79,8 @@ spec. A "May I write" or section-by-section example requires a prompt only
 when that decision or write set is not already approved. Explicit implementation
 or delegated scope covers coherent edits to existing/new files and their
 required checks. It never overrides a read-only request, role/tool boundary or
-the separate authorization for commits, signing and publication. See the shared
+the separate authorization for signing and publication; commits and pushes
+follow the project `CLAUDE.md` "Git: main only". See the shared
 checks in `quality-rubric.md`; do not reinstate the removed per-file approval
 loop merely to satisfy an older example's literal wording.
 

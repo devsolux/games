@@ -2,13 +2,13 @@
 
 ## Trigger
 
-Runs before any push to a remote branch. Mandatory for pushes to `main` (the
-trunk) and to `release/*` branches.
+Runs before any push. Mandatory for pushes to `main`, the project's only
+branch (CLAUDE.md "Git: main only").
 
 ## Purpose
 
 Ensures the build compiles, unit tests pass, and critical smoke tests pass
-before code reaches shared branches. This is the last automated quality gate
+before code reaches the remote `main`. This is the last automated quality gate
 before code affects other developers.
 
 ## Implementation
@@ -20,12 +20,12 @@ before code affects other developers.
 REMOTE="$1"
 URL="$2"
 
-# Only enforce the full gate on the trunk and release branches
+# Enforce the full gate on main, the only branch
 CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
 FULL_GATE=false
 case "$CURRENT_BRANCH" in
-    main|release/*) FULL_GATE=true ;;
+    main) FULL_GATE=true ;;
 esac
 
 echo "=== Pre-Push Quality Gate ==="
@@ -47,7 +47,7 @@ echo "Running unit tests..."
 echo "Unit tests: PASS"
 
 if [ "$FULL_GATE" = true ]; then
-    # Step 3: Integration tests (only for protected branches)
+    # Step 3: Integration tests (only for main)
     echo "Running integration tests..."
     # python -m pytest tests/integration/ -x || exit 1
     echo "Integration tests: PASS"

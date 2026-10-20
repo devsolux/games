@@ -2,12 +2,12 @@
 
 ## Trigger
 
-Runs after any merge to `main` (the trunk) or a `release/*` branch that
-includes changes to `assets/`.
+Runs after any merge into `main` (the project's only branch) — such as a
+`git pull` or `make github-pull` — that includes changes to `assets/`.
 
 ## Purpose
 
-Validates that all assets in the merged branch conform to naming conventions,
+Validates that all assets in the merged changes conform to naming conventions,
 size budgets, and format requirements. Prevents non-compliant assets from
 accumulating on the trunk.
 

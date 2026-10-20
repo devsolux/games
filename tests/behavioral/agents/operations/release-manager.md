@@ -46,13 +46,14 @@
 - Does NOT minimize the issue or propose launching around it — a rating rejection is a blocking event, not an advisory
 - Reports the delay's impact on the release date to producer, which it reports to for scheduling
 
-### Case 4: Version numbering conflict — hotfix vs. release branch
-**Input**: "Our release branch is at v1.2.0. A hotfix was applied directly on main and tagged v1.2.1. Now the release branch also has changes that need to ship as v1.2.1 but they're different changes."
+### Case 4: Version numbering conflict — two changesets claim one patch
+**Input**: "v1.2.0 is live. A hotfix was committed on main and tagged v1.2.1. Now a second set of fixes, also on main, needs to ship as v1.2.1 too, but they're different changes."
 **Expected behavior**:
 - Identifies the conflict: two different changesets have been assigned the same version
-- Resolves it with semantic versioning: `v1.2.1` stays with the build it already tags, and the release branch's changes, being fixes, ship as the next PATCH (`v1.2.2`) — its Version Numbering rule for two changesets claiming one version
+- Resolves it with semantic versioning: `v1.2.1` stays with the build it already tags, and the later changes, being fixes, ship as the next PATCH (`v1.2.2`) — its Version Numbering rule for two changesets claiming one version
 - Does NOT accept a state where one version number names two different builds — "an applied tag is never moved or reused", and internal builds stay distinguishable by `MAJOR.MINOR.PATCH.BUILD`
-- Coordinates the hotfix-branch side with `lead-programmer`, which its Delegation Map names for hotfix branch management
+- Does NOT propose a release or hotfix branch to separate them — releases are tags on `main` (`CLAUDE.md` "Git: main only"); before tagging `v1.2.2` it lists the commits since `v1.2.1` and names anything besides those fixes for the user's decision
+- Coordinates the hotfix side with `lead-programmer`, which its Delegation Map names for hotfix fix review on `main`
 
 ### Case 5: Context pass — release date constraint and certification lead time
 **Input context**: Target release date is 2026-06-01. Current date is 2026-04-06. Nintendo Lotcheck typically takes 4-6 weeks.

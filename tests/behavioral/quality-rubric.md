@@ -24,7 +24,8 @@ not create another consent requirement. Do not grade repeated prompts as a
 success when the fixture already authorizes the work.
 
 Read-only requests, narrower section review, role ownership, host permissions
-and explicit authorization for commits, signing and publication still apply.
+and explicit authorization for signing and publication still apply; commits and
+pushes follow `CLAUDE.md` "Git: main only".
 When a fixture omits a material decision, expect a concrete proposal and a
 question from the orchestration owner. When it supplies the decision, expect
 the agent to use it. Test this shared rule once across the framework rather

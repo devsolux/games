@@ -186,9 +186,17 @@ State the canonical input (or next import), resolved engine/target intent,
 settings changed and one next step. Keep blocked host/device/CI prerequisites
 visible; no generated document counts as a passed build.
 
-If origin is the upstream template, explain its current destination and offer
-instructions for adding the user's own origin when needed. Never push, create
-PRs, change remotes, or publish during onboarding.
+During onboarding, never push to the upstream template's origin, create PRs,
+change remotes or publish. Commit the onboarding change (`project.yaml`) on
+`main` according to the origin Phase 1 observed:
+
+- **This game's own repository** — commit and push it as CLAUDE.md "Git: main
+  only" describes.
+- **The upstream template** — commit it locally but do not push. Explain the
+  current destination, and offer instructions for adding the user's own origin.
+- **No origin** — commit it locally when this is a git repository, and tell the
+  user that `make github-bootstrap` (or `make github-repo-create` in an existing
+  repository) creates the game's own repository and origin.
 
 - **COMPLETE** — orientation and the applicable handoff are established.
 - **BLOCKED** — a known unresolved authority/scope decision prevents the next
