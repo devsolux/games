@@ -1,0 +1,33 @@
+# Repository engineering guidance
+
+This is the Games template, not a configured game. Preserve
+its existing agent/skill architecture and MIT attribution. Read `CLAUDE.md`, the
+relevant `.claude/docs/` contracts, config consumers and behavioral specs before
+changing code or instructions.
+
+- User-approved task scope authorizes the necessary coherent multi-file changes;
+  do not repeat per-file consent already covered by that scope. Host permissions
+  remain enforced. Commits, pushes, signing and publication require explicit
+  authorization.
+- Keep one authority: `project.yaml` for project facts; whitelisted local settings
+  for personal preferences; actual engine files for compilation; stories for
+  acceptance/status; machine and observed evidence for verification.
+- `tools/games/config.py` owns YAML/schema/resolution. The Bash helper preserves the
+  skill-facing API. Do not reintroduce ad-hoc parsers, legacy mirrors or markdown
+  configuration fallbacks.
+- `tools/games_cli.py` exposes deterministic lifecycle, tests, builds and evidence.
+  CI executes those commands without an LLM. Do not add another orchestrator.
+- Never call an empty, skipped, failed, stale or unavailable check successful.
+  A real game/target claim needs the corresponding engine/native/device evidence.
+- Use the engine's actual source root. Accepted slices belong to production
+  source; explicitly disposable prototypes have an extraction/rejection decision.
+- Preserve existing permission deny rules and user modifications. Cleanup may
+  remove only generated output the tool owns; do not use destructive Git resets.
+- Before finishing run `make check`, the affected meaningful regression tests,
+  and `git diff --check`. `make build` creates reproducible release archives.
+  Report executed results honestly; no native platform claim from mocked fixtures.
+
+- Optional asset production extends `/asset-spec`, `technical-artist` and
+  `/asset-audit`; read `.claude/docs/asset-production.md`. Never add another game
+  planner, auto-run a paid provider, self-approve art, or mistake static preflight
+  for full geometry/engine/device acceptance. Keep generation out of CI.

@@ -1,0 +1,7 @@
+# Authorized reviewer only. Never automatically convert pending to approved.
+schema_version: 1
+candidate_sha256: "<exact evidence.json SHA-256 printed by asset-verify>"
+decision: pending
+reviewer: "<authorized reviewer>"
+reviewed_at: "<actual ISO-8601 timestamp including timezone>"
+notes: "<observations against specs, renders, numerical checks, rights and sensitive-content review>"

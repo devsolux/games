@@ -1,0 +1,248 @@
+.DEFAULT_GOAL := help
+
+# Python is the portable implementation; Make is the convenient command surface.
+# On Windows use Git Bash + GNU Make, or the equivalent Python commands.
+# The python.org Windows installer provides python (and py), not python3.
+ifeq ($(OS),Windows_NT)
+PYTHON ?= python
+else
+PYTHON ?= python3
+endif
+VENV_PYTHON := $(firstword $(wildcard .venv/bin/python .venv/Scripts/python.exe))
+RUNTIME := $(if $(VENV_PYTHON),$(VENV_PYTHON),$(PYTHON))
+GAMES = "$(RUNTIME)" tools/games_cli.py
+
+.PHONY: asset-doctor asset-generate asset-collect asset-verify asset-stage assets-check
+.PHONY: help install doctor lint test check build clean init game-validate game-test game-build game-package game-ci evidence-check
+
+help: ## Show the supported commands.
+	@"$(PYTHON)" tools/bootstrap.py help
+
+install: ## Create a local virtual environment and install pinned dependencies.
+	"$(PYTHON)" tools/bootstrap.py install
+
+doctor: ## Inspect framework prerequisites; does not install engines or SDKs.
+	$(GAMES) doctor
+
+lint: ## Validate config, framework structure, catalogs, and shell syntax.
+	$(GAMES) lint
+
+test: ## Run the executable framework regression suite.
+	$(GAMES) test
+
+check: ## Run lint and the framework regression suite.
+	$(GAMES) check
+
+build: check ## Build reproducible versioned template archives and checksums.
+	$(GAMES) build
+
+clean: ## Remove only tool-owned generated output; preserve source and the venv.
+	"$(PYTHON)" tools/bootstrap.py clean
+
+init: ## Install a template into a new directory: make init DEST=/path/my-game.
+	$(GAMES) init --dest "$(DEST)"
+
+game-validate: ## Validate the selected engine, target declarations, and real export profiles.
+	$(GAMES) validate --game
+
+game-test: ## Execute configured tests and smoke check; reject zero-test reports.
+	$(GAMES) game-test
+
+game-build: ## Build one unsigned candidate: make game-build TARGET=linux-x64.
+	$(GAMES) game-build --target "$(TARGET)"
+
+game-package: ## Archive verified candidate and evidence with file modes: make game-package TARGET=linux-x64.
+	$(GAMES) game-package --target "$(TARGET)"
+
+game-ci: ## Generate/check the single game workflow from committed configuration.
+	$(GAMES) game-ci
+
+evidence-check: ## Verify fresh test/build evidence: make evidence-check TARGET=linux-x64.
+	$(GAMES) evidence-check --target "$(TARGET)"
+
+
+asset-doctor: ## Inspect the optional pinned 3DCodeVerse environment; no generation.
+	$(GAMES) asset-doctor
+
+asset-generate: ## Preview an approved request; execute only with EXECUTE=1 (never in CI).
+	$(GAMES) asset-generate --request "$(REQUEST)" $(if $(filter 1,$(EXECUTE)),--execute,)
+
+asset-collect: ## Validate and collect explicit run outputs: REQUEST=... HANDOFF=...
+	$(GAMES) asset-collect --request "$(REQUEST)" --handoff "$(HANDOFF)"
+
+asset-verify: ## Recheck a candidate's hashes and geometry budgets: CANDIDATE=...
+	$(GAMES) asset-verify --candidate "$(CANDIDATE)"
+
+asset-stage: ## Stage reviewed GLB data without overwriting: CANDIDATE=... REVIEW=...
+	$(GAMES) asset-stage --candidate "$(CANDIDATE)" --review "$(REVIEW)"
+
+assets-check: ## Verify all staged asset evidence offline; never invoke a model.
+	$(GAMES) assets-check
+
+
+# -----------------------------------------------------------------------------
+# GitHub — CLI auth, local repo init, gh repo create, push (override as needed)
+# -----------------------------------------------------------------------------
+
+GITHUB_ORG  ?= devsolux
+# Defaults to this folder's name, so a game made with `make init` never targets
+# the template's own repository by accident.
+GITHUB_REPO ?= $(notdir $(CURDIR))
+GITHUB_FULL ?= $(GITHUB_ORG)/$(GITHUB_REPO)
+# Fallback if you add origin by hand instead of gh repo create:
+GIT_REMOTE_SSH ?= git@github.com:$(GITHUB_FULL).git
+
+.PHONY: git-check github-check github-auth git-init git-main github-initial-commit \
+	github-repo-create github-remote-ssh github-verify github-pull github-push github-bootstrap
+
+git-check:
+	@command -v git >/dev/null 2>&1 || { echo "error: git is required"; exit 1; }
+
+github-check: git-check
+	@command -v gh >/dev/null 2>&1 || { echo "error: GitHub CLI (gh) is required — https://cli.github.com"; exit 1; }
+
+# Interactive: authenticate gh with GitHub (run once per machine)
+github-auth: github-check
+	gh auth login
+
+git-init:
+	@if test -d .git; then \
+		echo "Git repository already initialized (.git exists)."; \
+	else \
+		git init -b main; \
+		echo "Initialized empty Git repository (branch: main)."; \
+	fi
+
+# Ensure current branch is named main (no-op if already main)
+git-main:
+	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository (run: make git-init)"; exit 1; }
+	@BRANCH=$$(git symbolic-ref --short HEAD 2>/dev/null || true); \
+	if [ -z "$$BRANCH" ]; then \
+		git symbolic-ref HEAD refs/heads/main && echo "Default branch set to main (no commits yet)."; \
+	elif [ "$$BRANCH" != "main" ]; then \
+		git branch -M main && echo "Renamed branch to main."; \
+	else \
+		echo "Already on branch main."; \
+	fi
+
+# First commit only when there is no history yet
+github-initial-commit:
+	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository (run: make git-init)"; exit 1; }
+	@if git rev-parse HEAD >/dev/null 2>&1; then \
+		echo "Repository already has commits; skipping initial commit."; \
+	else \
+		git add -A && \
+		if git diff --cached --quiet; then \
+			echo "Nothing staged to commit; add files or adjust .gitignore, then commit manually."; \
+			exit 1; \
+		fi && \
+		git commit -m "Initial commit" && \
+		echo "Created initial commit."; \
+	fi
+
+# Create private repo on GitHub and set origin (skips if origin already exists)
+github-repo-create: github-check
+	@if git remote get-url origin >/dev/null 2>&1; then \
+		echo "Remote origin already exists:"; \
+		git remote -v; \
+		echo "Skipping gh repo create. Run: make github-push"; \
+	else \
+		gh repo create $(GITHUB_FULL) --private --source=. --remote=origin --push; \
+	fi
+
+# Optional: add SSH remote by hand (only if origin is missing)
+github-remote-ssh: github-check
+	@if git remote get-url origin >/dev/null 2>&1; then \
+		echo "Remote origin already set:"; git remote -v; exit 1; \
+	fi
+	git remote add origin "$(GIT_REMOTE_SSH)"
+	@echo "Added origin $(GIT_REMOTE_SSH) — run: git push -u origin main"
+
+github-verify:
+	@echo "=== git remote -v ==="
+	@git remote -v
+	@echo ""
+	@echo "=== git branch ==="
+	@git branch -a
+
+# Fetch origin/main and update the local main branch only when GitHub has a newer commit.
+# - Same commit: no-op.
+# - Local commits ahead of origin/main: no-op; use github-push when ready.
+# - Remote commits ahead of local main: fast-forward only.
+# - Diverged history or a dirty worktree during an update: stop without changing files.
+github-pull: git-check
+	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository"; exit 1; }
+	@git remote get-url origin >/dev/null 2>&1 || { echo "error: no origin remote (run: make github-repo-create or github-remote-ssh)"; exit 1; }
+	@BRANCH=$$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true); \
+	if [ "$$BRANCH" != "main" ]; then \
+		echo "error: github-pull expects branch main (current: $${BRANCH:-detached})"; \
+		exit 1; \
+	fi
+	@# Stop on a lock instead of deleting it: it may belong to a live git process.
+	@if test -f .git/index.lock; then \
+		echo "error: .git/index.lock exists. Another git process may be running; deleting its lock can corrupt the index."; \
+		echo "       If no git process is running, remove .git/index.lock yourself and rerun."; \
+		exit 1; \
+	fi
+	@git fetch origin main
+	@REMOTE=$$(git rev-parse --verify refs/remotes/origin/main 2>/dev/null || true); \
+	LOCAL=$$(git rev-parse --verify HEAD 2>/dev/null || true); \
+	if [ -z "$$REMOTE" ]; then \
+		echo "No commit found on origin/main; nothing to pull."; \
+	elif [ -z "$$LOCAL" ]; then \
+		if [ -n "$$(git status --porcelain)" ]; then \
+			echo "error: local repository has no commit and the worktree is not clean; refusing to overwrite files"; \
+			exit 1; \
+		fi; \
+		git checkout -B main origin/main && \
+		echo "Updated main to remote commit $$REMOTE."; \
+	elif [ "$$LOCAL" = "$$REMOTE" ]; then \
+		echo "Already up to date ($$LOCAL); no committed change on GitHub."; \
+	elif git merge-base --is-ancestor "$$REMOTE" "$$LOCAL"; then \
+		echo "Local main contains origin/main and has committed changes; nothing to pull."; \
+	elif git merge-base --is-ancestor "$$LOCAL" "$$REMOTE"; then \
+		if [ -n "$$(git status --porcelain)" ]; then \
+			echo "error: origin/main has a newer commit, but the worktree is not clean; commit or stash local changes first"; \
+			exit 1; \
+		fi; \
+		git merge --ff-only origin/main && \
+		echo "Updated main: $$LOCAL -> $$REMOTE"; \
+	else \
+		echo "error: local main and origin/main have diverged; resolve with an explicit merge or rebase"; \
+		exit 1; \
+	fi
+
+# Stages all changes, commits with message = short local datetime (YYYYMMDD-HHMMSS) if needed, then pushes.
+# Custom message: make github-push GITHUB_COMMIT_MSG='wip'
+GITHUB_COMMIT_MSG ?=
+
+github-push: github-check
+	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository"; exit 1; }
+	@git remote get-url origin >/dev/null 2>&1 || { echo "error: no origin remote (run: make github-repo-create or github-remote-ssh)"; exit 1; }
+	@# Stop on a lock instead of deleting it: it may belong to a live git process.
+	@if test -f .git/index.lock; then \
+		echo "error: .git/index.lock exists. Another git process may be running; deleting its lock can corrupt the index."; \
+		echo "       If no git process is running, remove .git/index.lock yourself and rerun."; \
+		exit 1; \
+	fi
+	@STAMP=$$(date +%Y%m%d-%H%M%S); \
+	git add -A; \
+	if git diff --cached --quiet; then \
+		echo "No changes to commit; pushing."; \
+	else \
+		if [ -n "$(GITHUB_COMMIT_MSG)" ]; then \
+			git commit -m "$(GITHUB_COMMIT_MSG)" && echo "Committed (custom message)."; \
+		else \
+			git commit -m "$$STAMP" && echo "Committed: $$STAMP"; \
+		fi; \
+	fi
+	git push -u origin main
+
+# Full flow (sequential — safe with make -j): init → main → commit → gh create → verify
+github-bootstrap:
+	@$(MAKE) github-check
+	@$(MAKE) git-init
+	@$(MAKE) git-main
+	@$(MAKE) github-initial-commit
+	@$(MAKE) github-repo-create
+	@$(MAKE) github-verify

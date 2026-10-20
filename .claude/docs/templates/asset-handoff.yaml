@@ -1,0 +1,14 @@
+# Explicitly map ACTUAL output from the printed run. These are not assumed paths.
+schema_version: 1
+run: "build/asset-runs/<exact run directory printed by Games>"
+artifact: "workspace/<actual output>/object.glb"
+sources:
+  - "workspace/<actual output>/src/model.py"
+renders:
+  - "workspace/<actual output>/renders/front.png"
+  - "workspace/<actual output>/renders/side.png"
+record: "workspace/<actual output>/record.json"
+rights:
+  license_id: "<explicitly reviewed license identifier>"
+  provenance: design/assets/provenance/ASSET-001.md
+measurements: []

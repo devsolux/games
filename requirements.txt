@@ -1,0 +1,2 @@
+# The framework's only Python dependency; tools/bootstrap.py install reads this file.
+PyYAML==6.0.3
