@@ -1,8 +1,16 @@
 # Godot Networking — Quick Reference
 
-Last verified: 2026-02-12 | Engine: Godot 4.6
+Last verified: 2026-10-20 | Engine: Godot 4.7
+
+4.7 entries checked 2026-10-20 against the [4.6→4.7 migration guide](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html), the [4.7 release notes](https://godotengine.org/releases/4.7/) and the 4.7 class reference; sections for 4.6 and earlier were last verified 2026-02-12.
 
 ## What Changed Since ~4.3 (LLM Cutoff)
+
+### 4.7 Changes
+- The 4.6→4.7 migration guide has no Networking section (no listed API or behaviour change)
+- 4.7.2 fixes peers stopping replication on deleting a node they spawned with
+  `MultiplayerSpawner` (GH-109864), and mbedTLS always uses Godot's OS as entropy
+  source (GH-121759) ([4.7.2](https://godotengine.org/article/maintenance-release-godot-4-7-2/))
 
 ### 4.6 Changes
 - **Networking section in breaking changes**: See the official migration guide for

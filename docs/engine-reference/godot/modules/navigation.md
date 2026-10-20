@@ -1,8 +1,16 @@
 # Godot Navigation — Quick Reference
 
-Last verified: 2026-02-12 | Engine: Godot 4.6
+Last verified: 2026-10-20 | Engine: Godot 4.7
+
+4.7 entries checked 2026-10-20 against the [4.6→4.7 migration guide](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html), the [4.7 release notes](https://godotengine.org/releases/4.7/) and the 4.7 class reference; sections for 4.6 and earlier were last verified 2026-02-12.
 
 ## What Changed Since ~4.3 (LLM Cutoff)
+
+### 4.7 Changes
+- The 4.6→4.7 migration guide has no Navigation section (no listed API or behaviour change)
+- 4.7.1 fixes navigation agents being unconditionally added to the avoidance
+  simulation after pause resume (GH-120249,
+  [4.7.1](https://godotengine.org/article/maintenance-release-godot-4-7-1/))
 
 ### 4.5 Changes
 - **Dedicated 2D navigation server**: No longer a proxy to 3D NavigationServer

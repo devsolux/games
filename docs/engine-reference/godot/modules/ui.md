@@ -1,8 +1,24 @@
 # Godot UI — Quick Reference
 
-Last verified: 2026-02-12 | Engine: Godot 4.6
+Last verified: 2026-10-20 | Engine: Godot 4.7
+
+4.7 entries checked 2026-10-20 against the [4.6→4.7 migration guide](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html), the [4.7 release notes](https://godotengine.org/releases/4.7/) and the 4.7 class reference; sections for 4.6 and earlier were last verified 2026-02-12.
 
 ## What Changed Since ~4.3 (LLM Cutoff)
+
+### 4.7 Changes
+- **`Control.offset_transform_*`**: visual transform independent of container layout;
+  `offset_transform_visual_only` defaults to `true` (input stays at the original
+  location) ([Control](https://docs.godotengine.org/en/4.7/classes/class_control.html))
+- **`RichTextLabel` images**: `add_image`/`update_image` `width`/`height` are `float`;
+  `width_in_percent`/`height_in_percent` → `width_unit`/`height_unit`
+  (`IMAGE_UNIT_PIXEL`, `IMAGE_UNIT_PERCENT`, `IMAGE_UNIT_EM`); `UPDATE_WIDTH_IN_PERCENT`
+  → `UPDATE_WIDTH_UNIT` ([RichTextLabel](https://docs.godotengine.org/en/4.7/classes/class_richtextlabel.html))
+- **`Control.accessibility_live`** typed `AccessibilityServer.AccessibilityLiveMode` (C#-breaking)
+- `PopupMenu` search bar; `TextureRect` tiles part of an `AtlasTexture`; `Tree` drop
+  indicator; landmark navigation for screen readers; `VirtualJoystick` (see `input.md`)
+- 4.7.1: popup menus no longer open the virtual keyboard automatically (GH-120768);
+  4.7.2: `BaseButton` with `enable_long_press_as_right_click` fixed (GH-120962)
 
 ### 4.6 Changes
 - **Dual-focus system**: Mouse/touch focus is now SEPARATE from keyboard/gamepad focus
@@ -48,6 +64,15 @@ func _ready() -> void:
 %Button1.focus_neighbor_right = %Button3.get_path()
 ```
 
+### Offset Transform (4.7 — NEW)
+```gdscript
+# Pop a button inside a container without fighting the layout
+func _on_play_button_mouse_entered() -> void:
+    %PlayButton.offset_transform_enabled = true
+    %PlayButton.offset_transform_scale = Vector2(1.1, 1.1)
+    # offset_transform_visual_only = true (default): hit area stays unscaled
+```
+
 ### FoldableContainer (4.5 — NEW)
 ```gdscript
 # Accordion-style collapsible container
@@ -76,6 +101,8 @@ label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 ```
 
 ## Common Mistakes
+- Using `width_in_percent` / `UPDATE_WIDTH_IN_PERCENT` on `RichTextLabel` images (renamed in 4.7)
+- Animating `scale`/`position` of a container child instead of `offset_transform_*` (4.7)
 - Assuming `grab_focus()` affects mouse focus (keyboard/gamepad only in 4.6)
 - Not testing UI with both mouse and gamepad after upgrading to 4.6
 - Hardcoding strings instead of using `tr()` for localization

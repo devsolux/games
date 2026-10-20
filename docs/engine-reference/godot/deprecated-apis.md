@@ -1,9 +1,31 @@
 # Godot — Deprecated APIs
 
-Last verified: 2026-02-12
+Last verified: 2026-10-20
 
 If an agent suggests any API in the "Deprecated" column, it MUST be replaced
 with the "Use Instead" column.
+
+## 4.6 → 4.7
+
+Sources: [4.6→4.7 migration guide](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html)
+and the [4.7 class reference](https://docs.godotengine.org/en/4.7/classes/), checked
+2026-10-20. Neither 4.7.1 nor 4.7.2 lists a deprecation or incompatibility
+([4.7.1](https://godotengine.org/article/maintenance-release-godot-4-7-1/),
+[4.7.2](https://godotengine.org/article/maintenance-release-godot-4-7-2/)).
+
+| Deprecated | Use Instead | Since | Notes |
+|------------|-------------|-------|-------|
+| `type_exists()` | `ClassDB.class_exists()` | 4.7 | [@GDScript](https://docs.godotengine.org/en/4.7/classes/class_@gdscript.html): "Deprecated: Use ClassDB.class_exists() instead."; `CHANGELOG.md` 4.7: "Deprecate `type_exists()` global function" |
+| `RichTextLabel.UPDATE_WIDTH_IN_PERCENT` | `RichTextLabel.UPDATE_WIDTH_UNIT` | 4.7 | Renamed; GDScript-breaking |
+| `add_image`/`update_image(..., width_in_percent, height_in_percent)` (`bool`) | `width_unit`, `height_unit` (`RichTextLabel.ImageUnit`: `IMAGE_UNIT_PIXEL`, `IMAGE_UNIT_PERCENT`, `IMAGE_UNIT_EM`) | 4.7 | `width`/`height` are now `float` |
+| `DisplayServer.AccessibilityLiveMode` (type of `Control.accessibility_live`) | `AccessibilityServer.AccessibilityLiveMode` | 4.7 | C#-breaking |
+| `AudioEffectSpectrumAnalyzer.tap_back_pos` | NOT SOURCEABLE — a replacement is not covered by the migration guide (it lists the property as removed) | 4.7 | Removed |
+| `EditorSceneFormatImporter.IMPORT_*` constants | Members of enum `EditorSceneFormatImporter.ImportFlags` | 4.7 | C#-source-breaking |
+| `RenderingServer.particles_request_process_time(time)` | Parameter name `process_time` | 4.7 | Matters for C# named arguments |
+| Treating `InputEvent.device == 0` as keyboard/mouse | Check the event type, or compare `device` with `InputEvent.DEVICE_ID_KEYBOARD` / `InputEvent.DEVICE_ID_MOUSE` | 4.7 | Some joypads use `0` (GH-116274) |
+| Relying on the `CanvasItem` line antialiasing feather for thickness | Draw with an explicit, larger width | 4.7 | Feather removed (GH-105122) |
+| Relying on the default `area_mask` of an audio player for `Area2D`/`Area3D` `audio_bus_override` | Set `area_mask` to layer 1 explicitly | 4.7 | Default `1` → `0` (GH-107679) |
+| Untyped override of a typed-return method without a final `return` | Add an explicit return (e.g. `return null`) | 4.7 | Overrides inherit the return type (GH-115763) |
 
 ## Nodes & Classes
 

@@ -1,8 +1,19 @@
 # Godot Animation — Quick Reference
 
-Last verified: 2026-02-12 | Engine: Godot 4.6
+Last verified: 2026-10-20 | Engine: Godot 4.7
+
+4.7 entries checked 2026-10-20 against the [4.6→4.7 migration guide](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html), the [4.7 release notes](https://godotengine.org/releases/4.7/) and the 4.7 class reference; sections for 4.6 and earlier were last verified 2026-02-12.
 
 ## What Changed Since ~4.3 (LLM Cutoff)
+
+### 4.7 Changes
+- **`Tween.tween_await(signal)`** → `AwaitTweener`: the tween waits until the signal
+  is emitted or the connection becomes invalid; use `AwaitTweener.set_timeout()` when
+  the emission may not happen ([Tween](https://docs.godotengine.org/en/4.7/classes/class_tween.html))
+- **`LookAtModifier3D.relative`** default `true` → `false`
+- **`Animation.length`** type metadata `float` → `double` (C#-breaking)
+- `AnimationNodeBlendSpace1D/2D.add_blend_point` gains optional `name`
+- Animation editor tracks are collapsible
 
 ### 4.6 Changes
 - **IK system fully restored**: Complete inverse kinematics for 3D skeletons
@@ -30,6 +41,17 @@ Last verified: 2026-02-12 | Engine: Godot 4.6
 func play_attack() -> void:
     anim_player.play(&"attack")
     await anim_player.animation_finished
+```
+
+### Awaiting Signals in a Tween (4.7 — NEW)
+```gdscript
+# From the 4.7 Tween reference: walk, talk, wait for the dialogue to close
+var tween := create_tween()
+tween.tween_callback(walk_to.bind(600.0))
+tween.tween_await(destination_reached)
+tween.tween_callback(say_dialogue.bind("Good day, sir!"))
+tween.tween_await(dialogue_closed)
+tween.tween_callback(walk_to.bind(0.0))
 ```
 
 ### IK Setup (4.6 — NEW)
@@ -70,6 +92,7 @@ func _ready() -> void:
 ```
 
 ## Common Mistakes
+- Chaining `await` + new tweens for signal-gated sequences instead of `tween_await()` (4.7)
 - Using `playback_active` instead of `active` (deprecated since 4.3)
 - Using `bone_pose_updated` signal instead of `skeleton_updated` (renamed in 4.3)
 - Using old IK approach instead of SkeletonModifier3D system (restored in 4.6)
