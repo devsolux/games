@@ -130,18 +130,27 @@ Effort: **S** ≈ a session, **M** ≈ a few sessions, **L** ≈ a week or more.
 | **M4 — Professional** | 5.1–5.6, 3.5, 6.2–6.4 | Craft pipelines, store readiness and a lean, self-verifying framework |
 | **M5 — Multi-engine** | 5.7 | Unity/Unreal at the same evidence standard, or explicitly scoped out |
 
-## 6. Decisions for the game owner
+## 6. Decisions (owner accepted the recommendations, 2026-10-20)
 
-1. **Pilot game and engine** for M1. Recommendation: a one-screen 2D Godot/GDScript game targeting Linux, Windows and web.
-2. **Unity/Unreal scope**: build real adapters (5.7) or mark them advice-only until a pilot needs them. Recommendation: advice-only for now.
-3. **ChatGPT's role**: reviewer of risky diffs (recommended first) or co-implementer of bounded stories.
-4. **Asset sources and budget**: human artists, licensed packs, generative tools or a mix; who approves.
-5. **Release channel** for the first shipped game: itch.io, Steam (playtest/demo) or mobile stores.
+1. **Pilot game and engine:** a one-screen 2D Godot 4.x/GDScript game targeting
+   Linux, Windows and web. Concept and exact Godot version are chosen in the
+   pilot's own `/start` and `/setup-engine`; Godot must be installed by the owner.
+2. **Unity/Unreal scope:** advice-only until a pilot needs them (README says so);
+   5.7 stays on the roadmap.
+3. **ChatGPT's role:** reviewer of risky diffs first (4.5); co-implementing
+   bounded stories comes after the runbook (4.1) exists.
+4. **Asset sources:** CC0 or clearly licensed packs (for example Kenney) for the
+   pilot, each approved by the owner and recorded in the provenance ledger (5.1);
+   generative tools only with explicit per-use approval.
+5. **First release channel:** itch.io (web and desktop builds, no store fee).
+   Uploading or publishing still needs the owner's explicit authorization.
 
-## 7. This week (quick wins)
+## 7. Quick wins
 
-- 1.3 framework CI on push and schedule.
-- 4.2 (part) `make github-push` refuses uncommitted work; commit-msg hook for Conventional Commits.
-- 6.3 engine reference freshness warning in `make doctor`.
-- 2.6 workflow doc drift.
-- Choose the pilot game (decision 1) so M1 can start.
+| Item | Status |
+|---|---|
+| 1.3 framework CI on push and weekly schedule | Done — `a68f2ae` |
+| 4.2 (part) `commit-msg` git hook for Conventional Commits; `make github-push` refuses uncommitted work | Done — `907d105` |
+| 6.3 engine-reference freshness warning in `make doctor` | Done — `9127f96`; today all three references are about 250 days old |
+| 2.6 workflow doc drift | In this batch |
+| Decision 1 (pilot) | Decided above; M1 starts once Godot is installed |

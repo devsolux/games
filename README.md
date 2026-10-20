@@ -60,7 +60,8 @@ On macOS/Linux the virtual-environment interpreter is `.venv/bin/python`.
 |---|---|
 | `make help` | Show supported commands |
 | `make install` | Install pinned framework dependencies into the checkout's virtual environment |
-| `make doctor` | Inspect framework prerequisites and show whether Claude Code is present |
+| `make doctor` | Inspect framework prerequisites, warn on stale engine references, and show whether Claude Code is present |
+| `make git-hooks` | Enable the repository git hooks (Conventional Commits check) in this clone; `make install` does it too |
 | `make lint` | Validate configuration, agent/skill catalogs, shell syntax and workflow structure |
 | `make test` | Run executable framework regressions |
 | `make check` | Run lint and tests |
@@ -187,7 +188,11 @@ commands belong to `build.targets`, not the removed scalar `commands.build`.
 ## Engines and platform coverage
 
 Godot, Unity and Unreal retain their existing specialist and source-root
-workflows. **Godot/GDScript is the built-in hosted CI pilot.** Its target IDs are
+workflows. **Unity and Unreal are advice-only for now** ([roadmap](docs/ROADMAP.md)
+5.7): their specialists, rules and engine references guide the work, but the
+framework ships no scaffold, build adapter, test-report converter or generated
+CI for them, so such a project provides and verifies those itself.
+**Godot/GDScript is the built-in hosted CI pilot.** Its target IDs are
 `windows-x64`, `linux-x64`, `macos`, `android`, and `ios`; only selected targets
 are generated into the matrix. The template starts with none selected.
 
