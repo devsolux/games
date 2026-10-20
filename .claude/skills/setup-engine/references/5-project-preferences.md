@@ -33,7 +33,9 @@ when the current tier/project requires it.
 
 ## Tests, dependencies and policy
 
-Keep the existing engine test integration: gdUnit4, Unity Test Framework, or
+Keep the existing engine test integration: for Godot the framework's bundled
+runner (`tests/support/run_tests.gd` + `test_case.gd`, no download) by default,
+or gdUnit4 only after the owner approved its download; Unity Test Framework; or
 Unreal Automation. `/test-setup` configures the runner and executed-result gate;
 `testing.report` names the actual fresh JUnit XML result glob it validates.
 No tests executed is NOT ASSESSED, never a pass.

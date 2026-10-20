@@ -90,9 +90,11 @@ Establish required engine/test-framework facts before generating helpers:
 - `engine.name`
 - `engine.language` (written by `/setup-engine`; unset → NOT ASSESSED, name the gap and stop)
 - `testing.framework` — unset unless set via `/settings`; when unset, derive it
-  from `engine.name`: Godot → gdUnit4 (`gdunit4`), Unity → Unity Test Framework
-  (`unity-test-framework`, NUnit), Unreal → Unreal Automation (`unreal-automation`).
-  NOT ASSESSED when `engine.name` is unset.
+  from `engine.name`: Godot → the framework's bundled runner (`bundled`,
+  `tests/support/run_tests.gd`), or gdUnit4 (`gdunit4`) only when the
+  owner-approved `addons/gdUnit4/` is installed and `commands.test` invokes it;
+  Unity → Unity Test Framework (`unity-test-framework`, NUnit), Unreal → Unreal
+  Automation (`unreal-automation`). NOT ASSESSED when `engine.name` is unset.
 
 If `engine.name` is not configured: "Engine not configured. Run `/setup-engine` first."
 
@@ -127,7 +129,34 @@ Also read:
 
 ## 4. Generate Engine-Specific Helpers
 
-### Godot 4 (GDUnit4 / GDScript)
+### Godot 4 (GDScript)
+
+**Bundled runner (`bundled`, the default).** Its failure calls are sourceable in
+this repo: `tests/support/test_case.gd` records a failure with the instance
+methods `assert_true`, `assert_false`, `assert_eq` and `assert_almost_eq`, and
+the run continues. Helpers stay plain static classes that take the running test
+as their first argument, so resolve each `FAIL_IF(cond, msg)` below to
+`t.assert_false(cond, msg)` and add the `t` parameter (executed on 4.7.2):
+
+```gdscript
+const TestCase := preload("res://tests/support/test_case.gd")
+
+static func assert_in_range(t: TestCase, value: float, min_val: float, max_val: float, label: String = "value") -> void:
+    t.assert_false(not (value >= min_val and value <= max_val),
+        "%s %.2f is outside expected range [%.2f, %.2f]" % [label, value, min_val, max_val])
+```
+
+A test calls `GameAssertions.assert_in_range(self, entity.health, 0, entity.max_health, "health")`.
+A bundled test is a `RefCounted`, not a `Node`: the scene helper uses
+`t.add_to_tree(scene)` (freed after the test) and `await t.wait_frames(1)`
+instead of `host.add_child` / `host.get_tree()`. A factory `Node` the test does
+not free fails it as an orphan. There is **no** bundled equivalent of gdUnit4's
+`scene_runner()` input simulation: frame stepping is `t.wait_frames(n)` /
+`t.wait_physics_frames(n)`, and input/UI behaviour needs the visible native path
+(`.claude/docs/run-and-observe.md`).
+
+**gdUnit4 (`gdunit4`), only when the owner approved and installed it.** The
+rest of this section applies to it:
 
 > **`FAIL_IF(...)` in the example below is a PLACEHOLDER, not an API.** It marks
 > the one line you must resolve from the project's actual test framework before
@@ -233,8 +262,9 @@ static func make_player(health: int = 100) -> Node:
 **Scene helper** (`tests/helpers/scene_runner_helper.gd`):
 
 ```gdscript
-## Utilities for scene-based integration tests. For input simulation and frame
-## stepping, use gdUnit4's own `scene_runner()` from inside the suite.
+## Utilities for scene-based integration tests. With gdUnit4 installed, use its
+## own `scene_runner()` from inside the suite for input simulation and frame
+## stepping; the bundled runner has no scene_runner (see above).
 
 class_name SceneRunnerHelper
 extends RefCounted
@@ -424,6 +454,11 @@ static func make_target(defense: float = 0.0, health: float = 100.0) -> Node:
 static func assert_damage_in_bounds(damage: float) -> void:
     GameAssertions.assert_in_range(damage, DAMAGE_MIN, DAMAGE_MAX, "damage")
 ```
+
+With the bundled runner, thread the test through as in §4:
+`assert_damage_in_bounds(t: TestCase, damage: float)` calls
+`GameAssertions.assert_in_range(t, damage, DAMAGE_MIN, DAMAGE_MAX, "damage")`,
+and each factory `Node` is freed by the test or added with `t.add_to_tree`.
 
 ---
 

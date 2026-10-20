@@ -55,9 +55,11 @@ ls -t .github/ 2>/dev/null
 ls -t test-results/ 2>/dev/null
 ```
 
-For Godot projects: GdUnit4 outputs XML results compatible with JUnit format,
-under `reports/` (its default report folder, `res://reports/`). Check `reports/`,
-and any `test-results/` you saved runs into, for `.xml` files.
+For Godot projects: the bundled runner (the default) writes one JUnit XML file,
+`reports/junit.xml`, overwritten by every run, so history needs a saved copy per
+run. An owner-approved gdUnit4 also writes JUnit-compatible XML under `reports/`
+(its default report folder, `res://reports/`). Check `reports/`, and any
+`test-results/` you saved runs into, for `.xml` files.
 
 For Unity projects: game-ci test runner outputs NUnit XML to `test-results/`
 by default.
@@ -89,7 +91,7 @@ Stop and ask the user which option to pursue.
 
 For each CI log or result file found, parse:
 
-**JUnit XML format** (GdUnit4):
+**JUnit XML format** (Godot bundled runner or gdUnit4):
 - Grep for `<testcase name=` to get test names
 - Grep for `<failure` or `<error` to identify failures
 - Parse `classname` and `name` attributes for full test identifiers
@@ -103,7 +105,10 @@ reads):
 
 **Plain text logs**:
 - Grep for pass/fail patterns:
-  - Godot: `PASSED` / `FAILED` adjacent to test names
+  - Godot, bundled runner: `FAIL res://<file>::<test>` lines and the
+    `TESTS: N executed, M failed` summary; passing tests are not printed, so
+    take passes from the JUnit report
+  - Godot, gdUnit4: `PASSED` / `FAILED` adjacent to test names
   - Unreal: `Result={Success}` / `Result={Fail}`
   - Unity: `Test passed` / `Test failed`
 
@@ -159,12 +164,17 @@ For each flaky test:
 > test is restored, and fix the root cause before removing quarantine."
 
 Skip mechanisms, by engine — name only the one for the project's engine:
-- **Godot (gdUnit4), GDScript**: a skip parameter on the test function —
+- **Godot (bundled runner)**: **no skip mechanism**, and it never writes a
+  `<skipped>` record. It runs only methods named `test_*`, so an approved
+  quarantine renames the method (e.g. `quarantined_x`); the test then vanishes
+  from the report and executed count, so the quarantine section entry, naming
+  the file and method, is its only record.
+- **Godot (gdUnit4, only when installed), GDScript**: a skip parameter on the test function —
   `func test_x(_do_skip := true, _skip_reason := "flaky: [cause]")`. gdUnit4 reads
   the argument names `do_skip` and `skip_reason` (a leading `_` is allowed) in
   `addons/gdUnit4/src/core/GdUnitTestSuiteScanner.gd`, as of gdUnit4 6.1.3;
   confirm them there for the installed version.
-- **Godot (gdUnit4), C#**: **NOT SOURCEABLE** — gdUnit4's C# test attributes are
+- **Godot (gdUnit4, only when installed), C#**: **NOT SOURCEABLE** — gdUnit4's C# test attributes are
   not in the `addons/gdUnit4/` source, and `docs/engine-reference/godot/` does not
   cover them. Log it in the quarantine section and ask the user how their C#
   tests are skipped; do not invent an attribute.

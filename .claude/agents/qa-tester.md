@@ -33,7 +33,28 @@ Godot `[system]_[feature]_test.gd` with `test_[scenario]_[expected]`; Unity
 
 **Pattern per engine:**
 
-#### Godot (GDScript / GdUnit4)
+#### Godot (GDScript)
+
+Default: the framework's bundled runner (`tests/support/run_tests.gd` +
+`test_case.gd`, installed by `/test-setup`, no download). A Node left alive
+fails the test as an orphan, so free it or use `add_to_tree()`:
+
+```gdscript
+extends "res://tests/support/test_case.gd"
+
+func test_[scenario]_[expected]() -> void:
+    # Arrange
+    var subject = [ClassName].new()
+
+    # Act
+    var result = subject.[method]([args])
+
+    # Assert
+    assert_eq(result, [expected])
+    subject.free()  # only when [ClassName] is a Node
+```
+
+Only when the owner approved and installed gdUnit4:
 
 ```gdscript
 extends GdUnitTestSuite

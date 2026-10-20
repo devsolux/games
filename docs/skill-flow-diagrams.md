@@ -297,7 +297,9 @@ How a story gets from backlog to closed (summary view):
 ```
 [Phase 3 — one-time infrastructure setup]
 /test-setup ────────────────────────────────────────────────────► test framework scaffolded + CI/CD wired
-/test-helpers ──────────────────────────────────────────────────► engine helper root: Godot tests/helpers/ (gdUnit4) ·
+                                                                   (Godot: bundled tests/support/run_tests.gd, no download;
+                                                                   gdUnit4 only after the owner approves its download)
+/test-helpers ──────────────────────────────────────────────────► engine helper root: Godot tests/helpers/ (bundled runner or gdUnit4) ·
                                                                    Unity Assets/Tests/EditMode/Helpers/ (NUnit) ·
                                                                    Unreal Source/<Module>/Private/Tests/Helpers/
 

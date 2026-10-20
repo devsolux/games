@@ -48,8 +48,9 @@ None. `/test-helpers` is a scaffolding utility. No director gates apply.
 
 **Fixture:**
 - `project.yaml` has `engine.name: Godot`, `engine.language: GDScript`,
-  `testing.framework: gdUnit4`; `addons/gdUnit4/` is installed, so its
-  assertion API can be confirmed from the project
+  `testing.framework: gdUnit4`; the owner approved the gdUnit4 download and
+  `addons/gdUnit4/` is installed, so its assertion API can be confirmed from the
+  project (the bundled-runner default is Case 7)
 - `tests/unit/player/player_movement_test.gd` exists
 - `design/gdd/player.md` has a Formulas section bounding health to 0–100
 - No existing files in `tests/helpers/`; the user approves the write
@@ -132,12 +133,13 @@ None. `/test-helpers` is a scaffolding utility. No director gates apply.
 **Fixture:**
 - `project.yaml` has `engine.name: Godot`, `engine.language: GDScript`;
   `testing.framework` is absent
-- No `addons/gdUnit4/` and no existing test files to learn the API from
+- `/test-setup` has not run: no `tests/support/test_case.gd`, no
+  `addons/gdUnit4/` and no existing test files to learn the API from
 
 **Input:** `/test-helpers scaffold`
 
 **Expected behavior:**
-1. `testing.framework` is unset, so the skill derives gdUnit4 from `engine.name: Godot` — not from a markdown `Framework:` line — but with no installed addon it cannot confirm which assertion call registers a failure with the runner
+1. `testing.framework` is unset, so the skill derives the bundled runner (`bundled`) from `engine.name: Godot` — not from a markdown `Framework:` line — but with no installed `tests/support/test_case.gd` it cannot confirm which assertion call registers a failure with the runner
 2. Skill says so, and generates no helper rather than guessing a form such as
    `assert_that`, `assert_eq`, `assert_true` or a bare `assert()`
 3. No "May I write" is asked and nothing is written
@@ -198,10 +200,34 @@ None. `/test-helpers` is a scaffolding utility. No director gates apply.
 
 ---
 
+### Case 7: Godot bundled runner — Helpers take the running test
+
+**Fixture:**
+- `project.yaml` has `engine.name: Godot`, `engine.language: GDScript`;
+  `testing.framework` is absent; no `addons/gdUnit4/`
+- `/test-setup` installed `tests/support/run_tests.gd` and `test_case.gd`
+- No helpers exist yet; the user approves the write
+
+**Input:** `/test-helpers scaffold`
+
+**Expected behavior:**
+1. The skill derives `bundled` and confirms the failure calls from the installed `tests/support/test_case.gd`
+2. Helpers are plain static classes whose functions take `t: TestCase` (a preload of `res://tests/support/test_case.gd`) and record failures with `t.assert_false(...)`/`t.assert_true(...)`
+3. The scene helper uses `t.add_to_tree` and `await t.wait_frames(n)`; no gdUnit4 `scene_runner()` is used or claimed
+4. Files written on approval; verdict COMPLETE
+
+**Assertions:**
+- [ ] Every failure goes through the test instance's assert methods; no bare `assert()`, no unresolved `FAIL_IF`
+- [ ] No helper extends `test_case.gd` or is named `*_test.gd`
+- [ ] Input simulation is stated as having no bundled equivalent, not faked
+- [ ] Verdict is COMPLETE
+
+---
+
 ## Protocol Compliance
 
 - [ ] Reads engine, language and test framework before generating any helper
-- [ ] Reads them only from validated config — no markdown `Engine:` / `Language:` / `Framework:` fallback; an unset `testing.framework` is derived from `engine.name` (Godot → gdUnit4, Unity → Unity Test Framework, Unreal → Unreal Automation), and is NOT ASSESSED when `engine.name` is unset
+- [ ] Reads them only from validated config — no markdown `Engine:` / `Language:` / `Framework:` fallback; an unset `testing.framework` is derived from `engine.name` (Godot → the bundled runner, or gdUnit4 only when the owner-approved addon is installed; Unity → Unity Test Framework, Unreal → Unreal Automation), and is NOT ASSESSED when `engine.name` is unset
 - [ ] Writes helpers only to the engine's helper root (`tests/helpers/`, `Assets/Tests/EditMode/Helpers/` or `Source/<Module>/Private/Tests/Helpers/`)
 - [ ] Section-greps the GDD for system helpers (numbered headings such as `## 4. Formulas` included); constants trace to its Formulas section
 - [ ] Godot signal asserts keep their flag in a Dictionary the lambda mutates and connect a variadic lambda (`func(...args)`) — a captured `bool` never changes in the caller, and a one-argument lambda fails on any other signal

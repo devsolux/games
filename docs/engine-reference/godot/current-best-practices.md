@@ -232,10 +232,20 @@ JUnit evidence. Missing reports, zero executed tests, engine errors, and nonzero
 runner exits fail the gate. A passing headless run establishes automated test
 evidence; native play and device verification require their own observations.
 
-`/test-setup` owns the compatible gdUnit4 version and `commands.test` invocation;
-use its current setup reference when configuring or repairing the runner. The
-runner script is `res://addons/gdUnit4/bin/GdUnitCmdTool.gd`, `-a` selects suites,
-and `-rd` selects the report directory. Align that directory with
+`/test-setup` owns the runner and `commands.test` invocation; use its current
+setup reference when configuring or repairing the runner. The default is the
+framework's bundled dependency-free runner (`tests/support/run_tests.gd` +
+`test_case.gd`, no download). It writes `reports/junit.xml` and exits 0 pass,
+1 failure, 2 no tests; the framework executes it on 4.7.2 in
+`tests/framework/test_godot_runner.py`:
+
+```bash
+godot --headless --path . --script res://tests/support/run_tests.gd
+```
+
+gdUnit4 is an optional upgrade, installed only after the owner approves its
+download. Its runner script is `res://addons/gdUnit4/bin/GdUnitCmdTool.gd`, `-a`
+selects suites, and `-rd` selects the report directory. Align that directory with
 `testing.report`. The gdUnit4 documentation lists exit codes 0 for success, 100
 for test failures, and 101 for warnings; inspect the retained log and report for
 the installed runner's actual result.
@@ -273,8 +283,8 @@ compared 2026-10-20); the rows compared read the same for `--headless`, `--path`
 `--write-movie`, `-d`/`--debug`, `--remote-debug`, `--script` and `--check-only`.
 NOT SOURCEABLE — gdUnit4 compatibility with Godot 4.7 is not covered by the Godot
 4.7 docs or the gdUnit4 documentation (its install page maps no Godot versions;
-its overview states only "GdUnit4 v6.x+ requires at least Godot 4.5!"). Treat the
-runner as unverified on 4.7 until `/test-setup` executes it.
+its overview states only "GdUnit4 v6.x+ requires at least Godot 4.5!"). Treat an
+owner-approved gdUnit4 runner as unverified on 4.7 until `/test-setup` executes it.
 
 Sources and configuration contract:
 

@@ -684,7 +684,7 @@ shared procedure and existing authorization.
 
 | Engine | Default test framework | Alternatives |
 |--------|------------------------|--------------|
-| Godot | `gdunit4` | `godot-test`, `WAT` |
+| Godot | `bundled` (the framework's `tests/support/run_tests.gd`, no download) | `gdunit4` (only after the owner approves its download), `godot-test`, `WAT` |
 | Unity | `unity-test-framework` | `nunit`, custom |
 | Unreal | `unreal-automation` | Google Test, custom |
 
@@ -697,7 +697,7 @@ shared procedure and existing authorization.
 | **qa-plan** | Test plan tailored to framework's idioms (assertion style, fixture pattern, parameterized tests) |
 | **dev-story** | Test framework name passed to programmer subagent in implementation brief |
 | **regression-suite** | Test file naming and discovery patterns match framework conventions |
-| **test-setup** | Scaffolds the right test layout for the engine (gdUnit4 under `addons/gdUnit4/` + `tests/` for Godot; `Assets/Tests/` asmdefs for Unity; `Source/<Module>/Private/Tests/` for Unreal) |
+| **test-setup** | Scaffolds the right test layout for the engine (the bundled runner in `tests/support/` + `tests/` for Godot, or gdUnit4 under `addons/gdUnit4/` only after the owner approves its download; `Assets/Tests/` asmdefs for Unity; `Source/<Module>/Private/Tests/` for Unreal) |
 | **smoke-check** | Invokes framework-appropriate test runner |
 
 ---
@@ -777,7 +777,7 @@ executed correctness tests. No generic coverage measurement is claimed: a real
 engine-specific report is required to assess this target.
 
 > **Implementation is engine-specific.** Coverage measurement is different per engine:
-> - Godot: gdunit4 coverage report (markdown export)
+> - Godot: gdunit4 coverage report (markdown export), only when gdUnit4 is installed; the bundled runner produces no coverage report, so the target is NOT ASSESSED on it
 > - Unity: Unity Test Framework coverage (xml export)
 > - Unreal: gcov-style coverage from clang flags
 > Games does not unify these — the intended design is for gate-check to read the engine-appropriate report.
@@ -1726,11 +1726,11 @@ build:
       artifact: "build/linux-x64/game.x86_64"
 commands:
   run: "godot --path . --windowed --resolution 1280x720"
-  test: "python tools/run_game_tests.py"
+  test: "godot --headless --path . --script res://tests/support/run_tests.gd"
   smoke: "godot --headless --path . --quit-after 5"
 testing:
-  framework: gdunit4
-  report: "test-results/**/*.xml"
+  framework: bundled
+  report: "reports/junit.xml"
 features:
   session_state: on
 ```
