@@ -1,6 +1,13 @@
 name: Games framework checks and distribution
 
 on:
+  # Every change lands on main (CLAUDE.md "Git: main only"), so main is checked
+  # on every push. The weekly run catches runner, Python and action drift while
+  # nothing is being pushed.
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
   workflow_dispatch:
 
 permissions:
