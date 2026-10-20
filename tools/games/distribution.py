@@ -14,6 +14,11 @@ import zipfile
 from .common import input_files, output_lock, safe_path, sha256
 
 
+def executable(name: str) -> bool:
+    """Shell scripts and git hooks keep their executable bit: git ignores a hook without it."""
+    return name.endswith(".sh") or name.startswith(".githooks/")
+
+
 def version(root: Path) -> str:
     value = (root / "VERSION").read_text(encoding="utf-8").strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", value):
@@ -52,7 +57,7 @@ def _build(root: Path) -> list[Path]:
         for name, data in sorted(files.items()):
             info = zipfile.ZipInfo(f"{stem}/{name}", date_time=(1980, 1, 1, 0, 0, 0))
             info.create_system = 3
-            info.external_attr = ((0o100755 if name.endswith(".sh") else 0o100644) << 16)
+            info.external_attr = ((0o100755 if executable(name) else 0o100644) << 16)
             info.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(info, data)
     with tar_path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
@@ -60,7 +65,7 @@ def _build(root: Path) -> list[Path]:
             for name, data in sorted(files.items()):
                 info = tarfile.TarInfo(f"{stem}/{name}")
                 info.size = len(data)
-                info.mode = 0o755 if name.endswith(".sh") else 0o644
+                info.mode = 0o755 if executable(name) else 0o644
                 info.uid = info.gid = info.mtime = 0
                 info.uname = info.gname = ""
                 archive.addfile(info, io.BytesIO(data))
@@ -90,7 +95,7 @@ def initialize(root: Path, destination: str) -> None:
             path = target / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-            path.chmod(0o755 if name.endswith(".sh") else 0o644)
+            path.chmod(0o755 if executable(name) else 0o644)
     except (OSError, ValueError):
         # This directory was created exclusively by this invocation.
         shutil.rmtree(target)

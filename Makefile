@@ -93,7 +93,7 @@ GITHUB_FULL ?= $(GITHUB_ORG)/$(GITHUB_REPO)
 GIT_REMOTE_SSH ?= git@github.com:$(GITHUB_FULL).git
 
 .PHONY: git-check github-check github-auth git-init git-main github-initial-commit \
-	github-repo-create github-remote-ssh github-verify github-pull github-push github-bootstrap
+	github-repo-create github-remote-ssh github-verify github-pull github-push github-bootstrap git-hooks
 
 git-check:
 	@command -v git >/dev/null 2>&1 || { echo "error: git is required"; exit 1; }
@@ -105,6 +105,11 @@ github-check: git-check
 github-auth: github-check
 	gh auth login
 
+# Use the repository's git hooks (.githooks/) for every commit, from any tool.
+git-hooks: git-check ## Enable the repository git hooks (Conventional Commits check) in this clone.
+	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository (run: make git-init)"; exit 1; }
+	git config core.hooksPath .githooks
+
 git-init:
 	@if test -d .git; then \
 		echo "Git repository already initialized (.git exists)."; \
@@ -112,6 +117,7 @@ git-init:
 		git init -b main; \
 		echo "Initialized empty Git repository (branch: main)."; \
 	fi
+	@git config core.hooksPath .githooks
 
 # Ensure current branch is named main (no-op if already main)
 git-main:
@@ -136,7 +142,7 @@ github-initial-commit:
 			echo "Nothing staged to commit; add files or adjust .gitignore, then commit manually."; \
 			exit 1; \
 		fi && \
-		git commit -m "Initial commit" && \
+		git commit -m "chore: initial commit" && \
 		echo "Created initial commit."; \
 	fi
 
@@ -212,8 +218,10 @@ github-pull: git-check
 		exit 1; \
 	fi
 
-# Stages all changes, commits with message = short local datetime (YYYYMMDD-HHMMSS) if needed, then pushes.
-# Custom message: make github-push GITHUB_COMMIT_MSG='wip'
+# Pushes main. Commit first with git commit and a Conventional Commits message
+# (CLAUDE.md "Git: main only"); uncommitted work is refused, never committed under
+# a timestamp. Shortcut that commits everything with an explicit message, which
+# the commit-msg hook validates: make github-push GITHUB_COMMIT_MSG='fix: what changed'
 GITHUB_COMMIT_MSG ?=
 
 github-push: github-check
@@ -225,15 +233,19 @@ github-push: github-check
 		echo "       If no git process is running, remove .git/index.lock yourself and rerun."; \
 		exit 1; \
 	fi
-	@STAMP=$$(date +%Y%m%d-%H%M%S); \
-	git add -A; \
-	if git diff --cached --quiet; then \
-		echo "No changes to commit; pushing."; \
-	else \
+	@BRANCH=$$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true); \
+	if [ "$$BRANCH" != "main" ]; then \
+		echo "error: github-push pushes main only (current: $${BRANCH:-detached}); see CLAUDE.md 'Git: main only'"; \
+		exit 1; \
+	fi
+	@if [ -n "$$(git status --porcelain)" ]; then \
 		if [ -n "$(GITHUB_COMMIT_MSG)" ]; then \
-			git commit -m "$(GITHUB_COMMIT_MSG)" && echo "Committed (custom message)."; \
+			git add -A && git commit -m "$(GITHUB_COMMIT_MSG)" || exit 1; \
 		else \
-			git commit -m "$$STAMP" && echo "Committed: $$STAMP"; \
+			echo "error: uncommitted changes. Commit them with a Conventional Commits message first,"; \
+			echo "       or run: make github-push GITHUB_COMMIT_MSG='fix: what changed'"; \
+			git status --short; \
+			exit 1; \
 		fi; \
 	fi
 	git push -u origin main

@@ -52,6 +52,10 @@ def install(root: Path = ROOT) -> None:
         cwd=root, check=True,
     )
     subprocess.run([str(python), str(root / "tools/games_cli.py"), "validate"], cwd=root, check=True)
+    # Real git hooks hold for every tool committing here, not only Claude Code.
+    if (root / ".git").exists() and (root / ".githooks").is_dir() and shutil.which("git"):
+        subprocess.run(["git", "-C", str(root), "config", "core.hooksPath", ".githooks"], check=True)
+        print("Enabled repository git hooks (core.hooksPath=.githooks).")
     print("Installed pinned framework dependencies. Run make check.")
 
 

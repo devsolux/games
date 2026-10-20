@@ -11,7 +11,9 @@ changing code or instructions.
   commits and pushes follow the main-only rule below.
 - Git: work only on `main`. Never create, switch to or push another branch, and
   open no worktrees or pull requests. Commit every change with `git commit` and a
-  Conventional Commits message once its checks pass, then run `make github-push`.
+  Conventional Commits message once its checks pass, then run `make github-push`
+  (it refuses uncommitted work). The git `commit-msg` hook in `.githooks/`,
+  enabled by `make install` or `make git-hooks`, enforces the message format.
   If a check fails and you cannot fix it, report it instead of pushing. Never
   force-push or rewrite pushed history.
 - Keep one authority: `project.yaml` for project facts; whitelisted local settings

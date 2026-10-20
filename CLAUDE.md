@@ -56,8 +56,10 @@ See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for examples.
   framework changes), commit it with `git commit` and a Conventional Commits
   message, then run `make github-push`. Do not end a task with uncommitted or
   unpushed changes.
-- Commit before `make github-push`, so the commit hook validates it and the
-  message follows `coding-standards.md`; the target then only pushes.
+- Commit before `make github-push`. The Claude commit hook checks staged data;
+  the git `commit-msg` hook (enabled by `make install` or `make git-hooks`)
+  rejects subjects that are not Conventional Commits, for every tool; and
+  `make github-push` refuses uncommitted work instead of committing it.
 - If a check fails, fix it first; if you cannot, report the failure instead of
   pushing a broken `main`. Never force-push or rewrite pushed history.
 - Push only to this project's own `origin`. With no origin, or an origin that is

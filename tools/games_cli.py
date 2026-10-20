@@ -69,6 +69,9 @@ def lint(root: Path) -> None:
     if not bash:
         raise ValueError("Bash is required for hook syntax validation")
     scripts = sorted((root / ".claude").rglob("*.sh"))
+    # Git hooks have no extension but are shell too, and run for every tool.
+    githooks = root / ".githooks"
+    scripts += sorted(path for path in githooks.iterdir() if path.is_file()) if githooks.is_dir() else []
     for path in scripts:
         subprocess.run([bash, "-n", str(path)], check=True)
     for path in (root / ".github/workflows").glob("*.yml"):

@@ -1,0 +1,31 @@
+#!/bin/sh
+# Git commit-msg hook: the subject must follow Conventional Commits
+# (.claude/docs/coding-standards.md). A real git hook, not a Claude Code hook,
+# so it holds for every tool and person committing here -- Claude, ChatGPT/Codex
+# or a terminal. Installed by `make install` / `make git-hooks`, which set
+# core.hooksPath=.githooks.
+#
+# Git's own merge, revert and fixup!/squash!/amend! subjects are allowed.
+
+msg_file=$1
+[ -n "$msg_file" ] && [ -f "$msg_file" ] || { echo "commit-msg: no message file given" >&2; exit 1; }
+
+# First line that is neither a comment nor blank (git strips both by default).
+subject=$(grep -v '^#' "$msg_file" | sed -e 's/\r$//' -e '/^[[:space:]]*$/d' | head -n 1)
+
+case "$subject" in
+    "Merge "*|"Revert \""*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+types='feat|fix|chore|docs|test|refactor|perf|build|ci|style|revert'
+if printf '%s\n' "$subject" | grep -Eq "^($types)(\([A-Za-z0-9._/-]+\))?!?: [^[:space:]]"; then
+    exit 0
+fi
+
+{
+    echo "commit-msg: the subject must follow Conventional Commits (coding-standards.md)."
+    echo "  expected: <type>[(scope)][!]: <summary>   types: $(printf '%s' "$types" | tr '|' ' ')"
+    echo "  example:  fix(save): keep the last slot when a write fails"
+    echo "  got:      ${subject:-<empty>}"
+} >&2
+exit 1
