@@ -49,7 +49,9 @@ questions already answered are skipped.
 
 Read `references/3-version.md`. Probe the actual executing host, not an assumed
 local desktop. Keep selected version separate from detected version. An unknown
-or mismatched binary never establishes platform readiness.
+or mismatched binary never establishes platform readiness. The probe goes in the
+game's setup record, `production/engine-setup.md`, not the framework-owned
+engine reference.
 
 ## 4. Update the Engine Context
 
@@ -72,7 +74,8 @@ knobs and existing game settings.
 ## 6. Assess API Knowledge Risk
 
 Read `references/6-knowledge-gap.md`. Unavailable evidence is NOT ASSESSED, never
-an invented LOW rating.
+an invented LOW rating. Persist this game's per-area assessment in
+`production/engine-setup.md`; `/create-stories` reads it for story Risk.
 
 ## 7. Update Sourced Engine References
 
@@ -114,7 +117,8 @@ profiles, test runner compatibility and generated game CI after the upgrade.
 ## 12. Output Summary
 
 Read `references/12-output-summary.md`. Separate configured files, executed
-checks, host capability, per-target blockers and the next existing skill.
+checks, host capability, per-target blockers and the next existing skill, and
+write the game-owned setup record `production/engine-setup.md`.
 
 ## Guardrails
 

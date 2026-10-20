@@ -34,8 +34,8 @@ the acceptance criteria numbers from the story that this evidence covers.]
 
 ## Screenshots / Video
 
-List all captured evidence below. Store files in the same directory as this
-document or in `production/qa/evidence/[story-slug]/`.
+List all captured evidence below. Store files beside this document, in
+`production/qa/evidence/<story-slug>/`.
 
 **The file must actually be on disk.** Visual/Feel and UI gates are BLOCKING by
 default, and `/story-done` and `/test-evidence-review` glob for the image — a
@@ -105,4 +105,4 @@ on behalf of someone who has not reviewed it.
 
 *Template: `.claude/docs/templates/test-evidence.md`*
 *Used for: story, slice and target runtime evidence; required execution logs remain CLI-generated*
-*Location: `production/qa/evidence/[story-slug]-evidence.md`*
+*Location: `production/qa/evidence/<story-slug>/evidence.md` (a target-level record: `production/qa/evidence/<target>/evidence.md`)*

@@ -56,6 +56,9 @@ Derived values are computed at read time and never written back to YAML.
 Defaults are `modes.rigor: minimal`, `modes.automation: collaborative`,
 `performance.enforce: warn`, and always-ask categories `scope_changes`,
 `file_deletions`, `schema_changes`. These are stored once in `config.py`.
+An absent key resolves to its default at read time, so an absent
+`modes.automation` is a valid configured state, not an unsaved decision; `/start`
+writes it only when the user chose a mode.
 `testing.strict.*` stays unset when absent; each skill applies its documented
 story-type policy. Critical smoke/build/core-correctness and runtime acceptance
 for delivery cannot be waived by an optional process mode.

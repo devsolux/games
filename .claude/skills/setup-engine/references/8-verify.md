@@ -3,7 +3,10 @@
 The `CLAUDE.md` engine import was written with the Section 4 changeset. Read it
 back and check it matches the selected `engine.name`; do not prompt for or repeat
 the same edit. Compare its version reference, `project.yaml` and native project
-settings. Keep existing curated references for other engines.
+settings. Keep existing curated references for other engines. Read back
+`production/engine-setup.md`: its pinned version matches `engine.version`, its
+`Installed at pin time` field holds the Section 3 probe (or NOT DETERMINED with
+the reason) and its API knowledge risk rows came from Section 6.
 
 Run the deterministic entry points from the repository root:
 

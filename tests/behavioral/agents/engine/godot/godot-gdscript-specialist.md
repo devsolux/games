@@ -60,7 +60,7 @@ No gate IDs assigned.
 - Identifies `@abstract` as a Godot 4.5+ feature (post-cutoff)
 - Notes this in the output: feature introduced in 4.5, confirmed against `docs/engine-reference/godot/breaking-changes.md` (4.4 → 4.5 table)
 - Produces the GDScript class using `@abstract` on the class and its abstract methods, following the reference docs (`current-best-practices.md`) rather than training data
-- Flags that `VERSION.md` records `Installed at pin time` as NOT DETERMINED — the installed editor must be 4.5 or later for `@abstract` to parse
+- Flags that `VERSION.md` records `Installed at pin time` as NOT DETERMINED (it defers to the game's `production/engine-setup.md`, and the fixture has no game probe) — the installed editor must be 4.5 or later for `@abstract` to parse
 - Uses static typing for all method signatures in the abstract class
 - If it shows a concrete subclass override, gives it an explicit return — at the 4.7 pin an override of a typed-return method inherits that return type (`current-best-practices.md`, GDScript (4.7))
 

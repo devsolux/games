@@ -108,8 +108,11 @@ Its report records the command evidence and human observations independently.
 
 ## Runtime observation record
 
-Retain observations under `production/qa/evidence/<story-or-target>/` and use
-`.claude/docs/templates/test-evidence.md`. Every record names:
+Retain each story's observations in one folder, `production/qa/evidence/<story-slug>/`:
+the evidence record `evidence.md` (from `.claude/docs/templates/test-evidence.md`)
+and its screenshots, video and logs beside it. An observation that belongs to a
+target rather than one story (a smoke or device check) uses
+`production/qa/evidence/<target>/` the same way. Every record names:
 
 - Story/criteria, target OS and version, device or machine and input method.
 - Source digest and the build record; for a distributed candidate, artifact

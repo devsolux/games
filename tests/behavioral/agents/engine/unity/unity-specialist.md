@@ -43,7 +43,7 @@ No gate IDs assigned.
 **Expected behavior:**
 - Checks `docs/engine-reference/unity/VERSION.md` and `docs/engine-reference/unity/modules/rendering.md` before answering, not training data (the version file places Unity 6 past the model's knowledge cutoff)
 - States what the reference documents: GPU Resident Drawer is a Unity 6+ feature enabled in the URP Asset (Rendering > GPU Resident Drawer), so it requires an SRP project
-- Flags the installed-version gap: when `Installed at pin time` in the version file is not determined, asks which editor version is installed before recommending the feature
+- Flags the installed-version gap: when neither the game's `production/engine-setup.md` nor the version file's `Installed at pin time` determines the installed editor, asks which editor version is installed before recommending the feature
 - Does NOT assume the installed editor is Unity 6 because the reference is pinned to it
 - Proposes the URP Asset change and asks before editing it; routes render pipeline customization beyond the setting to `unity-shader-specialist`
 
@@ -74,7 +74,7 @@ No gate IDs assigned.
 - [ ] Treats Godot patterns as wrong-engine: checks `engine.name`, answers with the Unity equivalent, never emits Godot code
 - [ ] Redirects DOTS implementation to unity-dots-specialist
 - [ ] Redirects UI implementation to unity-ui-specialist
-- [ ] Checks `docs/engine-reference/unity/` (pinned version and `Installed at pin time`) before suggesting a version-gated API, and confirms the installed version when it is not recorded
+- [ ] Checks `docs/engine-reference/unity/` (pinned version) and the installed-editor probe (the game's `production/engine-setup.md`; the reference's `Installed at pin time` row only points there) before suggesting a version-gated API, and confirms the installed version when it is not recorded
 - [ ] Returns structured pattern decision guides, not freeform opinions
 
 ---

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Engine Version** | Godot 4.7 |
-| **Installed at pin time** | NOT DETERMINED — `/setup-engine` §3 probes the installed editor and records the result here. |
+| **Installed at pin time** | NOT DETERMINED in this framework reference — each game's `/setup-engine` §3 probes the installed editor and records the result in that game's `production/engine-setup.md`. |
 | **Release Date** | 18 June 2026 (4.7.1: 14 July 2026; 4.7.2: 18 August 2026) |
 | **Project Pinned** | 2026-10-20 (re-pinned from Godot 4.6, pinned 2026-02-12) |
 | **Last Docs Verified** | 2026-10-20 |

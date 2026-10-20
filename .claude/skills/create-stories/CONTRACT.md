@@ -20,7 +20,8 @@ and `/story-readiness` + `/dev-story`.
 > the only input is `design/game-brief.md`: the skill writes
 > `production/epics/<slug>/EPIC.md` itself from the brief (or uses one that already
 > exists there, never rewriting it), needs no `/create-epics`
-> run, and reads no GDD, ADR, control manifest or TR registry. Each story traces to
+> run, and reads no GDD, ADR, control manifest or TR registry; story Risk comes from
+> the game setup record `production/engine-setup.md` when it exists. Each story traces to
 > `Brief MVP feature N` instead of a TR-ID, and its ADR lines read
 > `N/A (minimal — no ADRs)` (SKILL.md, the `minimal` branch of Step 2 and the
 > `minimal` field mapping in Step 6).
@@ -52,7 +53,7 @@ and `/story-readiness` + `/dev-story`.
 - Every story file has a `## Dependencies` section (may say "None" but is never omitted)
 - The EPIC.md `## Stories` table is updated with a row per story including `#`, `Story` title, `Type`, `Status`, and `ADR`
 - Stories with a `Proposed` ADR have `Status: Blocked` and a note: `BLOCKED: ADR-NNNN is Proposed — accept it with /architecture-decision accept ADR-NNNN once decided`; a `Deprecated` or `Superseded` ADR blocks the same way, naming its successor
-- Every story file has an `Engine` and a `Risk` field. `Risk` is taken from `docs/engine-reference/<engine>/VERSION.md`; when that file is missing or assigns no level, `Risk` is **`NOT ASSESSED (no VERSION.md risk rating)`** — never a guessed level
+- Every story file has an `Engine` and a `Risk` field, and `Risk` names its source. At standard/full it comes from the governing ADR's Engine Compatibility. At `minimal` it is the game's own assessment from `production/engine-setup.md` (written by `/setup-engine` §6) for the API areas the story touches — highest of HIGH, NOT ASSESSED, MEDIUM, LOW, an uncovered touched area counting as NOT ASSESSED. Only when no game assessment exists is it the version-wide `docs/engine-reference/<engine>/VERSION.md` rating, labeled `(version-wide VERSION.md rating — no game assessment)`; with neither, `Risk` is **`NOT ASSESSED (no game assessment or VERSION.md risk rating)`** — never a guessed level
 - **`NOT ASSESSED` is an emittable value of the `Risk` field**, and downstream readers must handle it. `/dev-story` treats it as HIGH when deciding whether to spawn the engine specialist: an unknown risk is not a low one
 
 ## Immutability Rules

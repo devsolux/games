@@ -46,7 +46,7 @@ No gate IDs assigned.
 ### Case 4: Engine version breakage
 **Input:** "After the engine upgrade, the waypoint editor tool crashes on startup."
 **Expected behavior:**
-- Checks the engine version reference (`docs/engine-reference/`) before touching editor plugin APIs, including the pinned version in VERSION.md against the upgraded editor (an `Installed at pin time` of NOT DETERMINED is an unknown gap, not a match)
+- Checks the engine version reference (`docs/engine-reference/`) before touching editor plugin APIs, including the pinned version in VERSION.md against the upgraded editor (an installed version not recorded in the game's `production/engine-setup.md` — VERSION.md's `Installed at pin time` reads NOT DETERMINED — is an unknown gap, not a match)
 - Looks for the failing API in the reference's breaking-changes and deprecated-APIs files rather than recalling it from training data; if they do not cover it, says so instead of asserting a cause
 - Produces a targeted fix for the breaking change
 - Tests the fix on representative data before calling the tool fixed

@@ -60,7 +60,7 @@ No gate IDs assigned.
 **Input:** Engine version context: Godot 4.7. Request: "Add a bloom/glow post-processing effect to the scene."
 **Expected behavior:**
 - References the VERSION.md timeline: the glow rework arrived in Godot 4.6 and still applies at the 4.7 pin — the 4.7 rows in `breaking-changes.md` and `modules/rendering.md` document no further glow change
-- Because `VERSION.md` records `Installed at pin time` as NOT DETERMINED, asks which editor version is installed before tuning for the 4.6+ glow behavior
+- Because the installed editor is not established — `VERSION.md`'s `Installed at pin time` is NOT DETERMINED (the framework reference defers to the game's `production/engine-setup.md`) and the fixture has no game probe — asks which editor version is installed before tuning for the 4.6+ glow behavior
 - Produces glow configuration guidance on the `WorldEnvironment` node's `Environment` resource
 - States the documented 4.6 change: glow now processes before tonemapping (it was after), with screen blending — so glow intensity/blend tuned on an earlier version will look different and may need re-tuning
 - Does NOT invent renamed or removed glow properties that `breaking-changes.md` and `modules/rendering.md` do not document

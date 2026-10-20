@@ -349,7 +349,7 @@ Story 002: [title] — Integration — ADR-MMMM
 
 Story 003: [title] — Visual/Feel — ADR-NNNN
   Covers: TR-[system]-004
-  Evidence required: retained screenshot in production/qa/evidence/ + sign-off in production/qa/evidence/[slug]-evidence.md
+  Evidence required: retained screenshot + signed-off evidence.md in production/qa/evidence/<story-slug>/
 
 [N stories total: N Logic, N Integration, N Visual/Feel, N UI, N Config/Data]
 ```
@@ -372,22 +372,36 @@ For each story, write `production/epics/[epic-slug]/story-[NNN]-[slug].md`:
 > - **Requirement** → `Brief MVP feature N` (the feature this story implements — NOT a `TR-[system]-NNN` ID)
 > - **ADR Governing Implementation / ADR Decision Summary / ADR Version** → `N/A (minimal — no ADRs)`
 > - **Manifest Version** and **Control Manifest Rules (this layer)** → `N/A (minimal — no control manifest)`
-> - **Engine** and **Risk** → read `docs/engine-reference/<engine>/VERSION.md`
->   (engine from `engine.name`). **Engine** is `engine.name` + `engine.version`.
->   **Risk** is the risk level that file assigns to the pinned version — its
->   post-cutoff timeline row, or its stated overall risk. If the file is missing
->   or assigns no level, write `NOT ASSESSED (no VERSION.md risk rating)` — never
->   guess a level.
+> - **Engine** → `engine.name` + `engine.version`.
+> - **Risk** → this game's own assessment, read from the `API knowledge risk`
+>   section of `production/engine-setup.md` (the game-owned setup record
+>   `/setup-engine` §6 writes). Match the story to the record's areas by the APIs
+>   its MVP feature and acceptance criteria touch, and take the highest rating
+>   among them in the order HIGH, NOT ASSESSED, MEDIUM, LOW. A touched area the
+>   record does not cover counts as NOT ASSESSED. Write it with its source, e.g.
+>   `MEDIUM (game assessment: Input, 2D collision — production/engine-setup.md)`;
+>   when the touched areas cannot be told from the brief, use the record's
+>   **Overall** rating, labeled `(game assessment: overall)`.
+>   **Fallback, only when no game assessment exists** (the file or its risk
+>   section is absent): the version-wide level `docs/engine-reference/<engine>/VERSION.md`
+>   assigns to the pinned version (its post-cutoff timeline row, or its stated
+>   overall risk), labeled `<level> (version-wide VERSION.md rating — no game
+>   assessment)`. With neither, write `NOT ASSESSED (no game assessment or
+>   VERSION.md risk rating)` — never guess a level.
 >
->   > **This field is load-bearing and had no rule, so it was improvised.**
->   > `/dev-story` Phase 3 spawns the engine specialist as a mandatory secondary
->   > "when engine risk is HIGH (from the ADR or VERSION.md)". At `minimal` there
->   > is no ADR, so `VERSION.md` is the *only* source — and nothing here told this
->   > skill to read it. A story written with an invented `Risk: MEDIUM` against a
->   > `VERSION.md` rating of HIGH silently disables the specialist review.
+>   > **This field is load-bearing.** `/dev-story` Phase 3 spawns the engine
+>   > specialist as a mandatory secondary when engine risk is HIGH. At `minimal`
+>   > there is no ADR. Copying the version-wide `VERSION.md` rating onto every
+>   > story makes every story HIGH whatever it touches, while the game-specific
+>   > assessment `/setup-engine` §6 made is lost; an invented `Risk: MEDIUM`
+>   > silently disables the specialist review. The game's own per-area rating is
+>   > the one risk definition; the version-wide rating is a labeled fallback.
 >   > Treat `NOT ASSESSED` as HIGH for the spawn decision: an unknown risk is not
 >   > a low one.
-> - **Engine Notes** → `none (no ADR engine-compatibility analysis at minimal)`
+> - **Engine Notes** → the setup-record areas this story touches, each with its
+>   rating and reason (e.g. `Input — MEDIUM: 4.7 keyboard/mouse device IDs to
+>   verify (production/engine-setup.md)`); with no game assessment,
+>   `none (no ADR engine-compatibility analysis at minimal)`
 > - The Acceptance-Criteria source line → "From `design/game-brief.md` (the **Player goal & fail state** field + the MVP feature this story implements), scoped to this story" — derive concrete, testable ACs from what the user wrote there rather than inventing them from a bare MVP bullet
 > - The **`## QA Test Cases`** section → at any tier where the QL-STORY-READY / qa-lead gate is skipped (`minimal`, or `lean`/`solo` review mode) no qa-lead specs are authored; write "*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*" rather than improvising test cases.
 > - **Test Evidence / DoD** follows `.claude/docs/verification-evidence.md`.
@@ -418,7 +432,7 @@ For each story, write `production/epics/[epic-slug]/story-[NNN]-[slug].md`:
 **ADR Decision Summary**: [1-2 sentence summary of what the ADR decided]
 **ADR Version**: [the ADR's `## Last Verified` date, else its `## Date`, else `unversioned`]
 
-**Engine**: [name + version] | **Risk**: [LOW / MEDIUM / HIGH]
+**Engine**: [name + version] | **Risk**: [LOW / MEDIUM / HIGH / NOT ASSESSED] ([source — the ADR, or at minimal the game assessment areas in production/engine-setup.md, or the labeled VERSION.md fallback])
 **Engine Notes**: [from ADR Engine Compatibility section — post-cutoff APIs, verification required]
 
 **Control Manifest Rules (this layer)**:
@@ -491,8 +505,8 @@ core-test, build and relevant runtime/device checks cannot be waived by
 - Integration: executed boundary/state tests in the native test root and the
   applicable runtime evidence; a playtest document does not substitute for a
   required deterministic behavior test.
-- Visual/Feel: a retained screenshot in `production/qa/evidence/` + sign-off in `production/qa/evidence/[story-slug]-evidence.md`
-- UI: a retained screenshot of each screen touched, in `production/qa/evidence/`
+- Visual/Feel: a retained screenshot + a signed-off evidence record (`evidence.md`, from `.claude/docs/templates/test-evidence.md`), both in `production/qa/evidence/<story-slug>/`
+- UI: a retained screenshot of each screen touched, in `production/qa/evidence/<story-slug>/` with its `evidence.md` record
 - Config/Data: executed validation and smoke/build evidence for changed behavior.
 - All selected affected targets: required build/artifact results and observed
   platform behavior before claiming support; missing toolchains/devices remain

@@ -95,17 +95,28 @@ brownfield schema migration or send completed design work through ideation.
 ## Phase 3: Record Only Missing Onboarding Decisions
 
 Reuse supplied rigor and automation choices. If already configured, state their
-resolved values and keep them. If missing and not specified by the user, ask:
+resolved values and keep them. If rigor is missing and not specified by the
+user, ask:
 
 - **Rigor**: `Jam / prototype / first game` → `minimal`; `Several interacting
   systems` → `standard`; `Large system or team project` → `full`. Recommend from
   described scope; default to minimal with no concept. These choices change
   document depth, story granularity and review effort. Required smoke, core
   tests, build health and platform evidence remain required at every tier.
-- **Automation**: `Collaborative` → `collaborative`; `Guided` → `guided`;
-  `Autonomous` → `autonomous`. Explain their actual approval behavior from
-  `.claude/docs/automation-modes.md`. Retain game-owner authority over unapproved
-  scope, engine, targets and other material decisions.
+- **Automation** (optional): `Collaborative` → `collaborative`; `Guided` →
+  `guided`; `Autonomous` → `autonomous`. Explain their actual approval behavior
+  from `.claude/docs/automation-modes.md`. Retain game-owner authority over
+  unapproved scope, engine, targets and other material decisions. Offer it only
+  alongside onboarding questions you are already asking; never interrupt a
+  request that already authorizes the path just to ask it.
+
+An absent `modes.automation` is a valid configured state, not an unsaved
+decision: it resolves to the documented default `collaborative`
+(`.claude/docs/config-resolution.md`; stored once in `DEFAULTS` in
+`tools/games/config.py`). When the user has not chosen a mode, leave the key
+absent, report `automation: collaborative (documented default, not written)`,
+and name `/settings modes.automation=<mode>` as the way to change it. Never
+write a value — the default included — that the user did not choose.
 
 Set initial stage only if absent: `Concept` for a fresh idea or imported brief;
 `Systems Design` for GDDs without architecture; `Technical Setup` for existing
@@ -123,9 +134,11 @@ project:
   stage: "<resolved initial stage>"
 modes:
   rigor: "<chosen rigor>"
-  automation: "<chosen automation>"
 ```
 
+Add `automation: "<chosen automation>"` under `modes:` only when the user chose
+a mode; otherwise the key stays absent and resolves to `collaborative`. The
+template carries none of the six rigor-derived knobs ("Never seed" rule above).
 Preserve all other keys and comments. Never duplicate YAML blocks. If a needed
 answer or authorization is unavailable, do not invent it; retain a session-only
 recommendation and identify what remains unsaved. Read the resulting config to

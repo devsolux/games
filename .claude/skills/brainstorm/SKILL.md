@@ -1,7 +1,7 @@
 ---
 name: brainstorm
 description: "Guided concept ideation using professional studio techniques, player psychology, creative exploration."
-argument-hint: "[genre or theme hint, or 'open'] [--review full|lean|solo]"
+argument-hint: "[genre or theme hint, a decided concept to formalize, or 'open'] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, WebSearch, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/brainstorm/../../hooks/yaml-helper.sh" resolve_config *)
 model: sonnet
@@ -51,9 +51,26 @@ one-page template `.claude/docs/templates/game-brief.md` (6 required fields + 3
 one-liners). If `design/game-brief.md` already exists, read it and resume/refine
 rather than restart.
 
-1. **Concept** — from the argument hint (or one quick open question if none), propose
-   **2–3 one-line concepts** (verb-first or mashup, per Phase 2's techniques). One
-   `AskUserQuestion` to pick or combine — the only guaranteed creative prompt.
+1. **Concept** — first check whether the owner has already decided it.
+   - **Decided concept** — the request, argument, `/start` route ("Clear concept")
+     or this session states what the game is and that it is settled (e.g. "the
+     concept is decided — formalize it"). Skip ideation: propose no alternatives
+     and do not ask the owner to pick, combine or re-confirm the concept; go
+     straight to step 2 and fill the fields from the owner's words. Record the
+     concept's provenance in an HTML comment under the brief's title: decided by
+     the game owner, the owner's statement (quoted or closely summarized), and
+     "formalized by `/brainstorm` (Lean Brief flow) on <date>". Mark every value
+     the owner did not state as `(derived)` so the owner can veto it. Never
+     re-ask a decided game-scope question (CLAUDE.md: "Do not force ideation or
+     repeated questions"); ask only for a required field that neither the
+     owner's words nor a labeled derivation can fill.
+   - **Undecided** — a genre/theme hint, `open`, or no argument. From the hint (or
+     one quick open question if none), propose **2–3 one-line concepts**
+     (verb-first or mashup, per Phase 2's techniques). One `AskUserQuestion` to
+     pick or combine — the only guaranteed creative prompt for an undecided
+     concept.
+   - **Unclear** whether a supplied description is decided: ask once — "Formalize
+     this concept as stated, or explore alternatives?" — and take that branch.
 2. **Fill the brief fields** conversationally (not one prompt each):
    - **One-sentence pitch** — the excited one-liner.
    - **Core loop** — the 2–4 step cycle the player repeats.

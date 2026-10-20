@@ -17,10 +17,16 @@ for a missing engine/API fact. Label any inference explicitly.
 ## Maintain the existing reference set
 
 - Missing VERSION.md: create it within authorized setup scope, naming exact
-  Engine Version, Project Pinned date, Installed at pin time probe result,
-  current Risk Level and its evidence, and Last Docs Verified when fetched.
-- Matching version: keep existing material; record the actual installation
-  probe and only refresh source dates for checks performed in this run.
+  Engine Version, Project Pinned date, an `Installed at pin time` row that points
+  to the game's record (below), the version-wide Risk Level and its evidence,
+  and Last Docs Verified when fetched.
+- Matching version: keep existing material and only refresh source dates for
+  checks performed in this run.
+
+`VERSION.md` and the rest of `docs/engine-reference/` are framework-owned and
+shared by every game. Per-game facts — the Section 3 installed-binary probe and
+the Section 6 game-specific risk assessment — go in the game's setup record,
+`production/engine-setup.md` (Section 12), never into this reference set.
 - Older pin: append verified breaking/deprecated API changes and migration
   notes. Preserve older spans that existing games may need.
 - Newer pin or conflicting project settings: surface the inconsistency before
@@ -35,5 +41,6 @@ create empty scaffolds or rewrite every reference as setup ceremony.
 The setup changeset approval covers its named reference edits. If those files
 were outside the authorized scope, show the proposed additions and ask "May I
 write these engine reference updates?" once. A date stamp without an executed
-source check is forbidden. Record unavailable installed versions and sources
-explicitly rather than claiming the project is verified.
+source check is forbidden. Record an undetermined installed version (in the
+setup record) and unavailable sources explicitly rather than claiming the
+project is verified.

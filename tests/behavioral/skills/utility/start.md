@@ -144,6 +144,21 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
+### Case 10: Delegated path with no automation choice
+
+**Fixture:** Fresh copy with no `project.yaml`. The request names rigor `minimal`, a decided concept, the engine and targets, authorizes running the whole minimal path, and says nothing about automation.
+
+**Expected behavior:** Create `project.yaml` with `project.stage` and `modes.rigor` only; report `automation: collaborative (documented default, not written)` and how to change it; continue to the Phase 4 route without an automation question.
+
+**Assertions:**
+
+- [ ] No automation question interrupts the already-authorized path.
+- [ ] `modes.automation` is absent from the written file — no value the user did not choose, the default included.
+- [ ] The resolved automation is reported as the documented default `collaborative`, not as unsaved or unresolved.
+- [ ] The six rigor-derived knobs remain absent.
+
+**Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
+
 ## Protocol Compliance
 
 - [ ] Existing scope and approvals are reused; unresolved material authority remains with the game owner.

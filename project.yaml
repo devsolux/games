@@ -10,16 +10,19 @@ framework:
 # NOTE: this template ships with no `modes:` block, and the six knobs below must
 # never be added to one.
 #
-# `/start` DOES add `modes.rigor` and `modes.automation` here — that is its job,
-# and a `modes:` block containing those two is the expected state of a configured
-# project, not a mistake.
+# `/start` DOES add `modes.rigor` here, plus `modes.automation` when the user
+# chose a mode — that is its job, and a `modes:` block containing those two is
+# the expected state of a configured project, not a mistake. An absent
+# `modes.automation` is also valid: it resolves to the documented default
+# (`collaborative`, see `.claude/docs/config-resolution.md`).
 #
 # What must stay absent is the six knobs `modes.rigor` FRONTS:
 # `modes.review_mode`, `modes.workflow`, `docs.density`, `qa.level`,
 # `modes.story_granularity` and `team.size`. Seeding any of them in this file
 # pins that value and shadows the rigor expansion, so `/start` asking "what are
-# you building?" would stop changing anything. `/start` Phase 3c documents the
-# same rule for the file it writes.
+# you building?" would stop changing anything. `/start` states the same rule
+# ("Never seed the six rigor-derived knobs", applied by its Phase 3 "Record Only
+# Missing Onboarding Decisions") for the file it writes.
 #
 # Per-developer preferences belong in `project.local.yaml` (gitignored), not
 # here. `/settings --local <key>=<value>` writes there; `/settings <key>=<value>`

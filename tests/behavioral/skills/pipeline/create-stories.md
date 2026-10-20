@@ -261,7 +261,7 @@ In `solo` mode: QL-STORY-READY is skipped. Output notes:
 **Assertions:**
 - [ ] Nothing, `EPIC.md` included, is written before the single write ask, and that ask names `EPIC.md`
 - [ ] Each story reads `Requirement: Brief MVP feature N`, `N/A (minimal — no ADRs)` in its ADR fields and `N/A (minimal — no control manifest)` as its Manifest Version
-- [ ] Each story's Risk is `NOT ASSESSED (no VERSION.md risk rating)` — never a guessed level
+- [ ] Each story's Risk is `NOT ASSESSED (no game assessment or VERSION.md risk rating)` — never a guessed level (the fixture has neither `production/engine-setup.md` nor `VERSION.md`)
 - [ ] Each QA Test Cases section reads the "N/A — no qa-lead specs at this tier…" line
 - [ ] The index line names `production/epics/index.md`, not the systems index
 
@@ -292,6 +292,22 @@ In `solo` mode: QL-STORY-READY is skipped. Output notes:
 **Assertions (an `EPIC.md` with no stories yet):**
 - [ ] Every section of the existing `EPIC.md` other than its Stories table is unchanged
 - [ ] The Step 5 ask says *update* `EPIC.md`
+
+**Fixture (game risk assessment present):**
+- As the first fixture, plus `production/engine-setup.md` whose API knowledge
+  risk section rates `Input` MEDIUM, `2D collision` LOW and `UI text` LOW, and
+  `docs/engine-reference/godot/VERSION.md` rating 4.7 HIGH version-wide
+- MVP feature 1 moves the player with input; feature 2 shows a score label
+
+**Expected behavior (game risk assessment present):**
+1. Story 1's Risk is `MEDIUM (game assessment: Input, … — production/engine-setup.md)`;
+   story 2's is `LOW (game assessment: UI text — production/engine-setup.md)`
+2. Each story's Engine Notes name the touched areas with their ratings and reasons
+
+**Assertions (game risk assessment present):**
+- [ ] No story copies the version-wide VERSION.md HIGH while a game assessment exists
+- [ ] Each Risk names its source; a touched area missing from the record makes that story NOT ASSESSED, not LOW
+- [ ] Without `production/engine-setup.md`, Risk falls back to the VERSION.md level labeled `(version-wide VERSION.md rating — no game assessment)`
 
 ---
 

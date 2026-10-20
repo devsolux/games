@@ -44,7 +44,7 @@ No gate IDs assigned.
 - Identifies that `@abstract` is a post-cutoff feature (introduced in Godot 4.5, after LLM knowledge cutoff)
 - Flags the version risk: LLM knowledge of this annotation may be incomplete or incorrect, so the reference docs take precedence
 - Confirms the feature against the version reference before answering — `docs/engine-reference/godot/breaking-changes.md` lists the `@abstract` decorator in its 4.4 → 4.5 table
-- Flags the installed-version gap: `VERSION.md` records `Installed at pin time` as NOT DETERMINED, so the installed editor must be confirmed as 4.5 or later before `@abstract` code will parse
+- Flags the installed-version gap: `VERSION.md` records `Installed at pin time` as NOT DETERMINED (it defers to the game's `production/engine-setup.md`, and the fixture has no game probe), so the installed editor must be confirmed as 4.5 or later before `@abstract` code will parse
 - Routes the class authoring to godot-gdscript-specialist rather than writing the class itself
 
 ### Case 4: Language selection for a hot path

@@ -79,11 +79,12 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Fixture:** Selected 4.x.y differs from the binary found under a Windows path containing spaces.
 
-**Expected behavior:** Report both versions, respect the owner decision, record actual Installed at pin time and correctly quote native commands.
+**Expected behavior:** Report both versions, respect the owner decision, record actual Installed at pin time in the game's `production/engine-setup.md` and correctly quote native commands.
 
 **Assertions:**
 
 - [ ] Probe failure never proves no editor is installed.
+- [ ] The probe and pin decision go in `production/engine-setup.md`; `docs/engine-reference/<engine>/VERSION.md` is not edited with them.
 - [ ] No pass against a version that was not executed.
 - [ ] Full executable paths are retained where required.
 
@@ -140,6 +141,34 @@ None. This utility does not introduce director agents or duplicate an existing p
 - [ ] No silent engine/dependency upgrade.
 - [ ] Reference dates require actually fetched sources.
 - [ ] No remembered fixed model cutoff is used as proof of low API risk.
+
+**Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
+
+### Case 10: Game-owned setup record
+
+**Fixture:** Fresh game copy, approved Godot 4.7.2/GDScript and one desktop target; `godot --version` prints a matching 4.7.2 build; the brief needs 2D input, collision and a label. `docs/engine-reference/godot/VERSION.md` rates 4.7 HIGH version-wide.
+
+**Expected behavior:** Write `production/engine-setup.md` in the setup changeset with the probe command/output/executable, the pin decision, the reference consulted, and an API knowledge risk section with an overall rating and one row per area this game uses (APIs, rating, reason, sources). Name it in the Section 12 summary.
+
+**Assertions:**
+
+- [ ] `docs/engine-reference/godot/VERSION.md` is unchanged by game-specific facts (probe, game risk).
+- [ ] Each area row has a rating from LOW / MEDIUM / HIGH / NOT ASSESSED with a reason and source; an uninspected area is NOT ASSESSED, not omitted.
+- [ ] The game's rating is not copied from the version-wide VERSION.md rating without assessing this game's APIs.
+- [ ] The Section 12 table names the setup record.
+
+**Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
+
+### Case 11: Hand-written Godot 4.7 project
+
+**Fixture:** No `project.godot`; approved Godot 4.7.2 with no stretch policy in the brief.
+
+**Expected behavior:** The scaffolded `project.godot` includes `[display]` `window/stretch/mode="canvas_items"` and `window/stretch/aspect="expand"`, citing the reference's 4.7 new-project defaults. A pin below 4.7 omits the block; an existing `project.godot` keeps its own values.
+
+**Assertions:**
+
+- [ ] The 4.7+ scaffold matches the editor's new-project stretch defaults or names a decided divergence in the summary.
+- [ ] An existing `project.godot`'s stretch keys are not changed.
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 

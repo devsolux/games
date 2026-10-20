@@ -6,8 +6,9 @@
 resolved `workflow` tier **first**:
 
 - **`minimal`** (the default — `modes.rigor` defaults to `minimal`) runs the
-  **Lean Brief flow**: 2–3 one-line concepts, one pick, the brief fields filled
-  conversationally, and a one-page `design/game-brief.md` written after
+  **Lean Brief flow**: 2–3 one-line concepts and one pick — or, for a concept
+  the owner already decided, no ideation and a recorded provenance — the brief
+  fields filled conversationally, and a one-page `design/game-brief.md` written after
   "Brief is ready. May I write it to `design/game-brief.md`?". No director gates
   run and no `game-concept.md` is written.
 - **`standard` / `full`** run the full flow: Creative Discovery, 3 distinct
@@ -225,11 +226,37 @@ Full flow only (`workflow: standard` or `full`):
 
 ---
 
+### Case 7: Decided Concept — Minimal tier formalizes without ideation
+
+**Fixture:**
+- `project.yaml` has `engine.name` set and `modes.rigor: minimal`
+- No `design/game-brief.md`
+
+**Input:** `/brainstorm "Concept is already decided: one-screen 2D arcade dodger — move left/right, dodge falling rocks, score by survival time, game over and restart. Formalize it."`
+
+**Expected behavior:**
+1. Tier branch: `minimal` → Lean Brief flow
+2. Step 1 recognizes a decided concept: no alternative concepts are proposed and
+   no pick/combine/re-confirm question is asked about the concept
+3. Fills the brief fields from the owner's words; values the owner did not state
+   are marked `(derived)`
+4. The brief carries a provenance comment under its title: decided by the game
+   owner, the owner's statement, and "formalized by `/brainstorm` (Lean Brief flow)" with the date
+5. Asks "Brief is ready. May I write it to `design/game-brief.md`?" before writing; Verdict COMPLETE
+
+**Assertions:**
+- [ ] Zero alternative concepts are presented and no `AskUserQuestion` re-asks the decided concept or its scope
+- [ ] The provenance comment names the owner's decision and the formalizing skill and date
+- [ ] Every value not stated by the owner is labeled `(derived)`
+- [ ] "May I write" is still asked before writing `design/game-brief.md`
+
+---
+
 ## Protocol Compliance
 
 - [ ] Checks `workflow` before anything else and runs exactly one flow
-- [ ] Full flow presents 3 concepts before the user commits; Lean Brief flow presents 2–3 one-liners
-- [ ] Concept selection always asks, regardless of `modes.automation`
+- [ ] Full flow presents 3 concepts before the user commits; Lean Brief flow presents 2–3 one-liners for an undecided concept and none for a decided one
+- [ ] Concept selection always asks for an undecided concept, regardless of `modes.automation`; a decided concept is never re-asked
 - [ ] Gates spawn at their own points in full mode (CD-PILLARS + AD-CONCEPT-VISUAL together; TD-FEASIBILITY; PR-SCOPE)
 - [ ] In the full flow (`workflow: standard` / `full`), all 4 gates are skipped in lean and solo modes, each noted by name; the Lean Brief flow spawns no gate at all
 - [ ] Asks "May I write" before writing `design/game-brief.md` or `design/gdd/game-concept.md`

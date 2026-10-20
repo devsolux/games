@@ -30,8 +30,9 @@ Probe for the binary (Bash), and treat failure as unknown, never as absent:
 | Unreal | The launcher's install directory (`UE_<version>` folders under `C:/Program Files/Epic Games/` on Windows); elsewhere, ask where the engine was built or installed. The editor is not on `PATH` by default |
 
 Keep the executable the probe found (for Godot, whether bare `godot --version`
-ran — that is, `godot` is on `PATH`): Section 5.5.1 writes it into `commands.*`
-and `engine.path`.
+ran — that is, `godot` is on `PATH`): Section 5.5 writes it into `engine.path`
+(its "Engine, language and routing" block) and `commands.*` (its "Native run,
+smoke and test commands" block).
 
 Then:
 - **Match** — say so in one line and continue.
@@ -42,8 +43,13 @@ Then:
   continue with the chosen version. Do **not** report this as "no engine
   installed": a probe that could not run has not established absence.
 
-Whatever the outcome, write it into Section 7's `VERSION.md` as an
-`Installed at pin time` row, so a later reader can tell a deliberate
-version-ahead pin from an accident.
+Whatever the outcome, record it as the `Installed at pin time` field of the
+game's setup record, `production/engine-setup.md` (format in Section 12), with
+the probe command, its output, the executable it found and the owner's pin
+decision, so a later reader can tell a deliberate version-ahead pin from an
+accident. Do not write it into `docs/engine-reference/<engine>/VERSION.md`: that
+reference is framework-owned and shared by every game, so a framework reference
+refresh would overwrite this game's probe or conflict with it. Its own
+`Installed at pin time` row only points to the game's record.
 
 ---

@@ -99,9 +99,10 @@ pretend their tests exist. `/test-setup` must create and execute the actual
 engine-appropriate commands. Commands can also be host maps with `linux`,
 `windows`, `macos`, and `default` keys. They run in Bash with error and pipeline
 failure propagation, from the project root. Godot must have a real
-`project.godot`, an existing `res://` main scene, and a matching committed preset
-named exactly `Linux Release` selecting x86_64. Commit `export_presets.cfg` and
-keep signing credentials outside it. The full schema lives in
+`project.godot`, an existing `res://` main scene, and a committed preset whose
+name matches `build.targets.linux-x64.preset` and selects x86_64. Preset names
+are project-defined: `Linux Release` above is only this example's name, not a
+required one. Commit `export_presets.cfg` and keep signing credentials outside it. The full schema lives in
 `.claude/docs/effects-map.md`.
 
 The resolver rejects unknown/duplicate keys, invalid shapes, legacy mirrors,
