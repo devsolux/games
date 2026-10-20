@@ -97,8 +97,9 @@ sign-off records — the completion summary lists it, so it must exist.
 **Do not write a runner script.** gdUnit4 ships its own command-line runner,
 `res://addons/gdUnit4/bin/GdUnitCmdTool.gd` (capital U). Pin the approved compatible
 runner release, retain its license, and read that version's supported options.
-For the source-checked Godot 4.6.1 / gdUnit4 6.1.3 GDScript example, configure
-`commands.test` with this direct noninteractive invocation:
+For the source-checked Godot 4.6.1 / gdUnit4 6.1.3 GDScript example (verified on
+4.6; not yet re-verified for 4.7), configure `commands.test` with this direct
+noninteractive invocation:
 
 ```bash
 godot --headless --path . --script res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode -rd res://reports
@@ -127,6 +128,9 @@ mapping its exit code to success.
 Sources for this invocation are [gdUnit4 6.1.3's CLI runner](https://github.com/godot-gdunit-labs/gdUnit4/blob/v6.1.3/addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd),
 [Godot 4.6's CLI reference](https://docs.godotengine.org/en/4.6/tutorials/editor/command_line_tutorial.html),
 and [Godot 4.6.1's debugger initialization](https://github.com/godotengine/godot/blob/4.6.1-stable/core/debugger/engine_debugger.cpp).
+For a 4.7 pin, `docs/engine-reference/godot/current-best-practices.md` records the
+4.7 CLI options used here as unchanged from 4.6 and gdUnit4 compatibility with 4.7
+as NOT SOURCEABLE: treat the pair as unverified until it is executed on 4.7.
 These establish supported configuration, not an executed result for the user's
 game. Run the installed pair through `make game-test` and retain the actual
 nonempty report/log evidence before marking the setup verified.

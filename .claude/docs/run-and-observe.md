@@ -226,7 +226,8 @@ engine on this machine". Absence of a path is not absence of an engine.
 
 ---
 
-*Commands above were run on Windows with Godot 4.6.1 (gdUnit4 6.1.3), Unity
+*Commands above were run on Windows with Godot 4.6.1 (gdUnit4 6.1.3; verified on
+4.6, not yet re-verified for 4.7), Unity
 6000.3.23f1 and Unreal Engine 5.7; the Unreal Linux and macOS notes come from
 Epic's documentation. `docs/engine-reference/<engine>/` is
 the project's pinned authority; check it before trusting a version-qualified

@@ -167,7 +167,7 @@ Godot target has this shape; names and versions must match the actual project:
 ```yaml
 engine:
   name: Godot
-  version: "4.6.1"        # Example pin; choose and verify the game-specific version.
+  version: "4.7.2"        # Example pin; choose and verify the game-specific version.
   language: GDScript
 platform:
   targets: [linux-x64]
@@ -205,7 +205,8 @@ are generated into the matrix. The template starts with none selected.
 | iOS | Xcode project plus an actual unsigned device build on macOS/Xcode | Provisioning/signing and physical iPhone/iPad acceptance; project is never labeled IPA |
 
 The hosted Android recipe pins its Java/SDK setup against the cited Godot 4.6
-requirements; review those pins when approving a different engine version.
+requirements (verified on 4.6; not yet re-verified for 4.7); review those pins
+when approving a different engine version.
 Android export uses an isolated Linux `XDG_CONFIG_HOME` and leaves developer
 editor settings alone. See [toolchain sources and pins](docs/BUILDING.md).
 

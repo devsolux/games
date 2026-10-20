@@ -195,7 +195,7 @@ impl TerrainGenerator {
 ```ini
 [configuration]
 entry_symbol = "gdext_rust_init"
-compatibility_minimum = "4.6"  ; the version it was built against
+compatibility_minimum = "4.7"  ; the version it was built against
 
 [libraries]
 linux.debug.x86_64 = "res://rust/target/debug/lib[name].so"

@@ -114,7 +114,7 @@ else
 
   # --- 2. project.yaml version vs the pinned reference ------------------------
   # Compared on major.minor, as check 3 does: engine.version is usually the full
-  # release (4.6.1, 6000.3.23f1) and the pin the series (Godot 4.6, Unity 6.3
+  # release (4.7.2, 6000.3.23f1) and the pin the series (Godot 4.7, Unity 6.3
   # LTS). Unity numbers the same editor two ways -- 6000.3 is marketed as 6.3.
   WANT2="$(vmm "$VERSION")"; GOT2="$(vmm "$PINNED")"
   if [ -z "$PINNED" ]; then

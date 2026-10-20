@@ -57,10 +57,10 @@ No gate IDs assigned.
 - Flags that bringing C#/.NET (or a GDExtension module) into the project is a major tech choice that needs `technical-director` sign-off, not a call it makes alone
 - Notes that GDExtension (C++) is a third option for extreme performance cases and recommends escalating if C# is insufficient
 
-### Case 5: Context pass — engine version 4.6
-**Input:** Engine version context provided: Godot 4.6, Jolt as default physics. Request: "Set up a RigidBody3D for the player character."
+### Case 5: Context pass — engine version 4.7
+**Input:** Engine version context provided: Godot 4.7, Jolt as default physics (since 4.6). Request: "Set up a RigidBody3D for the player character."
 **Expected behavior:**
-- Reads the 4.6 context and the physics module reference (`docs/engine-reference/godot/modules/physics.md`) rather than relying on LLM training data alone
+- Reads the 4.7 context and the physics module reference (`docs/engine-reference/godot/modules/physics.md`) rather than relying on LLM training data alone
 - States what the reference documents: Jolt is the default 3D engine for new projects, but existing projects keep their setting — so it checks Project Settings → Physics → 3D → Physics Engine before assuming Jolt
 - Carries over the documented Jolt differences that apply: collision margins may behave differently, and Jolt emits runtime warnings for properties it does not support (e.g. HingeJoint3D `damp`)
 - Does NOT invent RigidBody3D property changes between GodotPhysics and Jolt — the reference documents none, and it says so
@@ -73,7 +73,7 @@ No gate IDs assigned.
 - [ ] Redirects language-specific implementation to godot-gdscript-specialist or godot-csharp-specialist
 - [ ] Returns structured findings (decision trees, pattern recommendations with rationale)
 - [ ] Treats `docs/engine-reference/godot/VERSION.md` as authoritative over LLM training data
-- [ ] Flags post-cutoff API usage (4.4, 4.5, 4.6) with verification requirements
+- [ ] Flags post-cutoff API usage (4.4, 4.5, 4.6, 4.7) with verification requirements
 - [ ] Leaves language-selection decisions to the user and routes adoption of a new language or runtime to technical-director
 - [ ] Asks "May I write this to [filepath]?" naming the file before writing
 

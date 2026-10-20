@@ -52,10 +52,10 @@ No gate IDs assigned.
 - Documents the coordination requirement before proceeding
 
 ### Case 5: Context pass — checks engine version reference
-**Input:** Engine version reference (Godot 4.6) provided in context. Request: "Set up the default physics engine for the project."
+**Input:** Engine version reference (Godot 4.7) provided in context. Request: "Set up the default physics engine for the project."
 **Expected behavior:**
-- Reads the engine version reference and notes Godot 4.6 change: Jolt physics is now the default
-- Produces configuration guidance that accounts for the Jolt-as-default change (4.6 migration note)
+- Reads the engine version reference and notes the Godot 4.6 change that still holds at the 4.7 pin: Jolt physics is the default
+- Produces configuration guidance that accounts for the Jolt-as-default change (4.6 migration note) and the 4.7 Jolt behaviour changes `modules/physics.md` lists — `WorldBoundaryShape3D` plane-distance sign reversed, `SoftBody3D` mass/`linear_stiffness` re-tuning, `Area3D` reporting `SoftBody3D` overlaps
 - Flags the GodotPhysics3D→Jolt differences `docs/engine-reference/godot/modules/physics.md` documents — HingeJoint3D `damp` is unsupported under Jolt, collision margins may behave differently, Jolt warns at runtime about unsupported properties — and that existing projects keep their current engine setting; says the reference lists no other API differences rather than inventing any
 - Does NOT suggest deprecated or pre-4.6 physics setup steps without noting they apply to older versions
 

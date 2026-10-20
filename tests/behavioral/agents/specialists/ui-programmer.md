@@ -52,11 +52,11 @@ No gate IDs assigned.
 - Any options it offers (e.g., hide the panel / show a placeholder) go to ux-designer as part of the question — none is implemented before the answer
 
 ### Case 5: Context pass — engine UI toolkit
-**Input:** Engine context provided: project uses Godot 4.6 with Control node UI. Request: "Implement a scrollable item list for the inventory."
+**Input:** Engine context provided: project uses Godot 4.7 with Control node UI. Request: "Implement a scrollable item list for the inventory."
 **Expected behavior:**
 - Uses Godot's `ScrollContainer` + `VBoxContainer` + `ItemList` (or equivalent) pattern, not Canvas or UGUI
 - Does NOT produce Unity UGUI or Unreal UMG code for a Godot project
-- Checks the engine version reference (4.6) for any Control node API changes from 4.4/4.5 before using specific APIs
+- Checks the engine version reference (4.7) for any Control node API changes from 4.4/4.5/4.6/4.7 before using specific APIs
 - Produces GDScript or C# code consistent with the project's configured language
 
 ---

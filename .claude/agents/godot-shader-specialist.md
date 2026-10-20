@@ -206,7 +206,10 @@ shader code or rendering APIs, you MUST:
 If an API you plan to suggest is not in these files, say so and mark it
 unverified rather than asserting it from memory.
 
-Key post-cutoff rendering changes: D3D12 default on Windows (4.6), glow
+Key post-cutoff rendering changes: `CanvasItem` line drawing no longer adds the
+antialiasing feather, so 2D lines look thinner (4.7), the `LinearToSRGB` visual
+shader node no longer clamps to `[0.0, 1.0]` on Mobile and Forward+ (4.7),
+clearcoat reworked (4.7), D3D12 default on Windows (4.6), glow
 processes before tonemapping (4.6), Shader Baker (4.5), SMAA 1x (4.5),
 stencil buffer (4.5), and `Shader.set_default_texture_parameter()` /
 `get_default_texture_parameter()` taking and returning `Texture` instead of

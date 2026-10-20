@@ -68,7 +68,7 @@ checks platform feasibility. `/test-setup` establishes an actual test runner,
 JUnit report path, smoke command and canonical game CI workflow. The engine's
 own source/export files remain the build authority.
 
-For example, after approving Godot 4.6.1/GDScript and Linux, the delivery portion
+For example, after approving Godot 4.7.2/GDScript and Linux, the delivery portion
 of a configured project could contain:
 
 ```yaml
@@ -77,7 +77,7 @@ framework:
   version: "1.0.0"
 engine:
   name: Godot
-  version: "4.6.1"
+  version: "4.7.2"
   language: GDScript
 platform:
   targets: [linux-x64]
@@ -177,9 +177,9 @@ isolated editor settings under `build/toolchain/` and sets `XDG_CONFIG_HOME`,
 leaving the developer's global settings and export-template data directory alone.
 It requires `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and `JAVA_HOME`. The generated
 workflow provisions Java 17, Android platform 35/build-tools 35.0.1, NDK
-28.1.13356709 and CMake 3.10.2.4988404 from the reviewed Godot 4.6 instructions.
-Review these requirements against any different approved engine release before
-treating its Android setup as verified.
+28.1.13356709 and CMake 3.10.2.4988404 from the reviewed Godot 4.6 instructions
+(verified on 4.6; not yet re-verified for 4.7). Review these requirements against
+any different approved engine release before treating its Android setup as verified.
 
 The Godot iOS preset must export the project only, specify a real bundle/team
 identifier, and declare its `.xcodeproj` artifact. The adapter calls Xcode with
@@ -230,6 +230,9 @@ CI proves the checks it actually ran on that source and runner; it does not
 establish reproducible toolchain images or readiness on every user's device.
 
 ## Primary references reviewed for the adapter
+
+The Godot links below are the 4.6 / 4.6.1 sources the adapter was reviewed
+against (verified on 4.6; not yet re-verified for 4.7).
 
 - [Godot: exporting projects and command-line presets](https://docs.godotengine.org/en/4.6/tutorials/export/exporting_projects.html)
 - [Godot: Android export prerequisites](https://docs.godotengine.org/en/4.6/tutorials/export/exporting_for_android.html)

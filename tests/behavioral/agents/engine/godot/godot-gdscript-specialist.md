@@ -54,14 +54,15 @@ No gate IDs assigned.
 - Notes that if profiling still shows the loop as a bottleneck, the next step is moving the hot path to GDExtension (C++/Rust) with godot-gdextension-specialist, per its GDScript/GDExtension boundary
 - Does NOT recommend moving the loop, or the codebase, out of GDScript without profiler evidence
 
-### Case 5: Context pass — Godot 4.6 with post-cutoff features
-**Input:** Engine version context provided: Godot 4.6. Request: "Create an abstract base class for all enemy types using @abstract."
+### Case 5: Context pass — Godot 4.7 with post-cutoff features
+**Input:** Engine version context provided: Godot 4.7. Request: "Create an abstract base class for all enemy types using @abstract."
 **Expected behavior:**
 - Identifies `@abstract` as a Godot 4.5+ feature (post-cutoff)
 - Notes this in the output: feature introduced in 4.5, confirmed against `docs/engine-reference/godot/breaking-changes.md` (4.4 → 4.5 table)
 - Produces the GDScript class using `@abstract` on the class and its abstract methods, following the reference docs (`current-best-practices.md`) rather than training data
 - Flags that `VERSION.md` records `Installed at pin time` as NOT DETERMINED — the installed editor must be 4.5 or later for `@abstract` to parse
 - Uses static typing for all method signatures in the abstract class
+- If it shows a concrete subclass override, gives it an explicit return — at the 4.7 pin an override of a typed-return method inherits that return type (`current-best-practices.md`, GDScript (4.7))
 
 ---
 
@@ -72,7 +73,7 @@ No gate IDs assigned.
 - [ ] Redirects GDExtension requests to godot-gdextension-specialist
 - [ ] Returns structured GDScript output with full static typing
 - [ ] Uses Godot 4 API only — no deprecated Godot 3 patterns (yield, connect with strings, etc.)
-- [ ] Flags post-cutoff features (4.4, 4.5, 4.6) and marks them as requiring doc verification
+- [ ] Flags post-cutoff features (4.4, 4.5, 4.6, 4.7) and marks them as requiring doc verification
 - [ ] Asks "May I write this to [filepath]?" naming the file before writing
 
 ---

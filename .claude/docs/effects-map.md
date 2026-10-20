@@ -1712,7 +1712,7 @@ modes:
   automation: guided
 engine:
   name: "Godot"
-  version: "4.6.1"
+  version: "4.7.2"
   language: "GDScript"
 platform:
   targets: [linux-x64]

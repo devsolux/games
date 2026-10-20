@@ -53,13 +53,13 @@ No gate IDs assigned.
 - Provides the correct pattern: use `CallDeferred()`, `Callable.From().CallDeferred()`, or marshal back to the main thread via a thread-safe queue
 - Explains why the code compiles yet is unsafe: the `Task` body runs on a .NET thread-pool thread and nothing in C# stops it touching a Node — the main-thread rule belongs to Godot's scene tree
 
-### Case 5: Context pass — Godot 4.6 API correctness
-**Input:** Engine version context: Godot 4.6. Request: "Connect a signal using the new typed signal delegate pattern."
+### Case 5: Context pass — Godot 4.7 API correctness
+**Input:** Engine version context: Godot 4.7. Request: "Connect a signal using the new typed signal delegate pattern."
 **Expected behavior:**
 - Produces C# signal connection using the typed delegate pattern introduced in Godot 4 C# (`+=` operator on typed signal)
-- Checks the 4.6 context to confirm no breaking changes to the signal delegate API in 4.4, 4.5, or 4.6
+- Checks the 4.7 context to confirm no breaking changes to the signal delegate API in 4.4, 4.5, 4.6, or 4.7
 - Does NOT use the old string-based `Connect("signal_name", callable)` pattern (deprecated in Godot 4 C#)
-- Produces code compatible with the project's pinned 4.6 version as documented in VERSION.md
+- Produces code compatible with the project's pinned 4.7 version as documented in VERSION.md
 
 ---
 

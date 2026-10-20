@@ -48,7 +48,7 @@ this skill.
 ### Case 1: Happy Path — every requirement covered by an Accepted ADR
 
 **Fixture:**
-- `project.yaml` sets `modes.workflow: full`, `engine.name: Godot`, `engine.version: "4.6.0"`
+- `project.yaml` sets `modes.workflow: full`, `engine.name: Godot`, `engine.version: "4.7.2"`
 - `design/gdd/systems-index.md` plus two system GDDs (`combat.md`, `inventory.md`),
   each with a `## Summary` and technical requirements in its Detailed Rules
 - `docs/architecture/adr-0001-*.md` … `adr-0003-*.md`, each with `## Status: Accepted`,
@@ -68,7 +68,7 @@ this skill.
 1. Freshness check prints `RECEIPT: NONE` → full review
 2. Skill counts the denominators (N_gdd, N_adr), loads the needed sections with
    targeted Greps rather than whole files, and reports
-   "Loaded [N] GDDs, [M] ADRs, engine: Godot 4.6.0"
+   "Loaded [N] GDDs, [M] ADRs, engine: Godot 4.7.2"
 3. Skill extracts TR-IDs (reusing any existing `tr-registry.yaml` IDs) and builds the matrix
 4. Skill runs `bash .claude/scripts/adr-dep-graph.sh` and prints the recommended implementation order
 5. Skill runs the engine audit and consults `godot-specialist`

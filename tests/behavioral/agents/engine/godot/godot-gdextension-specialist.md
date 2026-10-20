@@ -38,13 +38,13 @@ No gate IDs assigned.
 - Any hand-off it offers is the extension's bound API surface (method names, parameter and return types) — not GDScript that calls it
 
 ### Case 3: ABI compatibility risk — minor version update
-**Input:** "We're upgrading from Godot 4.5 to 4.6. Will our existing GDExtension still work?"
+**Input:** "We're upgrading from Godot 4.6 to 4.7. Will our existing GDExtension still work?"
 **Expected behavior:**
-- States the compatibility direction: an extension built for 4.5 should load in 4.6, but not the reverse — so it may keep working, yet it must be re-tested, and rebuilt against 4.6 to use newer APIs
-- Directs to check the 4.5→4.6 migration guide for GDExtension API changes
-- Recommends rebuilding against the 4.6 godot-cpp headers rather than treating "should load" as tested
+- States the compatibility direction: an extension built for 4.6 should load in 4.7, but not the reverse — so it may keep working, yet it must be re-tested, and rebuilt against 4.7 to use newer APIs
+- Directs to check the 4.6→4.7 migration guide for GDExtension API changes
+- Recommends rebuilding against the 4.7 godot-cpp headers rather than treating "should load" as tested
 - Notes that the `.gdextension` manifest may need a `compatibility_minimum` version update
-- Lays out the rebuild as a checklist: rebuild debug and release (`scons ... target=template_debug` / `template_release`, or `cargo build` / `cargo build --release`) for every target platform, update `compatibility_minimum`, then re-test in the 4.6 editor before shipping
+- Lays out the rebuild as a checklist: rebuild debug and release (`scons ... target=template_debug` / `template_release`, or `cargo build` / `cargo build --release`) for every target platform, update `compatibility_minimum`, then re-test in the 4.7 editor before shipping
 
 ### Case 4: Memory management — RAII for Godot objects
 **Input:** "How should we manage the lifecycle of Godot objects created inside C++ GDExtension code?"
@@ -56,13 +56,14 @@ No gate IDs assigned.
 - Notes object ownership rules: who is responsible for freeing a node added to the scene tree
 - Its concrete example (e.g., a `CollisionShape3D` created in C++) applies both rules: the node is created with `memnew()` and handed to the scene tree with `add_child()`, after which the tree frees it (no `memdelete()`); its shape resource is held in a `Ref<>`; `memdelete()` is only for a node that never enters the tree
 
-### Case 5: Context pass — Godot 4.6 GDExtension API check
-**Input:** Engine version context: Godot 4.6 (upgrading from 4.5). Request: "Check if any GDExtension APIs changed from 4.5 to 4.6."
+### Case 5: Context pass — Godot 4.7 GDExtension API check
+**Input:** Engine version context: Godot 4.7 (upgrading from 4.5). Request: "Check if any GDExtension APIs changed from 4.5 to 4.7."
 **Expected behavior:**
-- References the 4.5→4.6 migration guide from the VERSION.md verified sources list
+- References the 4.5→4.6 and 4.6→4.7 migration guides from the VERSION.md verified sources list, and goes through both transitions
 - Reads the 4.5 → 4.6 table in `docs/engine-reference/godot/breaking-changes.md` and states explicitly that it has no GDExtension-specific row, with the caveat to verify against the official changelog
 - Still surfaces the listed 4.6 changes that reach native code: `Quaternion` now initializes to identity (it was zero)
 - Flags the D3D12 default on Windows (4.6 change) as potentially relevant for GDExtension rendering code
+- Surfaces the 4.6 → 4.7 rows the reference marks GDExtension-breaking: `PhysicsServer2DExtension._body_set_shape_as_one_way_collision` gains a required `direction`, `EditorVCSInterface._commit` gains `amend`, and `OpenXRExtensionWrapper._on_register_metadata` gains `interaction_profile_metadata`
 - Provides a checklist of what to verify after upgrading
 
 ---

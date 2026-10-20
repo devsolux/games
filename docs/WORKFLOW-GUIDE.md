@@ -278,7 +278,7 @@ Validates structure and completeness before you proceed.
 Or with a specific engine:
 
 ```
-/setup-engine godot 4.6.0
+/setup-engine godot 4.7.2
 ```
 
 **What /setup-engine does:**
