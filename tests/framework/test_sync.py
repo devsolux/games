@@ -93,6 +93,18 @@ class FrameworkSyncTests(unittest.TestCase):
         actions, _ = self.run_sync()
         self.assertEqual((actions["update"], actions["add"], actions["delete"]), ([], [], []))
 
+    def test_a_change_made_only_in_the_game_is_not_a_conflict(self):
+        # /setup-engine edits CLAUDE.md; the framework did not change it since the base.
+        self.write(self.game, "CLAUDE.md", "# Framework v1\n\n## Technology stack: Godot 4.7.2\n")
+        actions, out = self.run_sync(apply=True)
+        self.assertEqual(actions["keep"], [])
+        self.assertEqual(actions["local"], ["CLAUDE.md"])
+        self.assertIn("Technology stack", self.read("CLAUDE.md"))
+        # Still tracked against its base, so a later framework change is a conflict.
+        self.write(self.template, "CLAUDE.md", "# Framework v2\n")
+        actions, _ = self.run_sync()
+        self.assertEqual(actions["keep"], [("CLAUDE.md", "changed here since the base")])
+
     def test_take_replaces_a_kept_file_but_never_uncommitted_work(self):
         self.change_template()
         git(self.game, "init", "-q")

@@ -109,7 +109,7 @@ def _uncommitted(game: Path, names: list[str]) -> set[str]:
 def plan(game: Path, source: Path, base: dict[str, str], take: set[str] = frozenset()) -> dict:
     """Classify every framework file; writes nothing."""
     upstream = {name: data for name, data in contents(source).items() if name not in FRAMEWORK_ONLY and name not in NEVER_SYNC}
-    actions: dict[str, list] = {"update": [], "add": [], "delete": [], "keep": [], "same": []}
+    actions: dict[str, list] = {"update": [], "add": [], "delete": [], "keep": [], "same": [], "local": []}
     for name in sorted(set(upstream) | set(base)):
         if name in NEVER_SYNC or name in FRAMEWORK_ONLY:
             continue
@@ -126,6 +126,11 @@ def plan(game: Path, source: Path, base: dict[str, str], take: set[str] = frozen
         recorded = base.get(name)
         unchanged_here = recorded is not None and _matches(recorded, current)
         forced = name in take
+        # Only the game changed it (CLAUDE.md after /setup-engine): nothing to
+        # merge, so it is not a conflict and is never touched.
+        if recorded is not None and new is not None and _matches(recorded, new) and not forced:
+            actions["local"].append(name)
+            continue
         if new is None:
             if current is None:
                 continue
@@ -178,7 +183,7 @@ def sync(game: Path, source: Path, *, base_ref: str | None = None, take: list[st
     for name in actions["permissions"]:
         print(f"  REVIEW  {name}  changes what Claude or git hooks may do in this game; review it before committing")
     print(f"{len(actions['update'])} update, {len(actions['add'])} add, {len(actions['delete'])} delete, "
-          f"{len(actions['keep'])} kept, {len(actions['same'])} already current")
+          f"{len(actions['keep'])} kept, {len(actions['local'])} changed only here, {len(actions['same'])} already current")
     if not apply:
         print("DRY RUN: nothing was written. Re-run with --apply (make framework-sync ... APPLY=1) to apply.")
         return actions
@@ -190,7 +195,7 @@ def sync(game: Path, source: Path, *, base_ref: str | None = None, take: list[st
     for name in actions["delete"]:
         safe_path(game, name).unlink()
     applied = set(actions["update"]) | set(actions["add"]) | set(actions["same"])
-    diverged = {name: base[name] for name, _ in actions["keep"] if name in base}
+    diverged = {name: base[name] for name in [n for n, _ in actions["keep"]] + actions["local"] if name in base}
     atomic_json(game / BASE_FILE, base_record(source, {n: d for n, d in upstream.items() if n in applied}, diverged))
     print(f"Applied. Updated {BASE_FILE}. Review with git diff, run make check, then commit, e.g.:")
     print(f'  git commit -m "chore(framework): sync from {(_revision(source) or version(source))[:12]}" -- .')
