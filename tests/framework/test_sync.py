@@ -118,6 +118,17 @@ class FrameworkSyncTests(unittest.TestCase):
         self.run_sync(take=["CLAUDE.md"], apply=True)
         self.assertEqual(self.read("CLAUDE.md"), "# Framework v2\n")
 
+    def test_a_second_sync_before_committing_the_first_still_updates(self):
+        git(self.game, "init", "-q")
+        git(self.game, "add", "-A")
+        git(self.game, "commit", "-qm", "fixture")
+        self.write(self.template, "tools/x.py", "# v2\n")
+        self.run_sync(apply=True)  # leaves tools/x.py changed but uncommitted
+        self.write(self.template, "tools/x.py", "# v3\n")
+        actions, _ = self.run_sync(apply=True)
+        self.assertIn("tools/x.py", actions["update"])
+        self.assertEqual(self.read("tools/x.py"), "# v3\n")
+
     def test_older_game_uses_the_template_commit_it_was_created_from(self):
         git(self.template, "init", "-q")
         git(self.template, "add", "-A")

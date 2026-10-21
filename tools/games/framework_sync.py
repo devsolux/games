@@ -110,6 +110,7 @@ def plan(game: Path, source: Path, base: dict[str, str], take: set[str] = frozen
     """Classify every framework file; writes nothing."""
     upstream = {name: data for name, data in contents(source).items() if name not in FRAMEWORK_ONLY and name not in NEVER_SYNC}
     actions: dict[str, list] = {"update": [], "add": [], "delete": [], "keep": [], "same": [], "local": []}
+    replacing: list[str] = []  # files that hold local changes and are replaced only because of --take
     for name in sorted(set(upstream) | set(base)):
         if name in NEVER_SYNC or name in FRAMEWORK_ONLY:
             continue
@@ -136,6 +137,8 @@ def plan(game: Path, source: Path, base: dict[str, str], take: set[str] = frozen
                 continue
             if unchanged_here or forced:
                 actions["delete"].append(name)
+                if not unchanged_here:
+                    replacing.append(name)
             else:
                 actions["keep"].append((name, "removed from the framework but changed here"))
         elif current is None:
@@ -145,10 +148,14 @@ def plan(game: Path, source: Path, base: dict[str, str], take: set[str] = frozen
                 actions["add"].append(name)
         elif unchanged_here or forced:
             actions["update"].append(name)
+            if not unchanged_here:
+                replacing.append(name)
         else:
             actions["keep"].append((name, "changed here since the base" if recorded else "exists here but was not in the base"))
-    # Never overwrite uncommitted work, even when named with --take.
-    dirty = _uncommitted(game, actions["update"] + actions["delete"])
+    # Never overwrite uncommitted work, even when named with --take. A file that
+    # still matches the base holds none (an earlier sync not yet committed), so
+    # only files carrying local changes are checked.
+    dirty = _uncommitted(game, replacing)
     for kind in ("update", "delete"):
         for name in [n for n in actions[kind] if n in dirty]:
             actions[kind].remove(name)
