@@ -21,6 +21,14 @@ PINS = {
     "android": "android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",  # v3
     "java": "actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",  # v4
 }
+class _NoAliasDumper(yaml.SafeDumper):
+    """Write repeated steps out in full: the framework's strict YAML loader (and
+    lint) rejects anchors/aliases, so a shared step object must not become one."""
+
+    def ignore_aliases(self, data):
+        return True
+
+
 RUNNERS = {"linux-x64": "ubuntu-24.04", "windows-x64": "windows-2025", "macos": "macos-26", "android": "ubuntu-24.04", "ios": "macos-26"}
 
 
@@ -79,7 +87,7 @@ def render(data: dict) -> str:
                       "strategy": {"fail-fast": False, "matrix": {"include": [{"target": target, "runner": RUNNERS[target]} for target in targets]}}, "steps": builds},
         },
     }
-    return MARKER + "\n# Unsigned artifacts are not proof of native gameplay or device/release readiness.\n" + yaml.safe_dump(workflow, sort_keys=False, allow_unicode=True, width=120)
+    return MARKER + "\n# Unsigned artifacts are not proof of native gameplay or device/release readiness.\n" + yaml.dump(workflow, Dumper=_NoAliasDumper, sort_keys=False, allow_unicode=True, width=120)
 
 
 def generate(root: Path, *, check: bool = False) -> Path:

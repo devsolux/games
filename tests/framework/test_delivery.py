@@ -460,6 +460,18 @@ class DeliveryTests(unittest.TestCase):
         self.assertNotIn("secrets.", ci.render(self.data))
         self.assertNotIn("claude ", ci.render(self.data))
 
+    def test_generated_ci_passes_the_frameworks_own_strict_yaml_lint(self):
+        # The engine step is shared by the tests and build jobs; it must not be
+        # written as an anchor/alias, which load_config (and make lint) rejects.
+        from games.config import load_config
+        self.data["platform"]["targets"] = ["linux-x64"]
+        text = ci.render(self.data)
+        self.assertNotRegex(text, r"[&*]id\d+")
+        path = self.root / "game-ci.yml"
+        path.write_text(text)
+        workflow = load_config(path)
+        self.assertEqual(workflow["jobs"]["tests"]["steps"][3], workflow["jobs"]["build"]["steps"][3])
+
     def test_ci_generation_is_idempotent_and_never_overwrites_custom_workflow(self):
         path = ci.generate(self.root)
         ci.generate(self.root, check=True)
