@@ -11,7 +11,7 @@ import shutil
 import tarfile
 import zipfile
 
-from .common import input_files, output_lock, safe_path, sha256
+from .common import atomic_json, input_files, output_lock, safe_path, sha256
 
 
 # The template's own planning records; a game made with make init plans itself
@@ -101,6 +101,10 @@ def initialize(root: Path, destination: str) -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
             path.chmod(0o755 if executable(name) else 0o644)
+        # Record what the game received, so make framework-sync can later tell a
+        # file the game changed from one it left as the framework shipped it.
+        from .framework_sync import BASE_FILE, base_record
+        atomic_json(target / BASE_FILE, base_record(root, files))
     except (OSError, ValueError):
         # This directory was created exclusively by this invocation.
         shutil.rmtree(target)

@@ -13,7 +13,7 @@ RUNTIME := $(if $(VENV_PYTHON),$(VENV_PYTHON),$(PYTHON))
 GAMES = "$(RUNTIME)" tools/games_cli.py
 
 .PHONY: asset-doctor asset-generate asset-collect asset-verify asset-stage assets-check
-.PHONY: help install doctor lint test check build clean init game-validate game-test game-build game-package game-ci evidence-check
+.PHONY: help install doctor lint test check build clean init game-validate game-test game-build game-package game-ci evidence-check framework-sync
 
 help: ## Show the supported commands.
 	@"$(PYTHON)" tools/bootstrap.py help
@@ -41,6 +41,10 @@ clean: ## Remove only tool-owned generated output; preserve source and the venv.
 
 init: ## Install a template into a new directory: make init DEST=/path/my-game.
 	$(GAMES) init --dest "$(DEST)"
+
+framework-sync: ## Update this game's framework files from a template: make framework-sync SOURCE=../games [APPLY=1] [BASE=<commit>] [TAKE="path ..."]
+	@test -n "$(SOURCE)" || { echo "error: set SOURCE to the template checkout, e.g. make framework-sync SOURCE=../games"; exit 1; }
+	"$(RUNTIME)" "$(SOURCE)/tools/games_cli.py" --root . framework-sync --source "$(SOURCE)" $(if $(BASE),--base-ref "$(BASE)",) $(foreach path,$(TAKE),--take "$(path)") $(if $(filter 1,$(APPLY)),--apply,)
 
 game-validate: ## Validate the selected engine, target declarations, and real export profiles.
 	$(GAMES) validate --game

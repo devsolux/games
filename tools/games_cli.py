@@ -25,7 +25,7 @@ ENGINE_REFERENCES = {"Godot": "godot", "Unity": "unity", "Unreal": "unreal"}
 try:
     import yaml
     from games.config import ConfigError, get_path, load_config, load_project
-    from games import assets, ci, distribution, game
+    from games import assets, ci, distribution, framework_sync, game
 except ModuleNotFoundError as error:
     print(f"Missing dependency: {error.name}. Run make install or python tools/bootstrap.py install.", file=sys.stderr)
     sys.exit(2)
@@ -187,6 +187,11 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--target", choices=tuple(game.GODOT_PLATFORMS))
     group.add_argument("--tests", action="store_true")
     entry.add_argument("--ci", action="store_true")
+    entry = sub.add_parser("framework-sync", help="Update a game's framework files from a template checkout (dry run unless --apply)")
+    entry.add_argument("--source", type=Path, default=ROOT, help="Template checkout to take framework files from (default: the checkout running this command)")
+    entry.add_argument("--base-ref", help="Template commit the game was created from, for games without .claude/framework-base.json")
+    entry.add_argument("--take", action="append", default=[], help="Replace this locally changed framework file with the template's (repeatable)")
+    entry.add_argument("--apply", action="store_true", help="Write the changes; default is a dry-run report")
     sub.add_parser("asset-doctor")
     sub.add_parser("assets-check")
     entry = sub.add_parser("asset-generate")
@@ -228,6 +233,8 @@ def main(argv: list[str] | None = None) -> int:
             game.package_candidate(root, args.target, ci=args.ci)
         elif args.command == "game-ci":
             ci.generate(root, check=args.check)
+        elif args.command == "framework-sync":
+            framework_sync.sync(root, args.source, base_ref=args.base_ref, take=args.take, apply=args.apply)
         elif args.command == "asset-doctor":
             assets.doctor(root)
         elif args.command == "asset-generate":

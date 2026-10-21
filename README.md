@@ -68,6 +68,7 @@ On macOS/Linux the virtual-environment interpreter is `.venv/bin/python`.
 | `make build` | Check and create the 1.0.0 distribution archives |
 | `make clean` | Remove tool-owned `build/` and `dist/`; preserve source and `.venv/` |
 | `make init DEST=../my-game` | Copy the template to a new project directory |
+| `make framework-sync SOURCE=../games` | In a game: update its framework files from a newer template checkout. Dry run unless `APPLY=1`; keeps files the game changed (replace one with `TAKE=path`), never touches `project.yaml` or uncommitted work. See [UPGRADING](UPGRADING.md) |
 | `make game-validate` | Validate a configured game and its actual target export profiles |
 | `make game-test` | Execute configured tests and smoke checks; reject failed or zero-test runs |
 | `make game-build TARGET=linux-x64` | Build and inspect one unsigned game candidate |

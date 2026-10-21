@@ -119,7 +119,7 @@ Effort: **S** ≈ a session, **M** ≈ a few sessions, **L** ≈ a week or more.
 | 6.2 | Make behavioral coverage real: run `/skill-test static all` locally on a schedule and commit results; move mechanical spec checks into `make lint` | `tests/behavioral/`, `games_cli.py` | `catalog.yaml` records dated runs; lint enforces the static part | M |
 | 6.3 | Engine reference freshness: record verified dates and installed version; `make doctor` warns after 90 days or on a version mismatch | `docs/engine-reference/*/VERSION.md`, `doctor` | stale references are visible before they mislead an agent | S |
 | 6.4 | Context diet: measure tokens per skill, keep the always-loaded set small, split `effects-map.md` by topic, add the router from 4.1 | `.claude/docs/`, `model-tiers.md` | a typical implementation turn loads measurably less framework text | M |
-| 6.5 | Framework upgrade for existing games: `make framework-sync SOURCE=<template>` copies framework-owned files (`.claude/**`, `tools/**`, `docs/engine-reference/**`, `Makefile`) from a template checkout, never game-owned ones, shows the diff and commits it as one `chore`; it never lifts a permission restriction without the owner confirming in that game | `tools/games/distribution.py`, Makefile | the pilot receives framework fixes without hand copying | M |
+| 6.5 | Framework upgrade for existing games: `make framework-sync SOURCE=<template>` copies framework-owned files (`.claude/**`, `tools/**`, `docs/engine-reference/**`, `Makefile`) from a template checkout, never game-owned ones, shows the diff and commits it as one `chore`; it never lifts a permission restriction without the owner confirming in that game | `tools/games/distribution.py`, Makefile | the pilot receives framework fixes without hand copying | Done — `make framework-sync` (three-way, `.claude/framework-base.json`) |
 
 ## 5. Milestones
 
@@ -169,4 +169,4 @@ Godot 4.7.2, targets linux-x64 and windows-x64.
 - Findings: 15 logged in the pilot's `production/framework-findings.md`; fixed
   upstream in `74644da` (F-015), `9c092d6` (F-003, F-004, F-011), `0180b65`
   (F-001, F-002, F-005, F-006, F-007, F-009, F-010, F-012, F-013) and `0cd145f`
-  (F-008, F-014). Framework fixes reach the pilot by hand until 6.5 exists.
+  (F-008, F-014). Framework fixes now reach the pilot through `make framework-sync` (6.5).

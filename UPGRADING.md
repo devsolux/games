@@ -16,3 +16,28 @@ separate authorized operations.
 Asset generation is optional and never runs during installation, build or CI.
 Staged assets retain generation source, rights records and byte-bound evidence;
 revalidate them after approved changes with `make assets-check`.
+
+## Updating a game from a newer template
+
+A game created with `make init` records the framework files it received in
+`.claude/framework-base.json`. From the game's root, preview and then apply the
+template's newer framework files:
+
+```bash
+make framework-sync SOURCE=../games
+make framework-sync SOURCE=../games APPLY=1
+```
+
+The command runs the template's own `tools/games_cli.py`, so it works even when
+the game's copy predates it. A file is updated only when the game has not
+changed it since the base; a file the game changed (for example `CLAUDE.md`
+after `/setup-engine`) is kept and listed, and replaced only when you name it:
+`TAKE="CLAUDE.md"`. It never touches `project.yaml` or a file with uncommitted
+changes, and it lists `REVIEW` lines for changes to skill or agent permissions,
+hooks or `.claude/settings.json`; review those before committing. Then run
+`make check` and commit the result as one `chore(framework): …` change.
+
+A game created before the base record existed names the template commit it was
+created from: `make framework-sync SOURCE=../games BASE=<commit>`. If its own
+Makefile has no `framework-sync` target yet, run the template's CLI directly:
+`<game>/.venv/bin/python ../games/tools/games_cli.py --root <game> framework-sync --base-ref <commit>`.
