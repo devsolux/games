@@ -52,10 +52,9 @@ See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for examples.
 
 - Work only on `main`. Never create, switch to or push another branch: no
   feature or hotfix branches, no worktrees, no pull requests.
-- Every change is committed and pushed. Once its checks pass (`make check` for
-  framework changes), commit it with `git commit` and a Conventional Commits
-  message, then run `make github-push`. Do not end a task with uncommitted or
-  unpushed changes.
+- Follow the logical-commit rule in `AGENTS.md`. Commit each verified change
+  with `git commit` and a Conventional Commits subject. Run `make github-push`
+  after all task commits are ready.
 - Commit before `make github-push`. The Claude commit hook checks staged data;
   the git `commit-msg` hook (enabled by `make install` or `make git-hooks`)
   rejects subjects that are not Conventional Commits, for every tool; and

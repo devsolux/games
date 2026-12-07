@@ -10,8 +10,8 @@ planner, service, engine abstraction or dependency by default.
 Read `AGENTS.md`, `CLAUDE.md`, relevant `.claude/docs/` contracts and existing
 implementation/specifications. Preserve user changes. Explicit approved scope
 applies to its necessary multi-file edits; host permissions still govern tool
-execution. Commit and push every change on `main` as `CLAUDE.md` "Git: main
-only" describes; do not sign or publish without explicit authorization.
+execution. Follow the logical-commit and main-only rules in `AGENTS.md`.
+Signing and publication require explicit authorization.
 
 `project.yaml` is the committed authority. The shared config implementation owns
 parsing and deterministic resolution; skills consume its result. Engine files
@@ -51,6 +51,5 @@ unrelated task. Required build/config/evidence checks must return nonzero when
 they cannot establish their result. `NOT ASSESSED` is a required state for
 semantic gates, distinct from both a confirmed failure and a pass.
 
-Use Conventional Commit descriptions if the user authorizes a commit. A review
-summary should state the concrete problem, changed behavior, checks actually
-executed and any unverified platform/toolchain boundaries.
+A review summary should state the concrete problem, changed behavior, checks
+actually executed and any unverified platform or toolchain boundaries.

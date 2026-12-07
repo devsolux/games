@@ -10,10 +10,14 @@ changing code or instructions.
   remain enforced. Signing and publication require explicit authorization;
   commits and pushes follow the main-only rule below.
 - Git: work only on `main`. Never create, switch to or push another branch, and
-  open no worktrees or pull requests. Commit every change with `git commit` and a
-  Conventional Commits message once its checks pass, then run `make github-push`
-  (it refuses uncommitted work). The git `commit-msg` hook in `.githooks/`,
-  enabled by `make install` or `make git-hooks`, enforces the message format.
+  open no worktrees or pull requests. Make one logical commit per independently
+  reviewable change. Keep implementation, tests, documentation and generated
+  output for that change together. Stage only the intended changes and check
+  `git diff --cached --check` before committing. Once the relevant checks pass,
+  use `git commit` with a Conventional Commits subject. When all task commits are
+  ready, run `make github-push` from the clean working tree. The git `commit-msg`
+  hook in `.githooks/`, enabled by `make install` or `make git-hooks`, enforces
+  the message format.
   If a check fails and you cannot fix it, report it instead of pushing. Never
   force-push or rewrite pushed history.
 - Keep one authority: `project.yaml` for project facts; whitelisted local settings
