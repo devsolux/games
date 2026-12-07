@@ -64,6 +64,20 @@ class FrameworkSyncTests(unittest.TestCase):
         self.assertTrue(record["files"]["tools/x.py"].startswith("sha256:"))
         self.assertNotIn("project.yaml", record["files"])
 
+    def test_sync_retires_the_unmodified_legacy_version_and_records_the_source_version(self):
+        old_version = "1.0.0\n"
+        self.write(self.game, "VERSION", old_version)
+        base = json.loads(self.read(BASE_FILE))
+        base["files"]["VERSION"] = framework_sync._sha256(old_version.encode())
+        self.write(self.game, BASE_FILE, json.dumps(base))
+        self.write(self.template, "project.yaml", 'schema_version: 1\nframework:\n  version: "2.0.0"\n')
+        original = self.read("project.yaml")
+        actions, _ = self.run_sync(apply=True)
+        self.assertIn("VERSION", actions["delete"])
+        self.assertFalse((self.game / "VERSION").exists())
+        self.assertEqual(self.read("project.yaml"), original)
+        self.assertEqual(json.loads(self.read(BASE_FILE))["framework_version"], "2.0.0")
+
     def test_dry_run_classifies_and_writes_nothing(self):
         self.change_template()
         before = {p: p.read_bytes() for p in self.game.rglob("*") if p.is_file()}

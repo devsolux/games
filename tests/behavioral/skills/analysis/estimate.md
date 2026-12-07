@@ -26,6 +26,7 @@ Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
 - [ ] Has ≥2 phase headings
 - [ ] Contains the Optimistic / Expected / Pessimistic scenarios, the High / Medium / Low confidence levels, and the `COMPLETE` verdict
 - [ ] Does NOT require "May I write" language (read-only; states that no files are written)
+- [ ] Uses only read and search tools and recommends any follow-on workflow without invoking it.
 - [ ] Has a next-step handoff (how to use the estimate in sprint planning)
 
 ---

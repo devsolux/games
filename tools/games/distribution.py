@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import io
 import json
 from pathlib import Path
-import re
 import shutil
 import tarfile
 import zipfile
 
+from . import plugin
 from .common import atomic_json, input_files, output_lock, safe_path, sha256
+from .config import framework_version, get_path, load_project
 
 
 # The template's own planning records; a game made with make init plans itself
@@ -25,18 +27,17 @@ def executable(name: str) -> bool:
 
 
 def version(root: Path) -> str:
-    value = (root / "VERSION").read_text(encoding="utf-8").strip()
-    if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", value):
-        raise ValueError("VERSION must contain one semantic version")
-    return value
+    return framework_version(load_project(root, ci=True))
 
 
 def contents(root: Path) -> dict[str, bytes]:
     # Retained asset receipts are source inputs, not disposable test output.
     from .assets import check_staged
     check_staged(root)
-    result = {path.relative_to(root).as_posix(): path.read_bytes() for path in input_files(root)}
-    for required in ("LICENSE", "VERSION", "Makefile", "project.yaml", "tools/games_cli.py", ".claude/settings.json"):
+    # Older games may still have the retired root version file locally.
+    result = {path.relative_to(root).as_posix(): path.read_bytes()
+              for path in input_files(root) if path != root / "VERSION"}
+    for required in ("LICENSE", "Makefile", "project.yaml", "tools/games_cli.py", ".claude/settings.json"):
         if required not in result:
             raise ValueError(f"Distribution missing {required}")
     return result
@@ -49,22 +50,23 @@ def build(root: Path) -> list[Path]:
 
 
 def _build(root: Path) -> list[Path]:
-    release = version(root)
+    config = load_project(root, ci=True)
+    release = framework_version(config)
     stem = f"games-{release}"
     files = contents(root)
-    import hashlib
     manifest = {"version": release, "files": {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}
     files["MANIFEST.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
     zip_path = safe_path(root, f"dist/{stem}.zip")
     tar_path = safe_path(root, f"dist/{stem}.tar.gz")
     checksums = safe_path(root, "dist/SHA256SUMS")
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for name, data in sorted(files.items()):
-            info = zipfile.ZipInfo(f"{stem}/{name}", date_time=(1980, 1, 1, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = ((0o100755 if executable(name) else 0o100644) << 16)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            archive.writestr(info, data)
+    archives = [zip_path, tar_path]
+    if get_path(config, "framework.plugin") is not None:
+        plugin_stem = f"games-plugin-{release}"
+        plugin_path = safe_path(root, f"dist/{plugin_stem}.zip")
+        plugin_files = plugin.contents(root, config)
+        _write_zip(plugin_path, plugin_stem, plugin_files)
+        archives.append(plugin_path)
+    _write_zip(zip_path, stem, files)
     with tar_path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
         with tarfile.open(mode="w", fileobj=compressed, format=tarfile.PAX_FORMAT) as archive:
             for name, data in sorted(files.items()):
@@ -75,10 +77,21 @@ def _build(root: Path) -> list[Path]:
                 info.uname = info.gname = ""
                 archive.addfile(info, io.BytesIO(data))
     # newline="\n": a CRLF SHA256SUMS from a Windows build fails `sha256sum -c` elsewhere.
-    checksums.write_text("".join(f"{sha256(path)}  {path.name}\n" for path in (zip_path, tar_path)), encoding="utf-8", newline="\n")
-    for path in (zip_path, tar_path, checksums):
+    checksums.write_text("".join(f"{sha256(path)}  {path.name}\n" for path in archives), encoding="utf-8", newline="\n")
+    outputs = [*archives, checksums]
+    for path in outputs:
         print(path.relative_to(root))
-    return [zip_path, tar_path, checksums]
+    return outputs
+
+
+def _write_zip(path: Path, stem: str, files: dict[str, bytes]) -> None:
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for name, data in sorted(files.items()):
+            info = zipfile.ZipInfo(f"{stem}/{name}", date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = ((0o100755 if executable(name) else 0o100644) << 16)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, data)
 
 
 def initialize(root: Path, destination: str) -> None:

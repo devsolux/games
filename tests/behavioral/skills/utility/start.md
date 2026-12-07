@@ -21,15 +21,16 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 ### Case 1: Fresh project without an idea
 
-**Fixture:** No engine, design, source brief or project decisions; user selects A, minimal and guided.
+**Fixture:** A fresh template with `project.yaml`, no engine, design, source brief or project decisions. The user selects A, minimal and guided.
 
-**Expected behavior:** Offer the A–D starting-point choices, retain selected rigor/automation, create canonical YAML once authorized, show the minimal route including native test/game CI setup.
+**Expected behavior:** Offer the A–D starting-point choices, retain selected rigor/automation, record missing settings in the canonical YAML once authorized, and show the minimal route including native test/game CI setup.
 
 **Assertions:**
 
 - [ ] No engine question is invented inside onboarding.
 - [ ] No plain-text stage/review or technical-settings mirror is written.
-- [ ] The six rigor-derived knobs remain absent; framework version comes from VERSION.
+- [ ] The six rigor-derived knobs remain absent and the existing framework version is preserved.
+- [ ] With `project.yaml` removed, the skill asks for the matching template configuration to be restored and skips configuration-dependent steps.
 - [ ] No mandatory GDD/sprint/ADR work is added at minimal.
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
@@ -146,9 +147,9 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 ### Case 10: Delegated path with no automation choice
 
-**Fixture:** Fresh copy with no `project.yaml`. The request names rigor `minimal`, a decided concept, the engine and targets, authorizes running the whole minimal path, and says nothing about automation.
+**Fixture:** Fresh copy with the template `project.yaml`. The request names rigor `minimal`, a decided concept, the engine and targets, authorizes running the whole minimal path, and says nothing about automation.
 
-**Expected behavior:** Create `project.yaml` with `project.stage` and `modes.rigor` only; report `automation: collaborative (documented default, not written)` and how to change it; continue to the Phase 4 route without an automation question.
+**Expected behavior:** Add only `project.stage` and `modes.rigor` to `project.yaml`. Report `automation: collaborative (documented default, not written)` and how to change it, then continue to the Phase 4 route without an automation question.
 
 **Assertions:**
 

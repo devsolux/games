@@ -5,10 +5,14 @@ implementation, executable checks, platform candidates and device acceptance.
 
 **49 agents · 75 skills · one project configuration · deterministic build tools**
 
-This distribution keeps version **1.0.0** while renaming the project to **Games**
-and integrating an optional, explicitly authorized 3D asset-production path.
+The framework release is set in `project.yaml` under `framework.version`.
 
-## Start here
+- [Installation](#installation)
+- [Lifecycle commands](#lifecycle-commands)
+- [One game workflow](#one-game-workflow)
+- [Documentation](#documentation)
+
+## Installation
 
 Requirements: **Python 3.10+**, **Git**, and **Bash**. **GNU Make** provides the
 short commands below; each also has a Python entry point. Install **Claude Code**
@@ -25,11 +29,22 @@ make build
 ```
 
 `make install` creates `.venv/` and installs the pinned `PyYAML==6.0.3` dependency.
-`make build` checks and packages the **studio template** into reproducible ZIP
+`make build` checks and packages the studio template into reproducible ZIP
 and tar.gz archives under `dist/`, with a file manifest and `SHA256SUMS`.
-It does not claim to compile a game that has not been configured.
+It also builds a `games-plugin-*.zip` containing the shared read-only
+`estimate` skill. Extract the plugin ZIP and use its top-level folder for the
+local plugin commands below. The full studio workflow runs in a Claude Code
+game checkout.
 
-To create a separate game project without overwriting an existing directory:
+On Windows, use Git Bash and GNU Make, or run
+`python tools/bootstrap.py install`, followed by
+`.venv/Scripts/python.exe tools/games_cli.py check` and
+`.venv/Scripts/python.exe tools/games_cli.py build`. On macOS and Linux the
+virtual-environment interpreter is `.venv/bin/python`.
+
+### Claude Code
+
+For the full studio, create a game project and start Claude Code from its root:
 
 ```bash
 make init DEST=../my-game
@@ -43,16 +58,82 @@ Run `/start` in that session. It reads an existing brief, preserves decisions
 already made, and asks only for missing material choices. Start at the project
 root so the project instructions, hooks and permissions are available.
 
-On Windows, use **Git Bash and GNU Make**, or call Python directly:
+For the standalone estimate plugin, use a Claude Code version with local
+marketplaces. From the extracted plugin folder, run:
 
 ```bash
-python tools/bootstrap.py install
-.venv/Scripts/python.exe tools/games_cli.py check
-.venv/Scripts/python.exe tools/games_cli.py build
+claude plugin marketplace add "$PWD"
+claude plugin install games@games
+claude plugin list
 ```
 
-On macOS/Linux the virtual-environment interpreter is `.venv/bin/python`.
-`make PYTHON=python install` is available when the interpreter is named `python`.
+Open your game workspace and invoke `/games:estimate`. To switch to a newly
+extracted build, remove the old catalog registration and register the new
+folder. Use `claude plugin uninstall games@games` to remove the plugin.
+The plugin manifest and catalog passed strict validation with Claude Code
+2.1.282.
+
+### Codex CLI
+
+Use a Codex CLI release with `codex plugin add` and portable manifest support.
+From the extracted plugin folder, run:
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add games@games
+codex plugin list --marketplace games --json
+```
+
+In the game workspace, check `/skills` for `estimate`. To replace a local
+build, run `codex plugin remove games@games` and
+`codex plugin marketplace remove games`, then register the new folder.
+Codex CLI 0.174.0-alpha.17 listed the package as available from the local catalog.
+
+### Antigravity CLI
+
+Use an Antigravity CLI version that supports local-directory plugins. From the
+extracted plugin folder, run:
+
+```bash
+agy plugin validate --json "$PWD"
+agy plugin install "$PWD"
+agy plugin list --json
+```
+
+Check the installed skill list for `estimate` and invoke it from the game
+workspace. Reinstall from a newly extracted folder when updating. Remove the
+plugin with `agy plugin uninstall games`. The shipped manifest was checked
+against the Antigravity schema. The CLI was unavailable for a native check.
+
+### DeepSeek Harness Desktop
+
+Use [DeepSeek Harness Desktop](https://github.com/deepseek-ai/deepseek-harness/releases)
+with the filesystem skill provider enabled. For workspace discovery, copy the
+packaged `skills/estimate` directory to `.dsh/skills/estimate` inside your game
+workspace. Open the game root in Desktop and look for `estimate` in the
+workspace skill list. To update or remove it, replace or remove that workspace
+copy. The built-in filesystem provider reads this path in Desktop's documented
+source layout. Native installation through Desktop's Plugins UI is unavailable,
+and Desktop skill loading has not been exercised.
+
+### Other hosts
+
+- **GitHub Copilot CLI** supports local plugin directories. From the extracted
+  folder run `copilot plugin install "$PWD"` and check `copilot plugin list`.
+  Uninstall with `copilot plugin uninstall games` before installing a newer
+  extracted copy. This route has been checked against the host documentation.
+- **Cursor** can use the packaged manifest as a local development plugin. Follow
+  [Cursor's local plugin setup](https://cursor.com/docs/plugins) for your version,
+  using the extracted folder and checking for `estimate`. Remove the local
+  development copy to uninstall it. Cursor runtime loading is unverified.
+- **VS Code** includes a workspace skill location in the extracted plugin
+  folder. Open it as a workspace folder with access to the game and check the
+  chat skill list for `estimate`. Remove the folder from the workspace to
+  remove the location. This workspace route is checked offline.
+- **Windsurf** can use the extracted folder as a workspace folder. Check
+  Cascade for the `/estimate` workflow and give it access to the game as
+  context. Remove the folder from the workspace to remove that workflow.
+  The rule and workflow paths are checked offline.
 
 ## Lifecycle commands
 
@@ -65,7 +146,7 @@ On macOS/Linux the virtual-environment interpreter is `.venv/bin/python`.
 | `make lint` | Validate configuration, agent/skill catalogs, shell syntax and workflow structure |
 | `make test` | Run executable framework regressions |
 | `make check` | Run lint and tests |
-| `make build` | Check and create the 1.0.0 distribution archives |
+| `make build` | Check and create the framework and plugin distribution archives |
 | `make clean` | Remove tool-owned `build/` and `dist/`; preserve source and `.venv/` |
 | `make init DEST=../my-game` | Copy the template to a new project directory |
 | `make framework-sync SOURCE=../games` | In a game: update its framework files from a newer template checkout. Dry run unless `APPLY=1`; keeps files the game changed (replace one with `TAKE=path`), never touches `project.yaml` or uncommitted work. See [UPGRADING](UPGRADING.md) |
@@ -275,6 +356,7 @@ require another prompt for every file. Host permission rules remain enforced.
 - [Executed validation and outstanding game/device acceptance](docs/VALIDATION.md)
 - [Maintaining Games](UPGRADING.md)
 - [1.0.0 changes](CHANGELOG.md)
+- [Plugin packaging and host evidence](docs/PLUGIN_HOSTS.md)
 - [Refactor implementation record](docs/IMPLEMENTATION_PLAN.md)
 - [Contributing](CONTRIBUTING.md)
 - [Skill reference](.claude/docs/skills-reference.md)

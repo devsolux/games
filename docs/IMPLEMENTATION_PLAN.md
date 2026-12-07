@@ -35,7 +35,8 @@ invented by this framework release.
 
 The supplied 1.0.0 archive is the update baseline; no original working tree is
 overwritten. Active project/package names and retained behavioral QA paths are
-renamed coherently while keeping VERSION at 1.0.0 and preserving attribution.
+renamed coherently while keeping the framework release at 1.0.0 and preserving
+attribution.
 
 Optional asset production extends existing spec/technical-artist/audit owners.
 `tools/games/assets.py` owns generation requests, explicit handoff and retained

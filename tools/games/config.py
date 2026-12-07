@@ -76,6 +76,8 @@ BOOLEAN_KEYS = frozenset({
 })
 STRING_KEYS = frozenset({
     "framework.version", "framework.last_upgraded", "project.name", "project.version",
+    "framework.plugin.name", "framework.plugin.display_name", "framework.plugin.description",
+    "framework.plugin.author", "framework.plugin.repository", "framework.plugin.license",
     "project.genre", "engine.version", "engine.path", "engine.rendering", "engine.physics",
     "specialists.code", "specialists.shader", "specialists.ui", "specialists.primary",
     "specialists.routing_notes", "naming.classes", "naming.variables", "naming.constants",
@@ -84,6 +86,7 @@ STRING_KEYS = frozenset({
     "cadence.milestone_length", "assets.codeverse.python", "assets.codeverse.checkout",
     "assets.codeverse.revision",
 })
+PLUGIN_FIELDS = {"name", "display_name", "description", "author", "repository", "license"}
 LIST_KEYS = frozenset({
     "platform.targets", "platform.input_methods", "engine.secondary_languages",
     "specialists.additional", "modes.automation_always_ask", "assets.allowed_licenses",
@@ -154,6 +157,14 @@ def get_path(data: dict, path: str, default: Any = None) -> Any:
             return default
         current = current[key]
     return current
+
+
+def framework_version(data: dict) -> str:
+    """Return the version from validated committed configuration for distribution."""
+    version = get_path(data, "framework.version")
+    if version is None:
+        raise ConfigError("framework.version: required for framework distribution")
+    return version
 
 
 def _set_path(data: dict, path: str, value: Any) -> None:
@@ -309,6 +320,19 @@ def validate_project(data: dict, require_game: bool = False) -> None:
     if not isinstance(data, dict) or data.get("schema_version") != SCHEMA_VERSION:
         raise ConfigError(f"schema_version: required integer {SCHEMA_VERSION}")
     _walk_schema(data)
+    plugin = get_path(data, "framework.plugin")
+    if plugin is not None:
+        missing = PLUGIN_FIELDS - plugin.keys()
+        if missing:
+            raise ConfigError(f"framework.plugin: missing {', '.join(sorted(missing))}")
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", plugin["name"]) or len(plugin["name"]) > 64:
+            raise ConfigError("framework.plugin.name: expected a lowercase slug of at most 64 characters")
+        for field in ("display_name", "description", "author"):
+            maximum = 80 if field == "author" else 30
+            if len(plugin[field]) > maximum:
+                raise ConfigError(f"framework.plugin.{field}: limit is {maximum} characters")
+        if not plugin["repository"].startswith("https://"):
+            raise ConfigError("framework.plugin.repository: expected an HTTPS URL")
     if get_path(data, "assets.enabled", False):
         if not get_path(data, "assets.codeverse.revision"):
             raise ConfigError("assets.codeverse.revision: pin a reviewed commit before enabling generation")
@@ -362,7 +386,7 @@ def validate_local(data: dict) -> None:
     """Reject out-of-scope overrides instead of accepting and ignoring them."""
     _walk_schema(data)
     for path, _ in _leaves(data):
-        if path not in LOCAL_KEYS and path != "schema_version" and not path.startswith("framework."):
+        if path not in LOCAL_KEYS and path not in ("schema_version", "framework.version", "framework.last_upgraded"):
             raise ConfigError(f"project.local.yaml: {path} is not locally overridable; move it to project.yaml")
     # An empty locked block must not evade the leaf whitelist.
     allowed_prefixes = {".".join(key.split(".")[:i]) for key in LOCAL_KEYS for i in range(1, len(key.split(".")))}

@@ -30,13 +30,22 @@ class DistributionTests(unittest.TestCase):
         self.assertIn(hashlib.sha256(first[0]).hexdigest(), first[2].decode())
 
     def test_archive_manifest_covers_files_and_preserves_addon_runner(self):
+        (self.root / "VERSION").write_text("0.0.0\n")
         archive_path = distribution.build(self.root)[0]
         with zipfile.ZipFile(archive_path) as archive:
             prefix = "games-1.0.0/"
             manifest = json.loads(archive.read(prefix + "MANIFEST.json"))
+            self.assertEqual(manifest["version"], "1.0.0")
+            self.assertNotIn("VERSION", manifest["files"])
             self.assertIn("addons/gdUnit4/bin/GdUnitCmdTool.gd", manifest["files"])
             for name, digest in manifest["files"].items():
                 self.assertEqual(hashlib.sha256(archive.read(prefix + name)).hexdigest(), digest)
+
+    def test_missing_framework_version_fails_even_with_a_legacy_file(self):
+        (self.root / "project.yaml").write_text("schema_version: 1\n")
+        (self.root / "VERSION").write_text("1.0.0\n")
+        with self.assertRaisesRegex(ValueError, "framework.version: required"):
+            distribution.build(self.root)
 
     def test_local_config_credentials_and_generated_output_never_ship(self):
         for name in ("project.local.yaml", ".env", "secrets.json", "signing.jks", ".venv/private", "build/candidate", ".claude/settings.local.json"):
@@ -52,7 +61,8 @@ class DistributionTests(unittest.TestCase):
         (self.root / "docs/ROADMAP.md").write_text("# Framework roadmap\n")
         (self.root / "docs/IMPLEMENTATION_PLAN.md").write_text("# Games implementation record\n")
         distribution.initialize(self.root, str(target))
-        self.assertEqual((target / "VERSION").read_text(), "1.0.0\n")
+        self.assertEqual(distribution.version(target), "1.0.0")
+        self.assertFalse((target / "VERSION").exists())
         self.assertFalse((target / ".git").exists())
         # The framework's own roadmap stays with the template.
         self.assertFalse((target / "docs/ROADMAP.md").exists())

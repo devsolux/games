@@ -1690,8 +1690,11 @@ read plaintext mirrors. The optional local schema version must also be `1`.
 
 **Values:** `version` is a semantic version string; optional `last_upgraded` is
 an ISO `YYYY-MM-DD` string. **Set by:** the template and explicit update work.
-The fork release is `1.0.0`. This metadata does not select a workflow mode or
-engine. Preserve exact upstream provenance separately in the fork's release docs.
+Framework lint, distribution, and packaging read this value from committed
+`project.yaml`. Preserve exact upstream provenance in the fork's release docs.
+The optional `framework.plugin` map records the package name, display name,
+description, author, HTTPS repository URL and license. These fields are
+committed metadata. The host manifests use `framework.version`.
 
 ## Example configured project
 

@@ -2,7 +2,13 @@
 
 Games has one active configuration schema and command surface. There are no
 runtime compatibility aliases, automatic migration scripts, or fallback config
-sources. `VERSION` remains **1.0.0**; `project.version` belongs to a game.
+sources. `framework.version` in `project.yaml` names the framework release.
+`project.version` belongs to a game.
+
+Existing games with a recorded base will see the retired root `VERSION` file
+in the sync preview. Sync removes the original template copy and reports a
+locally modified copy for review. Keep `framework.version` in your configured
+`project.yaml` and update it there when adopting a different framework release.
 
 Validate the actual `project.yaml` and engine export files. Keep personal
 machine paths in the explicitly permitted `project.local.yaml` fields.

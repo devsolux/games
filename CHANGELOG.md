@@ -2,8 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- A reproducible multi-host plugin package ships the shared read-only
+  `estimate` skill for local distribution.
+
 ### Fixed
 
+- Framework archives, manifest versions and sync provenance read
+  `project.yaml` directly. The root `VERSION` file has been retired.
 - Godot: `project.godot` with a real `[input]` map, `x.y.0` engine versions
   (reported as `4.3.stable`) and `uid://` main scenes now validate. Import-generated
   `*.uid`/`*.import` sidecars fail with that cause instead of "source changed".

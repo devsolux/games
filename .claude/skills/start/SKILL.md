@@ -9,10 +9,10 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys rigor,automation,project.stage`
 
-Resolved above — use as-is. A `CONFIG ERROR` that only reports a missing
-`project.yaml` is expected on a fresh copy: Phase 3 creates it. Any other
-`CONFIG ERROR` stops configuration-dependent work: show it and name the repair;
-see `.claude/docs/config-resolution.md`.
+Resolved above — use as-is. A `CONFIG ERROR` stops configuration-dependent work.
+For a missing `project.yaml`, restore the file from this checkout or the exact
+template used to create the game, then retry. See
+`.claude/docs/config-resolution.md`.
 
 # Guided Onboarding
 
@@ -124,12 +124,10 @@ architecture. More advanced existing state is resolved by
 `/project-stage-detect`; do not downgrade it.
 
 Under existing authorization or the one onboarding write approval, edit only
-those missing keys. If `project.yaml` is absent, read `VERSION` and create:
+those missing keys in the existing validated `project.yaml`. The shape of the
+onboarding changes is:
 
 ```yaml
-schema_version: 1
-framework:
-  version: "<VERSION file value>"
 project:
   stage: "<resolved initial stage>"
 modes:

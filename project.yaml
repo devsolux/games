@@ -6,6 +6,13 @@ schema_version: 1
 framework:
   version: "1.0.0"
   last_upgraded: "2026-10-17"
+  plugin:
+    name: games
+    display_name: Games
+    description: Read-only game task estimation
+    author: Devsolux
+    repository: https://github.com/devsolux/games
+    license: MIT
 
 # NOTE: this template ships with no `modes:` block, and the six knobs below must
 # never be added to one.

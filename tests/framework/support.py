@@ -52,7 +52,7 @@ def game_fixture(root: Path, targets=("linux-x64",)) -> dict:
 
 def framework_fixture(root: Path) -> None:
     for name, text in {
-        "VERSION": "1.0.0\n", "Makefile": "help:\n\t@echo fixture\n", "project.yaml": 'schema_version: 1\nframework:\n  version: "1.0.0"\n',
+        "Makefile": "help:\n\t@echo fixture\n", "project.yaml": 'schema_version: 1\nframework:\n  version: "1.0.0"\n',
         "LICENSE": "MIT fixture\n", "tools/games_cli.py": "# Fixture source\n", ".claude/settings.json": '{}\n',
         "addons/gdUnit4/bin/GdUnitCmdTool.gd": "# Preserve the test runner, not a compiled binary\n",
     }.items():

@@ -108,7 +108,7 @@ class AssetTests(unittest.TestCase):
     def test_staged_evidence_survives_source_archive_roundtrip(self):
         candidate, _, _, _ = self.candidate()
         assets.stage(self.root, candidate.relative_to(self.root).as_posix(), self.review(candidate))
-        for name, text in {"VERSION": "1.0.0", "Makefile": "help:\\n",
+        for name, text in {"Makefile": "help:\\n",
                            "tools/games_cli.py": "# Fixture", ".claude/settings.json": "{}"}.items():
             path = self.root/name
             path.parent.mkdir(parents=True, exist_ok=True)

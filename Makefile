@@ -33,7 +33,7 @@ test: ## Run the executable framework regression suite.
 check: ## Run lint and the framework regression suite.
 	$(GAMES) check
 
-build: check ## Build reproducible versioned template archives and checksums.
+build: check ## Build reproducible versioned template and plugin archives with checksums.
 	$(GAMES) build
 
 clean: ## Remove only tool-owned generated output; preserve source and the venv.

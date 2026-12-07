@@ -24,8 +24,8 @@ ENGINE_REFERENCES = {"Godot": "godot", "Unity": "unity", "Unreal": "unreal"}
 
 try:
     import yaml
-    from games.config import ConfigError, get_path, load_config, load_project
-    from games import assets, ci, distribution, framework_sync, game
+    from games.config import ConfigError, framework_version, get_path, load_config, load_project
+    from games import assets, ci, distribution, framework_sync, game, plugin
 except ModuleNotFoundError as error:
     print(f"Missing dependency: {error.name}. Run make install or python tools/bootstrap.py install.", file=sys.stderr)
     sys.exit(2)
@@ -33,8 +33,9 @@ except ModuleNotFoundError as error:
 
 def lint(root: Path) -> None:
     data = load_project(root, ci=True)
-    if get_path(data, "framework.version") != distribution.version(root):
-        raise ValueError("VERSION and project.yaml framework.version disagree")
+    framework_version(data)
+    if get_path(data, "framework.plugin") is not None:
+        plugin.contents(root, data)
     agents = list((root / ".claude/agents").glob("*.md"))
     skills = list((root / ".claude/skills").glob("*/SKILL.md"))
     if len(agents) != 49:
@@ -216,7 +217,6 @@ def main(argv: list[str] | None = None) -> int:
             lint(root)
             run_tests(root)
         elif args.command == "build":
-            load_project(root, ci=True)
             distribution.build(root)
         elif args.command == "init":
             distribution.initialize(root, args.dest)
