@@ -3,12 +3,15 @@
 import hashlib
 import json
 from pathlib import Path
+import py_compile
+import subprocess
 import sys
 import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from games import distribution
+from games.cleanup import CACHE_TAG
 from games.common import generated_dir, output_lock, safe_path
 from bootstrap import clean
 from support import framework_fixture, temporary_directory
@@ -98,6 +101,67 @@ class DistributionTests(unittest.TestCase):
         self.assertTrue((self.root / ".venv").exists())
         self.assertTrue((self.root / "LICENSE").is_file())
 
+    def test_clean_removes_bytecode_and_tagged_caches_without_touching_other_data(self):
+        source = self.root / "tools/script.py"
+        source.write_text("answer = 42\n")
+        bytecode = Path(py_compile.compile(str(source), doraise=True))
+        for name in (".pytest_cache", ".ruff_cache"):
+            directory = self.root / name
+            directory.mkdir()
+            (directory / "CACHEDIR.TAG").write_bytes(CACHE_TAG + b"\n")
+            (directory / "cache").write_bytes(b"disposable")
+        keep = (
+            ".mypy_cache/user-file", ".godot/engine-data", "reports/test.xml",
+            ".scratch/manual-notes", ".venv/__pycache__/module.cpython-312.pyc",
+            "tools/__pycache__/notes.txt",
+        )
+        for name in keep:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"retain")
+        clean(self.root)
+        clean(self.root)
+        self.assertFalse(bytecode.exists())
+        self.assertFalse((self.root / ".pytest_cache").exists())
+        self.assertFalse((self.root / ".ruff_cache").exists())
+        self.assertTrue(source.is_file())
+        for name in keep:
+            self.assertEqual((self.root / name).read_bytes(), b"retain")
+
+    def test_clean_preserves_git_tracked_files_even_in_caches_and_managed_output(self):
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.root, check=True)
+        bytecode = self.root / "tools/__pycache__/tracked.cpython-312.pyc"
+        bytecode.parent.mkdir()
+        bytecode.write_bytes(b"tracked bytecode")
+        cache = self.root / ".pytest_cache"
+        cache.mkdir()
+        (cache / "CACHEDIR.TAG").write_bytes(CACHE_TAG + b"\n")
+        tracked = cache / "tracked.txt"
+        tracked.write_text("retain")
+        subprocess.run(["git", "add", "-f", "--", str(bytecode), str(tracked)], cwd=self.root, check=True)
+        clean(self.root)
+        self.assertTrue(bytecode.is_file())
+        self.assertTrue(tracked.is_file())
+        build = generated_dir(self.root, "build")
+        output = build / "tracked.txt"
+        output.write_text("retain")
+        subprocess.run(["git", "add", "-f", "--", str(output)], cwd=self.root, check=True)
+        with self.assertRaisesRegex(ValueError, "protected output build"):
+            clean(self.root)
+        self.assertEqual(output.read_text(), "retain")
+
+    def test_locked_distribution_blocks_cleanup_of_build_and_caches(self):
+        build = generated_dir(self.root, "build")
+        bytecode = self.root / "tools/__pycache__/module.cpython-312.pyc"
+        bytecode.parent.mkdir()
+        bytecode.write_bytes(b"generated")
+        with output_lock(self.root, "dist"):
+            with self.assertRaisesRegex(ValueError, "dist/ locked"):
+                clean(self.root)
+        self.assertTrue(build.is_dir())
+        self.assertFalse((build / ".games.lock").exists())
+        self.assertTrue(bytecode.is_file())
+
     def test_active_game_lock_blocks_competing_work_and_cleanup(self):
         with output_lock(self.root):
             with self.assertRaisesRegex(ValueError, "Another game operation"):
@@ -139,6 +203,22 @@ class DistributionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             clean(self.root)
         self.assertTrue((target / "precious").is_file())
+
+    def test_clean_does_not_follow_cache_symlinks(self):
+        target = self.base / "outside"
+        target.mkdir()
+        bytecode = target / "outside.cpython-312.pyc"
+        bytecode.write_bytes(b"outside")
+        (target / "CACHEDIR.TAG").write_bytes(CACHE_TAG + b"\n")
+        paths = (self.root / ".pytest_cache", self.root / "tools/__pycache__")
+        try:
+            for path in paths:
+                path.symlink_to(target, target_is_directory=True)
+        except OSError:
+            self.skipTest("Host account cannot create symlinks")
+        clean(self.root)
+        self.assertTrue(bytecode.is_file())
+        self.assertTrue(all(path.is_symlink() for path in paths))
 
 
 if __name__ == "__main__":

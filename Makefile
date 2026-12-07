@@ -36,8 +36,8 @@ check: ## Run lint and the framework regression suite.
 build: check ## Build reproducible versioned template and plugin archives with checksums.
 	$(GAMES) build
 
-clean: ## Remove only tool-owned generated output; preserve source and the venv.
-	"$(PYTHON)" tools/bootstrap.py clean
+clean: ## Remove managed builds, distributions, and disposable project caches.
+	"$(PYTHON)" -B tools/bootstrap.py clean
 
 init: ## Install a template into a new directory: make init DEST=/path/my-game.
 	$(GAMES) init --dest "$(DEST)"

@@ -148,7 +148,7 @@ and Desktop skill loading has not been exercised.
 | `make test` | Run executable framework regressions |
 | `make check` | Run lint and tests |
 | `make build` | Check and create the framework and plugin distribution archives |
-| `make clean` | Remove tool-owned `build/` and `dist/`; preserve source and `.venv/` |
+| `make clean` | Remove managed builds, distributions, Python bytecode, and tagged project caches |
 | `make init DEST=../my-game` | Copy the template to a new project directory |
 | `make framework-sync SOURCE=../games` | In a game: update its framework files from a newer template checkout. Dry run unless `APPLY=1`; keeps files the game changed (replace one with `TAKE=path`), never touches `project.yaml` or uncommitted work. See [UPGRADING](UPGRADING.md) |
 | `make game-validate` | Validate a configured game and its actual target export profiles |
@@ -162,11 +162,12 @@ The equivalent interface is `python tools/games_cli.py <command>`. Use the insta
 virtual environment or an interpreter with the pinned dependency. `--root` is a
 global option; `--ci` ignores `project.local.yaml` in configuration/game commands.
 
-Cleanup refuses unmarked output directories and symlinks. A game operation takes
-`build/.games.lock`; concurrent operations and cleanup stop while the lock is held.
-After a crash, inspect the recorded process and confirm it is no longer running
-before removing a stale lock. Independent worktrees still share external GPUs,
-devices and some editor caches; isolate or serialize those resources separately.
+Cleanup removes marked `build/` and `dist/` directories, generated Python
+bytecode, and root `.pytest_cache/`, `.mypy_cache/`, and `.ruff_cache/` directories
+with a valid cache tag. It preserves tracked files, the virtual environment,
+engine caches, and retained evidence outside the managed output directories.
+An active build or distribution lock blocks cleanup. After a crash, confirm the
+recorded process has stopped before removing a stale lock.
 
 ## Optional executable 3D assets
 

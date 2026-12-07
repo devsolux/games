@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.0.0 — 2026-12-07
+
 ### Added
 
 - A reproducible multi-host plugin package ships the shared read-only
@@ -11,6 +13,8 @@
 
 - Gamestudio is the public name of the framework and its packaged skill.
   Existing installations continue to use the `games` package identifier.
+- `make clean` removes managed builds and distributions, Python bytecode, and
+  tagged project caches.
 
 ### Fixed
 
@@ -39,7 +43,7 @@
 - Makefile: no automatic `.git/index.lock` deletion; `python` on Windows;
   `GITHUB_REPO` defaults to the folder name.
 
-## 1.0.0 — 2026-10-17
+## 1.0.0 template baseline — 2026-10-17
 
 This is the requested same-version integration and project rename, based on the
 supplied 1.0.0 distribution. It is not a new numerical release or a claim that

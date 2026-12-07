@@ -11,28 +11,13 @@ import subprocess
 import sys
 import venv
 
+from games import cleanup
+
 ROOT = Path(__file__).resolve().parents[1]
-MARKER = ".games-generated"
 
 
 def clean(root: Path = ROOT) -> None:
-    """Delete output only when its directory was explicitly marked by our tools."""
-    for name in ("build", "dist"):
-        path = root / name
-        if not path.exists() and not path.is_symlink():
-            continue
-        if path.is_symlink() or not path.is_dir():
-            raise ValueError(f"Refusing to clean non-directory or symlink: {path}")
-        if (path / ".games.lock").exists():
-            raise ValueError("Refusing to clean output locked by another operation")
-        marker = path / MARKER
-        if not marker.is_file() or marker.is_symlink() or marker.read_text().strip() != "games-v1":
-            raise ValueError(f"Refusing to clean unowned {name}/; no valid {MARKER} marker")
-        # Refuse nested symlinks too. No traversal of external output is intended.
-        if any(p.is_symlink() for p in path.rglob("*")):
-            raise ValueError(f"Refusing to clean {name}/ containing symlinks")
-        shutil.rmtree(path)
-        print(f"Removed tool-owned {name}/")
+    cleanup.clean(root)
 
 
 def install(root: Path = ROOT) -> None:

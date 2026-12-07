@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 
 GENERATED_MARKER = ".games-generated"
+MANAGED_OUTPUTS = ("build", "dist")
+TOOL_CACHES = (".pytest_cache", ".mypy_cache", ".ruff_cache")
 # Output that nests: Unreal plugins carry their own Binaries/ and Intermediate/,
 # every .NET project its own obj/.
 EXCLUDED_PARTS = frozenset({
@@ -22,7 +24,7 @@ EXCLUDED_PARTS = frozenset({
 # edit, so stale test and build evidence read as fresh.
 EXCLUDED_ROOTS = frozenset({
     "build", "builds", "dist", "reports", "test-results", "Library", "Temp",
-    "DerivedDataCache", "Saved",
+    "DerivedDataCache", "Saved", *TOOL_CACHES,
 })
 EXCLUDED_PATHS = (
     "production/session-logs/", "production/session-state/", "production/qa/evidence/",
@@ -60,22 +62,25 @@ def safe_path(root: Path, relative: str, *, prefix: str | None = None) -> Path:
     return candidate
 
 
-def generated_dir(root: Path, name: str) -> Path:
+def generated_dir(root: Path, name: str, *, require_owned: bool = False) -> Path:
     """Create or reuse an owned output directory without taking over user files."""
-    if name not in ("build", "dist"):
+    if name not in MANAGED_OUTPUTS:
         raise ValueError(f"Unsupported generated directory: {name}")
     directory = safe_path(root, name)
+    marker = directory / GENERATED_MARKER
     if directory.exists():
         if not directory.is_dir():
             raise ValueError(f"Output path is not a directory: {directory}")
-        marker = directory / GENERATED_MARKER
-        if not marker.exists():
-            if any(directory.iterdir()):
-                raise ValueError(f"Refusing to take ownership of existing nonempty {name}/")
-        elif marker.is_symlink() or marker.read_text().strip() != "games-v1":
-            raise ValueError(f"Invalid ownership marker in {name}/")
+        if marker.exists() or marker.is_symlink():
+            if marker.is_symlink() or not marker.is_file() or marker.read_text(encoding="utf-8").strip() != "games-v1":
+                raise ValueError(f"Invalid ownership marker in {name}/")
+            return directory
+        if not require_owned and any(directory.iterdir()):
+            raise ValueError(f"Refusing to take ownership of existing nonempty {name}/")
+    if require_owned:
+        raise ValueError(f"Refusing to clean unowned {name}/; no valid {GENERATED_MARKER} marker")
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / GENERATED_MARKER).write_text("games-v1\n", encoding="utf-8")
+    marker.write_text("games-v1\n", encoding="utf-8")
     return directory
 
 
@@ -172,18 +177,23 @@ def revision(root: Path) -> str | None:
 
 
 @contextmanager
-def output_lock(root: Path, name: str = "build"):
-    """Serialize operations that share an owned output directory."""
-    generated_dir(root, name)
+def output_lock(root: Path, name: str = "build", *, discard: bool = False):
+    """Lock a managed directory. Discard it on success when cleaning."""
+    directory = generated_dir(root, name, require_owned=discard)
     path = safe_path(root, f"{name}/.games.lock")
     try:
         descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     except FileExistsError as error:
         operation = "game operation" if name == "build" else "distribution operation"
         try:
-            owner = path.read_text(encoding="utf-8").strip() or "unknown"
+            owner = "unknown"
+            if path.is_file() and not path.is_symlink():
+                with path.open(encoding="utf-8", errors="replace") as lock:
+                    owner = lock.readline(64).strip() or owner
         except OSError:
             owner = "unknown"
+        if discard:
+            raise ValueError(f"Refusing to clean {name}/ locked by another operation (pid {owner})") from error
         raise ValueError(
             f"Another {operation} owns {name}/.games.lock (pid {owner}); use a separate checkout or wait. "
             f"If that process is no longer running, the lock is stale: inspect {name}/ and delete {name}/.games.lock."
@@ -192,8 +202,17 @@ def output_lock(root: Path, name: str = "build"):
         with os.fdopen(descriptor, "w") as stream:
             stream.write(str(os.getpid()) + "\n")
         yield
+        if discard:
+            # Move the locked tree before deleting it. A new build can safely
+            # create the original path without sharing the tree being cleaned.
+            scratch = safe_path(root, ".scratch")
+            scratch.mkdir(exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix="clean-", dir=scratch) as temporary:
+                directory.rename(Path(temporary) / name)
+                path = None  # The lock moved with the tree and is deleted with it.
     finally:
-        path.unlink()
+        if path is not None:
+            path.unlink()
 
 
 def parse_json(text: str) -> object:
