@@ -92,7 +92,8 @@ current, and executes the configured command when it is missing or stale.
 
 ## CI/CD Rules
 
-- Automated test suite runs on every push to main and every PR
+- Configured game CI runs its automated tests on pushes to main and pull requests.
+  The Gamestudio framework workflow runs on manual dispatch.
 - No merge if tests fail — tests are a blocking gate in CI
 - Never disable or skip failing tests to make CI pass — fix the underlying issue
 - `/test-setup` owns one authoritative game CI workflow. It invokes the same

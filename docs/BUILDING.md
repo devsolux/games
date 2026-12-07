@@ -209,8 +209,9 @@ human playtests, screenshots, native launch observation, signed device testing
 or release approval. See `.claude/docs/verification-evidence.md` for the separate
 verification stages.
 
-`.github/workflows/framework-ci.yml` checks and packages the studio. A configured
-game has exactly one `.github/workflows/game-ci.yml`, owned by `/test-setup`.
+`.github/workflows/framework-ci.yml` checks and packages Gamestudio on manual
+dispatch. A configured game has exactly one `.github/workflows/game-ci.yml`,
+owned by `/test-setup`.
 For the built-in Godot adapter:
 
 ```bash

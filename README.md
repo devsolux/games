@@ -305,8 +305,9 @@ ready. MonoGame remains a conditional future adapter for a real game requirement
 
 ## CI and evidence
 
-`.github/workflows/framework-ci.yml` checks this **framework** on Linux, Windows
-and macOS and packages it after successful checks. It never invokes Claude.
+Start **Gamestudio framework checks and distribution** manually from GitHub
+Actions. It checks the framework on Linux, Windows and macOS, then packages it
+after the checks pass. The workflow runs deterministic CLI commands.
 
 A configured Godot/GDScript game gets one generated
 `.github/workflows/game-ci.yml`:
