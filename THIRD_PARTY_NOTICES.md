@@ -1,8 +1,8 @@
 # Third-party notices and provenance
 
-## Games framework
+## Gamestudio framework
 
-The distribution includes Games adapter/validation code, not the external
+The distribution includes Gamestudio adapter/validation code, not the external
 3DCodeVerse implementation or its dataset. Its original framework dependency,
 PyYAML 6.0.3, is installed separately; its own distribution carries its license.
 Do not distribute environment package files without their applicable notices.
@@ -14,7 +14,7 @@ Code license: https://github.com/gaoypeng/3dcodeverse/blob/main/LICENSE
 
 The reviewed repository declares Apache-2.0 for its code. Its dataset is a
 separate licensing surface, including non-commercial and source-specific terms.
-Games does not download, bundle, train on, or imply permission to use that
+Gamestudio does not download, bundle, train on, or imply permission to use that
 dataset. Retain the external installation's own LICENSE/NOTICE files and review
 the terms at the specific revision and sources you choose.
 

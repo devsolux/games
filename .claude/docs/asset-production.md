@@ -5,7 +5,7 @@
 The user and `/art-bible` own visual direction. `/asset-spec` owns specifications
 and existing ASSET-NNN IDs. The current `technical-artist` prepares the approved
 execution request and invokes an explicitly authorized external producer.
-3DCodeVerse handles that asset's creation/repair only. Games' deterministic
+3DCodeVerse handles that asset's creation/repair only. Gamestudio' deterministic
 tools measure supported outputs and bind evidence. An authorized reviewer owns
 visual/rights approval. The existing implementation story owns engine import,
 runtime observation and target/device acceptance.
@@ -52,7 +52,7 @@ quality and engine/device behavior require their own actual evidence.
 
 Assign disjoint asset IDs, request files and provider workspaces. Shared
 manifest edits and shared output operations are serialized; a second agent
-does not independently produce the same asset. The build lock protects Games'
+does not independently produce the same asset. The build lock protects Gamestudio'
 shared output only, not remote provider costs, GPU/display or native engines.
 
 A visual/rights review is a hash-bound attestation under host/user authority,

@@ -1,4 +1,4 @@
-# Games roadmap — human + AI to professional games
+# Gamestudio roadmap — human + AI to professional games
 
 Framework roadmap, not a game plan. It is written from an inspection of this
 repository on 2026-10-20 (after the audit fixes in `CHANGELOG.md`, with

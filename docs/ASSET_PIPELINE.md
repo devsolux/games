@@ -1,9 +1,9 @@
-# Games — optional executable 3D assets
+# Gamestudio — optional executable 3D assets
 
 ## Scope and current acceptance boundary
 
 This integration extends the existing `/asset-spec` → `technical-artist` →
-`/asset-audit` flow. Games still owns game planning, approved art direction,
+`/asset-audit` flow. Gamestudio still owns game planning, approved art direction,
 configuration, stories and delivery gates. An external 3DCodeVerse installation
 owns only creation/refinement of a bounded asset task. No provider source,
 models, dataset, mandatory service or second game orchestrator is bundled.
@@ -47,12 +47,12 @@ they cannot override a failed deterministic limit or approve their own output.
 
 ## 1. Provision the optional producer separately
 
-Games itself needs only its declared framework dependencies. `make install`
+Gamestudio itself needs only its declared framework dependencies. `make install`
 does not fetch or execute 3DCodeVerse, renderers, models or datasets.
 
 The reviewed upstream harness documents Linux x86-64, Python 3.13 and Node.js
 20.6+. Its Blender, JavaScript/headless-browser, CAD and vendor-model tooling
-depends on the selected language/backend. The Games bridge enforces that host
+depends on the selected language/backend. The Gamestudio bridge enforces that host
 and Python boundary rather than assuming game-target support means producer-host
 support. Windows/macOS developers can use a separately provisioned Linux host;
 copy/review source and evidence through their normal workflow.
@@ -165,7 +165,7 @@ make asset-generate REQUEST=design/assets/requests/ASSET-001.yaml EXECUTE=1
 A unique workspace is created under `build/asset-runs/`. The provider runs
 there, not at the game root, with a shared output lock, process-tree timeout
 and retained exit/log evidence. Output stays unaccepted even on exit zero.
-Failed or input-changing runs keep a failure receipt. Games performs no
+Failed or input-changing runs keep a failure receipt. Gamestudio performs no
 automatic paid retries. Live generation is rejected when CI is active.
 The receipt's retained argv keeps its structure but replaces machine paths
 (provider Python, bridge, checkout) with a project-relative path or basename.
@@ -180,7 +180,7 @@ permissions. Inspect source, prompts and logs for private data before retention.
 ## 5. Map actual output; do not guess the latest run
 
 Copy `.claude/docs/templates/asset-handoff.yaml` to
-`design/assets/handoffs/ASSET-001.yaml`. Use the exact run path printed by Games.
+`design/assets/handoffs/ASSET-001.yaml`. Use the exact run path printed by Gamestudio.
 It must be a direct child, `build/asset-runs/<run>`. A nested path is rejected,
 because generated code could plant a receipt inside its own workspace.
 Map the actual output paths relative to that run, each below `workspace/`.
@@ -294,5 +294,5 @@ suite, generate a small static prop, map real output and retain an engine-import
 test. Then evaluate a representative static environment. Articulated objects
 need a separate engine-aware verifier before widening this intake contract.
 Measure actual generation cost, visual quality, import correctness and target
-performance; do not substitute the Games synthetic regression suite for those
+performance; do not substitute the Gamestudio synthetic regression suite for those
 acceptance results.

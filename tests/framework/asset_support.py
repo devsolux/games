@@ -25,7 +25,7 @@ def geometry():
     positions = [(0., 0., 0.), (1., 0., 0.), (0., 1., 0.)]
     binary = b"".join(struct.pack("<fff", *p) for p in positions) + struct.pack("<HHH", 0, 1, 2)
     data = {
-        "asset": {"version": "2.0", "generator": "Games test fixture; not 3DCodeVerse"},
+        "asset": {"version": "2.0", "generator": "Gamestudio test fixture; not 3DCodeVerse"},
         "buffers": [{"byteLength": len(binary)}],
         "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 36},
                         {"buffer": 0, "byteOffset": 36, "byteLength": 6}],

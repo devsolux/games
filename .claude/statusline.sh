@@ -27,7 +27,7 @@ else
 fi
 [ -n "$GAMES_ROOT" ] && cd "$GAMES_ROOT" 2>/dev/null || true
 
-# Games — Status Line
+# Gamestudio — Status Line
 # Receives JSON on stdin, outputs a single-line status.
 #
 # Segments: ctx% | model | production stage [| Epic > Feature > Task]

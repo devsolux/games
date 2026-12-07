@@ -1,6 +1,6 @@
 """Optional 3DCodeVerse execution and deterministic asset intake.
 
-Games owns approved specifications and delivery gates. The external harness owns
+Gamestudio owns approved specifications and delivery gates. The external harness owns
 only creation of the requested asset. Generation never runs from build or CI.
 """
 
@@ -353,7 +353,7 @@ def collect(root: Path, request_path: str, handoff_path: str) -> Path:
     _schema(handoff, "asset handoff")
     run = safe_path(root, handoff["run"], prefix="build/asset-runs")
     # Generated code can write anywhere below its workspace, so only a direct
-    # child of build/asset-runs is a Games-created run with a Games receipt.
+    # child of build/asset-runs is a Gamestudio-created run with a Gamestudio receipt.
     if len(PurePosixPath(handoff["run"]).parts) != 3 or not run.is_dir():
         raise ValueError("Handoff run must name a direct generation run build/asset-runs/<run> as printed by asset-generate")
     receipt = _json(safe_path(run, "generation.json"))
@@ -444,7 +444,7 @@ def collect(root: Path, request_path: str, handoff_path: str) -> Path:
                 "reports": report_names, "measurements": metrics,
                 "files": {name: sha256(destination / name) for name in sorted(files)},
                 "status": "TECHNICAL_PREFLIGHT_PASSED",
-                "upstream_reports": "Retained untrusted evidence; not independently rerun or a substitute for Games gates",
+                "upstream_reports": "Retained untrusted evidence; not independently rerun or a substitute for Gamestudio gates",
             }
             atomic_json(destination / "evidence.json", evidence)
             verify_bundle(root, destination)

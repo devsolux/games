@@ -1,4 +1,4 @@
-# Games changelog
+# Gamestudio changelog
 
 ## Unreleased
 
@@ -6,6 +6,11 @@
 
 - A reproducible multi-host plugin package ships the shared read-only
   `estimate` skill for local distribution.
+
+### Changed
+
+- Gamestudio is the public name of the framework and its packaged skill.
+  Existing installations continue to use the `games` package identifier.
 
 ### Fixed
 

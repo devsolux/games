@@ -1,7 +1,7 @@
 # Repository engineering guidance
 
-This is the Games template, not a configured game. Preserve
-its existing agent/skill architecture and MIT attribution. Read `CLAUDE.md`, the
+Gamestudio is a template for creating games. Preserve its existing agent/skill
+architecture and MIT attribution. Read `CLAUDE.md`, the
 relevant `.claude/docs/` contracts, config consumers and behavioral specs before
 changing code or instructions.
 

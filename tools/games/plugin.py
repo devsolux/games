@@ -16,7 +16,7 @@ SKILL = "skills/estimate/SKILL.md"
 
 
 def portable_skill(root: Path) -> bytes:
-    # Other Games skills depend on Claude preprocessing, Bash or named agents.
+    # Other studio skills depend on Claude preprocessing, Bash or named agents.
     # Keep this opt-in narrow until another skill has a reviewed host contract.
     source = safe_path(root, f".claude/{SKILL}")
     files = sorted(path.relative_to(source.parent).as_posix() for path in source.parent.rglob("*")
@@ -50,7 +50,7 @@ def contents(root: Path, data: dict) -> dict[str, bytes]:
     name = identity["name"]
     interface = {
         "displayName": display, "shortDescription": identity["description"],
-        "longDescription": "Estimate effort, dependencies and risk for a task in your Games project.",
+        "longDescription": f"Estimate effort, dependencies and risk for a task in your {display} project.",
         "developerName": config["author"], "category": "Productivity", "websiteURL": identity["homepage"],
     }
     entry = {"name": name, "source": "./", "description": identity["description"]}
@@ -81,17 +81,17 @@ def contents(root: Path, data: dict) -> dict[str, bytes]:
     files["LICENSE"] = safe_path(root, "LICENSE").read_bytes()
     files["README.md"] = (
         f"# {display}\n\n"
-        "Use the shared estimate skill with read access to your Games project.\n\n"
-        f"See the [Games installation guide]({identity['repository']}#installation).\n"
+        f"Use the shared estimate skill with read access to your {display} project.\n\n"
+        f"See the [{display} installation guide]({identity['repository']}#installation).\n"
     ).encode("utf-8")
     files[f".windsurf/rules/{name}.md"] = (
-        "---\ntrigger: model_decision\ndescription: Route read-only Games task estimates.\n---\n\n"
+        "---\ntrigger: model_decision\ndescription: Route read-only game task estimates.\n---\n\n"
         f"For a task estimate, read `{SKILL}` and follow its read-only scope.\n"
         "Use the game workspace as context. Preserve approval and stop conditions.\n"
         "The package grants no permissions and provides no MCP servers. Never edit Windsurf settings.\n"
     ).encode("utf-8")
     files[".windsurf/workflows/estimate.md"] = (
-        "---\ndescription: Estimate a Games task from available project evidence.\n---\n\n"
+        "---\ndescription: Estimate a game task from available project evidence.\n---\n\n"
         f"Read `{SKILL}` and follow it with read-only access to the game workspace.\n"
     ).encode("utf-8")
     return files

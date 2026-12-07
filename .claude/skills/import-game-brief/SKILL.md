@@ -128,7 +128,7 @@ already approved by the user is carried forward without another engine question.
   `docs/IMPLEMENTATION_PLAN.md` alongside the story set.
 - `standard` / `full`: resume the first missing step in the existing workflow
   catalog. Do not send an imported, concrete concept back through open ideation.
-- Existing Games documents needing format repairs: `/adopt` audits those documents;
+- Existing Gamestudio documents needing format repairs: `/adopt` audits those documents;
   it does not re-import or re-plan the source.
 
 Verdict: **COMPLETE** when normalization and source coverage were verified;

@@ -297,7 +297,7 @@ None. Asset auditing is a read-only analysis skill; no gates are invoked.
   that check NOT ASSESSED; Case 1's fixture sets none, and the path is not given
   its own case.
 
-## Generated-asset evidence regression scenarios (Games)
+## Generated-asset evidence regression scenarios (Gamestudio)
 
 ### Current staged static asset
 Run only read-only `make assets-check`, read the measured supported geometry

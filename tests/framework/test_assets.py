@@ -315,7 +315,7 @@ class AssetTests(unittest.TestCase):
 
     def test_handoff_run_must_be_a_direct_generation_workspace(self):
         # Generated code can write below its workspace; a planted copy of the
-        # receipt there must not stand in for the Games-written run record.
+        # receipt there must not stand in for the Gamestudio-written run record.
         run, _ = self.execute()
         forged = run/"workspace/forged"
         (forged/"workspace").mkdir(parents=True)

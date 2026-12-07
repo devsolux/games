@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Invoke the documented external 3dcode console entry point, never private APIs.
 
-Executed with the operator's provider Python, not the Games virtual environment.
+Executed with the operator's provider Python, not the Gamestudio virtual environment.
 Generation is not sandboxed: run with an appropriately restricted OS account.
 """
 
@@ -88,7 +88,7 @@ def main() -> int:
         tail = args.provider_args
         if tail and tail[0] == "--":
             tail = tail[1:]
-        # The Games caller owns argument construction; no arbitrary module imports.
+        # The Gamestudio caller owns argument construction; no arbitrary module imports.
         if not tail or tail[0] not in ("make", "doctor"):
             raise ValueError("Only the documented make and doctor commands are supported")
         package = importlib.metadata.distribution("3dcodeverse")

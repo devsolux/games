@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portable command surface for Games."""
+"""Portable command surface for Gamestudio."""
 
 from __future__ import annotations
 

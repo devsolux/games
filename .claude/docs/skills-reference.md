@@ -141,19 +141,19 @@ Coordinate multiple agents on a single feature area:
 
 ## Overlap with Claude Code's bundled skills
 
-Claude Code ships its own skills, and one name collides with Games's.
+Claude Code ships its own skills, and one name collides with Gamestudio's.
 
 | You type | You get | Use it for |
 |---------|---------|-----------|
-| `/code-review` | **Games's** — project skills take the bare name | Architectural review against this project's coding standards, SOLID, testability and the control manifest. Knows about ADRs, stories and `docs/architecture/`. |
-| `/review` | **Claude Code's bundled** review — the alias of its `/code-review`, which Games's skill shadows | Reviewing a pull request or a plain diff for correctness bugs, with no knowledge of Games's design documents or gates. |
+| `/code-review` | **Gamestudio's** — project skills take the bare name | Architectural review against this project's coding standards, SOLID, testability and the control manifest. Knows about ADRs, stories and `docs/architecture/`. |
+| `/review` | **Claude Code's bundled** review — the alias of its `/code-review`, which Gamestudio's skill shadows | Reviewing a pull request or a plain diff for correctness bugs, with no knowledge of Gamestudio's design documents or gates. |
 
-Both are useful; they answer different questions. Reach for the Games one during
+Both are useful; they answer different questions. Reach for the Gamestudio one during
 `/dev-story` and before `/story-done`, because it checks the things the gates
 later check. Reach for the bundled one when you want a general review of a diff
 that has nothing to do with a story.
 
-Games does **not** turn the bundled skills off. `disableBundledSkills` would
+Gamestudio does **not** turn the bundled skills off. `disableBundledSkills` would
 remove all of them, including `/debug`, `/security-review` and `/simplify`,
 which are worth keeping. If you want a bundled skill hidden, use
 `skillOverrides` in your own `.claude/settings.local.json` rather than disabling

@@ -1,1 +1,1 @@
-"""Deterministic tooling for Games."""
+"""Deterministic tooling for Gamestudio."""

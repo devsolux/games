@@ -2,7 +2,7 @@
 
 ## Skill Summary
 
-Routes source briefs, new ideas and existing Games work to their distinct existing owners. Writes only missing canonical onboarding settings; never re-plans or duplicates already-approved decisions.
+Routes source briefs, new ideas and existing Gamestudio work to their distinct existing owners. Writes only missing canonical onboarding settings; never re-plans or duplicates already-approved decisions.
 
 ## Static Assertions (Structural)
 
@@ -65,7 +65,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 ### Case 4: Existing Unity or Unreal project
 
-**Fixture:** Native Assets/ or Source/ tree and Games GDDs/ADRs exist.
+**Fixture:** Native Assets/ or Source/ tree and Gamestudio GDDs/ADRs exist.
 
 **Expected behavior:** Resolve engine-native roots, use project-stage-detect/adopt for gaps, preserve completed work.
 

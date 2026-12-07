@@ -176,7 +176,7 @@ def sync(game: Path, source: Path, *, base_ref: str | None = None, take: list[st
     if game == source:
         raise ValueError("framework-sync updates a game from a separate template checkout; --root and --source are the same")
     if not (source / "tools/games_cli.py").is_file() or not (source / ".claude").is_dir():
-        raise ValueError(f"Not a Games template checkout: {source}")
+        raise ValueError(f"Not a Gamestudio template checkout: {source}")
     base, described = load_base(game, source, base_ref)
     actions = plan(game, source, base, set(take or ()))
     upstream = actions.pop("upstream")

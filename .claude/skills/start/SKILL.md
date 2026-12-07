@@ -75,7 +75,7 @@ Apply the first matching branch:
    questions. Report engine, selected targets and resolved rigor/review depth;
    `/help` reads current stories and missing infrastructure. A configured engine
    does not imply its toolchain or every target is verified.
-4. **Existing code or Games artifacts**: go to the existing-work route below.
+4. **Existing code or Gamestudio artifacts**: go to the existing-work route below.
 5. **Fresh project without a brief**: ask where the user is, only if their request
    did not already answer it:
    - `A) No idea yet` — explore a concept with `/brainstorm open`.

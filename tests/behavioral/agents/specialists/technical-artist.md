@@ -79,7 +79,7 @@ No gate IDs assigned.
 - Engine version check (Case 4) confirms the agent treats VERSION.md as authoritative
 - Performance budget case (Case 5) verifies the agent reads and applies provided context numbers
 
-## Optional production responsibility (Games)
+## Optional production responsibility (Gamestudio)
 
 ### Approved asset generation
 For an approved bounded ASSET-NNN request, this existing agent owns technical

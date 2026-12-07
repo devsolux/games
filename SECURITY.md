@@ -1,15 +1,14 @@
-# Games security policy
+# Gamestudio security policy
 
 ## Reporting
 
-Report vulnerabilities privately to the maintainer of the actual Games/game
-repository you are using. No hosted Games repository, reporting endpoint or
-support response-time guarantee is established by this source distribution.
+Report vulnerabilities privately to the maintainer of the Gamestudio or game
+repository you are using.
 Do not publish secrets or exploitable details in a public issue.
 
 ## Execution and trust
 
-Games is local development tooling, not an OS security sandbox. Hooks, Python,
+Gamestudio is local development tooling, not an OS security sandbox. Hooks, Python,
 Makefiles, engine tools and explicitly authorized generated programs can execute
 with the current user's permissions. Review a checkout before running it.
 Preserve `.claude/settings.json` deny rules and host approval controls. Skills,
@@ -20,7 +19,7 @@ It is disabled by default, requires a reviewed Git source pin and explicit
 execution authorization, and cannot run in CI. Use a restricted OS account or
 appropriately isolated environment, least-privilege credentials and the
 provider's own spending limits. A subprocess timeout is neither a cost cap nor
-filesystem/network isolation. No automatic retries are authorized by Games.
+filesystem/network isolation. No automatic retries are authorized by Gamestudio.
 
 The provider inherits the operator's environment to use its configured
 credentials; do not expose unrelated signing/store/production secrets to that

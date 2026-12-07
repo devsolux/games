@@ -115,7 +115,7 @@ Scan the game concept for directly mentioned systems and mechanics:
 
 ### Step 2b: Identify Implicit Systems
 
-For each explicit system, identify the **hidden systems** it implies. Games always
+For each explicit system, identify the **hidden systems** it implies. Gamestudio always
 need more systems than the concept doc mentions. Use this inference pattern:
 
 - "Inventory" implies: item database, equipment slots, weight/capacity rules,

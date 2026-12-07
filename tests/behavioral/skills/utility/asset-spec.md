@@ -253,7 +253,7 @@ No gate IDs and no `/gate-check`. The review mode controls drafting agents only:
 - Agent BLOCKED handling (Error Recovery Protocol: always produce a partial spec)
   is not separately tested.
 
-## Optional 3D production regression scenarios (Games)
+## Optional 3D production regression scenarios (Gamestudio)
 
 ### Approved static prop, request preparation only
 Given an approved ASSET-001 spec, art bible, engine and numerical limits, the

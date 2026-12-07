@@ -1,4 +1,4 @@
-# Games
+# Gamestudio
 
 A game-development workflow with 49 existing specialized Claude Code agents.
 Each component owns one distinct responsibility; use a specialist only when its

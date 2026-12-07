@@ -61,10 +61,11 @@ class PluginTests(unittest.TestCase):
         }
         self.assertEqual(set(portable), {*common, "$schema", "extensions"})
         self.assertEqual(portable["$schema"], plugin.PORTABLE_SCHEMA)
-        self.assertEqual(portable["extensions"]["com.openai"]["interface"]["displayName"], "Games")
+        self.assertEqual(portable["extensions"]["com.openai"]["interface"]["displayName"], "Gamestudio")
+        self.assertTrue(files["README.md"].startswith(b"# Gamestudio\n"))
         for manifest, extra in {
-            ".claude-plugin/plugin.json": {"displayName": "Games"},
-            ".antigravity-plugin/plugin.json": {"$schema": plugin.ANTIGRAVITY_SCHEMA, "displayName": "Games"},
+            ".claude-plugin/plugin.json": {"displayName": "Gamestudio"},
+            ".antigravity-plugin/plugin.json": {"$schema": plugin.ANTIGRAVITY_SCHEMA, "displayName": "Gamestudio"},
             ".cursor-plugin/plugin.json": {"skills": "./skills/"},
         }.items():
             with self.subTest(manifest=manifest):
@@ -75,6 +76,7 @@ class PluginTests(unittest.TestCase):
             entry, = catalog["plugins"]
             self.assertEqual(entry["name"], "games")
             if host == ".agents/plugins":
+                self.assertEqual(catalog["interface"]["displayName"], "Gamestudio")
                 self.assertEqual(entry["source"], {"source": "local", "path": "./"})
                 self.assertEqual(entry["policy"], {"installation": "AVAILABLE", "authentication": "ON_INSTALL"})
             else:

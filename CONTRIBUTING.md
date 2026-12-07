@@ -1,6 +1,6 @@
 # Contributing
 
-This repository is a game-development studio template. Keep the 49-agent
+This repository contains the Gamestudio template. Keep the 49-agent
 architecture, existing workflow ownership and engine-specific source roots.
 Changes should fill a demonstrated responsibility without adding another
 planner, service, engine abstraction or dependency by default.

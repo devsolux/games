@@ -1,6 +1,6 @@
 # Explicitly map ACTUAL output from the printed run. These are not assumed paths.
 schema_version: 1
-run: "build/asset-runs/<exact run directory printed by Games>"
+run: "build/asset-runs/<exact run directory printed by Gamestudio>"
 artifact: "workspace/<actual output>/object.glb"
 sources:
   - "workspace/<actual output>/src/model.py"

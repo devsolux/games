@@ -22,7 +22,7 @@ the template's skill pipeline, then produces a prioritised migration plan.
 `/adopt` answers: *will what exists actually work with the template's skills?*
 
 `/import-game-brief` owns normalizing an external game plan into canonical design.
-If only a supplied source brief exists, route there. `/adopt` audits existing Games
+If only a supplied source brief exists, route there. `/adopt` audits existing Gamestudio
 artifacts; it never substitutes ideation, brief import, or story planning.
 
 A project can have GDDs, ADRs, and stories — and every format-sensitive skill

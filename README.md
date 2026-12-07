@@ -1,6 +1,6 @@
-# Games
+# Gamestudio
 
-A Claude Code studio template for taking an approved game brief through design,
+Gamestudio is a template for taking an approved game brief through design,
 implementation, executable checks, platform candidates and device acceptance.
 
 **49 agents · 75 skills · one project configuration · deterministic build tools**
@@ -29,11 +29,11 @@ make build
 ```
 
 `make install` creates `.venv/` and installs the pinned `PyYAML==6.0.3` dependency.
-`make build` checks and packages the studio template into reproducible ZIP
+`make build` checks and packages Gamestudio into reproducible ZIP
 and tar.gz archives under `dist/`, with a file manifest and `SHA256SUMS`.
 It also builds a `games-plugin-*.zip` containing the shared read-only
 `estimate` skill. Extract the plugin ZIP and use its top-level folder for the
-local plugin commands below. The full studio workflow runs in a Claude Code
+local plugin commands below. The full Gamestudio workflow runs in a Claude Code
 game checkout.
 
 On Windows, use Git Bash and GNU Make, or run
@@ -44,7 +44,8 @@ virtual-environment interpreter is `.venv/bin/python`.
 
 ### Claude Code
 
-For the full studio, create a game project and start Claude Code from its root:
+For the full Gamestudio workflow, create a game project and start Claude Code
+from its root:
 
 ```bash
 make init DEST=../my-game
@@ -171,7 +172,8 @@ devices and some editor caches; isolate or serialize those resources separately.
 
 The existing `/asset-spec`, `technical-artist` and `/asset-audit` workflow can now
 hand an approved asset task to an external, source-pinned 3DCodeVerse installation.
-Games does not add another game planner or auto-install a model stack.
+The existing Gamestudio workflow owns game planning. The optional model stack
+uses a separate installation.
 
 | Command | Responsibility |
 |---|---|
@@ -354,7 +356,7 @@ require another prompt for every file. Host permission rules remain enforced.
 - [Optional 3D asset production, configuration and acceptance](docs/ASSET_PIPELINE.md)
 - [Third-party notices and rights boundaries](THIRD_PARTY_NOTICES.md)
 - [Executed validation and outstanding game/device acceptance](docs/VALIDATION.md)
-- [Maintaining Games](UPGRADING.md)
+- [Maintaining Gamestudio](UPGRADING.md)
 - [1.0.0 changes](CHANGELOG.md)
 - [Plugin packaging and host evidence](docs/PLUGIN_HOSTS.md)
 - [Refactor implementation record](docs/IMPLEMENTATION_PLAN.md)

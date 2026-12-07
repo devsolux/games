@@ -1,6 +1,6 @@
-# Maintaining Games
+# Maintaining Gamestudio
 
-Games has one active configuration schema and command surface. There are no
+Gamestudio has one active configuration schema and command surface. There are no
 runtime compatibility aliases, automatic migration scripts, or fallback config
 sources. `framework.version` in `project.yaml` names the framework release.
 `project.version` belongs to a game.

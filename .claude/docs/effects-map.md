@@ -780,7 +780,7 @@ engine-specific report is required to assess this target.
 > - Godot: gdunit4 coverage report (markdown export), only when gdUnit4 is installed; the bundled runner produces no coverage report, so the target is NOT ASSESSED on it
 > - Unity: Unity Test Framework coverage (xml export)
 > - Unreal: gcov-style coverage from clang flags
-> Games does not unify these — the intended design is for gate-check to read the engine-appropriate report.
+> Gamestudio does not unify these — the intended design is for gate-check to read the engine-appropriate report.
 
 ---
 
@@ -834,7 +834,7 @@ engine-specific report is required to assess this target.
 
 **Priority chain:** `team.size` in `project.local.yaml` → `project.yaml` → the `modes.rigor` expansion (`full` → `studio`, else `individual`) → no terminal default. Locally overridable — it is a personal-experience knob, not an on-disk artifact.
 
-> **`individual` at `minimal`/`standard`, `studio` at `full`.** Games's audience is
+> **`individual` at `minimal`/`standard`, `studio` at `full`.** Gamestudio's audience is
 > overwhelmingly solo indie developers, so the two lighter rigor tiers resolve
 > `team.size` to `individual` — a `minimal` (default) or `standard` project gets one active agent
 > per role, not 15 (directors and leads included). Only `rigor: full` opts into the
@@ -1026,7 +1026,7 @@ must tell them apart)
 
 **Priority chain:** `accessibility.target` in `project.yaml` → hardcoded default of `none`
 
-> **Default is `none`, not `standard`.** Most Games users are solo devs and jam-game
+> **Default is `none`, not `standard`.** Most Gamestudio users are solo devs and jam-game
 > makers — defaulting to `standard` would auto-spawn the accessibility specialist
 > for projects where it's overhead. `/start` does not ask about it; you set it with
 > `/settings`.
@@ -1227,7 +1227,7 @@ required at `standard` and `minimal` levels.
 
 | Value | Meaning | What's deactivated |
 |-------|---------|-------------------|
-| `game` | Default. Full Games framework applies. | Nothing |
+| `game` | Default. Full Gamestudio framework applies. | Nothing |
 | `tool` | Developer tool, not a game | Skip art bible, narrative, level design, playtesting |
 | `engine` | Custom engine or library underneath games | Skip game-specific concerns entirely (narrative, art, playtest) |
 | `mod` | Mod for an existing game | Skip engine setup; assume parent engine; reduce architecture scope |

@@ -1,4 +1,4 @@
-# Games plugin packaging
+# Gamestudio plugin packaging
 
 The studio template is the authoring workspace. Its `.claude/skills` and
 `.claude/agents` remain the source for Claude Code's full studio workflow.
@@ -12,7 +12,7 @@ named agents, and approval gates. The package keeps the authored skill's
 frontmatter and body byte-for-byte, includes the MIT license, and ships no
 hooks, MCP servers or agents. `make build` writes the package as a separate
 ZIP with the source archives and includes its hash in `dist/SHA256SUMS`.
-The generated package is the local marketplace root. The Games GitHub
+The generated package is the local marketplace root. The Gamestudio GitHub
 repository distributes source.
 
 ## Host evidence
@@ -75,7 +75,7 @@ snapshot and filesystem provider source.
 - The reference checkout was [Elephant-Goldfish Model at `ca1b27a`](https://github.com/google/elephant-goldfish-model/tree/ca1b27a90d5a55d5d1f4091833b7919f3789c8f7).
   Its inspected manifests, catalogs, harness documentation, packaging script,
   and harness tests have identical contents at the prompt's `e295575`
-  baseline. The reference's portable and Copilot manifests differ. Games
+  baseline. The reference's portable and Copilot manifests differ. Gamestudio
   emits identical bytes because the estimate skill has no explicit-only
   invocation metadata requiring that compatibility exception.
 - [Agent Plugins 1.0.0 schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
@@ -108,5 +108,5 @@ snapshot and filesystem provider source.
   redirected to ChatGPT Learn. Cursor's plugin link redirected to Grok Build,
   and the Windsurf workflow and rule links redirected to Devin documentation.
   Cursor and Windsurf are therefore reported at the offline evidence level.
-  Gemini Code Assist review configuration is omitted because Games uses a
+  Gemini Code Assist review configuration is omitted because Gamestudio uses a
   main-only workflow.

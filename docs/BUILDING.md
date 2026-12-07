@@ -253,7 +253,7 @@ handoff, review schemas and real acceptance requirements.
 
 `asset-generate` previews unless `EXECUTE=1`; CI forbids live generation.
 `asset-collect`, `asset-verify`, `asset-stage` and `assets-check` use deterministic
-Games tools. The Python interface is `python tools/games_cli.py <command>`;
+Gamestudio tools. The Python interface is `python tools/games_cli.py <command>`;
 run it with the framework environment. Requests use `--request`, handoffs
 `--handoff`, candidates `--candidate`, reviews `--review`, and live execution
 requires `--execute`.
@@ -265,7 +265,7 @@ lint and packaging recheck staged evidence without the external producer.
 Candidate workspaces under `build/` remain disposable; stage reviewed data
 before cleaning. No generated source is executed during offline intake/audit.
 
-The Games producer bridge uses a separate operator-provided Python, verifies
+The Gamestudio producer bridge uses a separate operator-provided Python, verifies
 the installed documented console entry's source pin and invokes argv without a
 shell. All engine and asset subprocesses reuse `tools/games/process.py` for
 timeouts, descendant cleanup, exit codes and execution logs.

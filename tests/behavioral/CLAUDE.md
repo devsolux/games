@@ -1,6 +1,6 @@
-# Games Behavioral Testing — Claude Instructions
+# Gamestudio Behavioral Testing — Claude Instructions
 
-This folder is the quality assurance layer for the Games skill/agent
+This folder is the quality assurance layer for the Gamestudio skill/agent
 framework. It is self-contained and separate from any game project.
 
 ## Key files

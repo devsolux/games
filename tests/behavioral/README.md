@@ -1,9 +1,9 @@
-# Games Behavioral Testing
+# Gamestudio Behavioral Testing
 
-Quality assurance infrastructure for the **Games** framework.
+Quality assurance infrastructure for the **Gamestudio** framework.
 Tests the skills and agents themselves — not any game built with them.
 
-**This ships as part of the template, and it is meant to.** Games is a template
+**This ships as part of the template, and it is meant to.** Gamestudio is a template
 you are expected to customize — edit a skill, add your own, retune an agent. This
 folder is how you check that what you changed still holds up: `catalog.yaml`
 tracks all 75 skills and 49 agents, `quality-rubric.md` defines per-category

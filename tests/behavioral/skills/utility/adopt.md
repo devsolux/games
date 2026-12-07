@@ -2,7 +2,7 @@
 
 ## Skill Summary
 
-Audits existing canonical Games artifacts for actual compatibility, preserving user work and one configuration/CI authority. Source normalization remains owned by import-game-brief.
+Audits existing canonical Gamestudio artifacts for actual compatibility, preserving user work and one configuration/CI authority. Source normalization remains owned by import-game-brief.
 
 ## Static Assertions (Structural)
 

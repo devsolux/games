@@ -1,4 +1,4 @@
-# GAMES project configuration — single source of truth for project settings.
+# Gamestudio project configuration. The source of truth for project settings.
 # See .claude/docs/effects-map.md for full schema.
 
 schema_version: 1
@@ -8,7 +8,7 @@ framework:
   last_upgraded: "2026-10-17"
   plugin:
     name: games
-    display_name: Games
+    display_name: Gamestudio
     description: Read-only game task estimation
     author: Devsolux
     repository: https://github.com/devsolux/games

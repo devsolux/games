@@ -507,7 +507,7 @@ def _config_block(root: Path, keys: str | None, system: str | None, ci: bool) ->
     }
     wanted = keys.split(",") if keys else [*labels, "engine", "testing.strict", "system_overrides"]
     if len(wanted) > 2:
-        print("=== GAMES Config (local -> project.yaml -> rigor -> default; use as-is) ===")
+        print("=== Gamestudio Config (local -> project.yaml -> rigor -> default; use as-is) ===")
     for label in wanted:
         if label == "engine":
             name = get_path(base, "engine.name")
