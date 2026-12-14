@@ -1,2 +1,3 @@
-# The framework's only Python dependency; tools/bootstrap.py install reads this file.
+# Runtime configuration parsing and the offline plugin schema regression suite.
 PyYAML==6.0.3
+jsonschema==4.26.0

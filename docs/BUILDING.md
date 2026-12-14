@@ -16,8 +16,9 @@ make check
 make build
 ```
 
-Installation creates `.venv/` and installs `PyYAML==6.0.3` from `requirements.txt`.
-It does not alter system Python or install a game engine. Subsequent Make targets
+Installation creates `.venv/` and installs the pins in `requirements.txt`.
+PyYAML parses project settings, and `jsonschema` runs the offline plugin checks.
+Installation leaves system Python and game engines alone. Subsequent Make targets
 select that virtual environment automatically. Windows users can run the commands
 in Git Bash with GNU Make, or call these entry points directly:
 
@@ -36,7 +37,10 @@ Declaring a matrix does not claim those hosted jobs have already executed.
 - `dist/games-1.0.0.zip`
 - `dist/games-1.0.0.tar.gz`
 - `dist/games-plugin-1.0.0.zip`
+- `dist/games-portable-plugin-1.0.0.zip`
 - `dist/SHA256SUMS`
+
+See the [plugin host contracts](PLUGIN_HOSTS.md) for which ZIP to extract.
 
 Both source archives contain the same files and an internal `MANIFEST.json` with
 per-file SHA-256 hashes. Ordering, timestamps, archive ownership and source modes

@@ -1,112 +1,123 @@
 # Gamestudio plugin packaging
 
-The studio template is the authoring workspace. Its `.claude/skills` and
-`.claude/agents` remain the source for Claude Code's full studio workflow.
-`project.yaml` supplies the package identity and framework version.
-`tools/games/plugin.py` generates the portable manifest, matching host
-manifests, local catalogs, and workspace pointers at build time.
+`project.yaml` owns the `games` identity and framework version.
+[The estimate skill](../.claude/skills/estimate/SKILL.md) owns the instructions.
+It reads game workspace context, design, code, tests and sprint history. It
+requires no bundled resources, agents, lifecycle hooks, tools or MCP servers.
+The [estimate behavioral cases](../tests/behavioral/skills/analysis/estimate.md)
+cover ambiguous input, missing sprint history, ranges, confidence and read-only
+behavior. The full studio workflow uses the template's existing Claude Code
+agents, settings and skills.
 
-The installed package contains the read-only `estimate` skill. The other
-studio workflows require combinations of Claude preprocessing, tool grants,
-named agents, and approval gates. The package keeps the authored skill's
-frontmatter and body byte-for-byte, includes the MIT license, and ships no
-hooks, MCP servers or agents. `make build` writes the package as a separate
-ZIP with the source archives and includes its hash in `dist/SHA256SUMS`.
-The generated package is the local marketplace root. The Gamestudio GitHub
-repository distributes source.
+`make build` generates two archives with the same identity, instructions and
+MIT license. `games-plugin-<version>.zip` keeps Claude's native frontmatter and
+existing local catalog. `games-portable-plugin-<version>.zip` has an Agent
+Plugins 1.0.0 root manifest. Its skill retains the authored name, description
+and body, with native `argument-hint`, `user-invocable`, `allowed-tools` and
+`model` fields confined to the native package. The portable skill uses normal
+host invocation and permissions. Its read-only instructions are advisory at
+runtime. Neither archive supplies an executable integration. The GitHub
+repository is the source checkout. Each extracted archive directory is its
+own package root and the catalog paths resolve relative to that root.
 
-## Host evidence
+## Host contracts
 
-Evidence recorded on 2026-12-07. The two available CLI checks ran with temporary
-host configuration directories. No host installed or invoked the package.
+Contract review on 2026-12-14. See the [installation guide](../README.md#installation)
+for each route's registration, inspection, replacement and removal commands.
+Release versions below are the assessment targets. Offline checks ran on macOS
+arm64. The providers' other platforms have no Gamestudio runtime evidence.
 
-| Host | Route | Evidence |
-|---|---|---|
-| Claude Code | Full studio in a game checkout. Local catalog for the estimate plugin | Claude Code 2.1.282 strict manifest and marketplace validation |
-| Codex CLI | Local catalog for the estimate plugin | Codex CLI 0.174.0-alpha.17 listed `games@games` as available at the extracted package path |
-| Antigravity CLI | Local directory for the estimate plugin | Official JSON schema. The CLI was unavailable |
-| DeepSeek Harness Desktop | Workspace filesystem skill | Release source confirms workspace discovery. Native bundle mounting and Desktop loading remain unverified |
-| GitHub Copilot CLI | Local directory for the estimate plugin | Official documentation and portable manifest |
-| Cursor | Local development plugin | Offline manifest and catalog checks |
-| VS Code | Workspace skill location | Offline settings and path checks |
-| Windsurf | Workspace rule and workflow | Offline paths and line limits |
+| Host and release | Effective contract and source | Verification and limitations |
+| --- | --- | --- |
+| Claude Code [2.1.282](https://github.com/anthropics/claude-code/releases/tag/v2.1.282), `ddcb43a`, 2026-09-24, macOS arm64 | Native `.claude-plugin/plugin.json`, default `skills/` discovery and a `.claude-plugin/marketplace.json` catalog with local source `./`. There are no catalog-supplied component paths. The extracted native ZIP serves `games@games` and `/games:estimate`. [Manifest](https://code.claude.com/docs/en/plugins/manifest-reference) · [Marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) · [Commands](https://code.claude.com/docs/en/plugins/cli-reference) | Offline contract checks and strict native manifest and catalog validation passed on the extracted ZIP. |
+| Codex CLI [0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4), `50c90d2`, 2026-12-12, macOS arm64 | Portable 1.0.0 discovers `skills/` at the package root. `extensions.com.openai.interface` supplies the display metadata inline. `.agents/plugins/marketplace.json` points `games@games` at the extracted portable ZIP root with `AVAILABLE` policy. Registration and install use distinct commands. [Authoring](https://developers.openai.com/plugins/build/plugins) · [CLI](https://learn.chatgpt.com/docs/developer-commands?surface=cli) · [Tagged loader tests](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/core-plugins/src/agent_plugin_manifest_tests.rs) · [Tagged catalog resolver](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/core-plugins/src/marketplace.rs) | Offline schema and tagged contract checks passed. The installed CLI listed `games@games` at the extracted path as available. The catalog retains an opt-in install. The evidence covers Codex CLI with a local catalog. |
+| Antigravity CLI [1.5.29](https://antigravity.google/docs/changelog/), 2026-12-11, macOS arm64 target | Portable 1.0.0 support starts in 1.5.9. The root manifest uses fixed skill discovery. A native `.antigravity-plugin/plugin.json` would take precedence and is removed. Install from the extracted portable ZIP directory. `agy plugin validate --strict` checks the effective root. `agy plugin list --json` includes installed component names. [Authoring](https://antigravity.google/docs/build-plugins/#agent-plugins-specification-100-and-110) · [CLI](https://antigravity.google/docs/plugins/?tab=cli) | Offline schema and layout checks. `agy` was unavailable. The portable metadata uses `games` as the name. The previous native display label has no documented 1.0.0 Antigravity extension field. |
+| DeepSeek Harness Desktop [0.3.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2), `3c8592f`, 2026-12-14, macOS arm64 assessment | Prerelease workspace route. Desktop initializes its own profile using the shared Web template and base bundle. The filesystem skill provider searches `.dsh/skills` before `.agents/skills` on the local project. A regular directory copy works without symlinks. [Desktop profile](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/apps/desktop/README.md) · [Base bundle](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/packages/bundle/base/cordis.patch.yml) · [Filesystem provider](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/packages/skill/skill-filesystem/README.md) | Desktop was not launched. Installed macOS app metadata reports 0.3.0-rc.1. Native plugin installation is blocked. See the assessment below. |
+| GitHub Copilot CLI [1.0.126](https://github.com/github/copilot-cli/releases/tag/v1.0.126), `ec33a30`, 2026-12-14, macOS arm64 target | Recognized portable root takes precedence over alternate manifests. `copilot plugin install` accepts the extracted portable ZIP directory directly. A Copilot marketplace and `com.github.copilot` components are unnecessary for this skill. [CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) | Offline schema and component checks. Host validation and runtime remain pending. |
+| Cursor, version and platform unresolved | Existing `.cursor-plugin` manifest and local catalog from the native ZIP. The [Cursor URL](https://cursor.com/docs/plugins) redirected to [Grok Build](https://docs.grok.com/build/agents-window/plugins). | Existing payload checked offline. Current compatibility, discovery and migration are blocked pending a release-matched Cursor contract. |
+| VS Code [1.150.0](https://github.com/microsoft/vscode/releases/tag/1.150.0), `c1c08d4`, 2026-12-09, macOS arm64 target | Stable editor with the Copilot harness. Install the extracted portable ZIP directory from Agent Customizations. Portable root discovery uses `skills/`. The packaged `chat.agentSkillsLocations` setting is removed. [Authoring](https://code.visualstudio.com/docs/agents/reference/agent-plugin-reference) · [Install and manage](https://code.visualstudio.com/docs/agent-customization/agent-plugins) · [Migration](https://code.visualstudio.com/docs/agent-customization/migrate-customizations) | Offline schema and component checks. Host validation and runtime remain pending. |
+| Windsurf, version and platform unresolved | The native ZIP retains the existing workspace routing rule and workflow. The [Windsurf URL](https://docs.windsurf.com/windsurf/cascade/skills) redirected to [Devin Local](https://docs.devin.ai/desktop/devin-local/customizations). | Existing pointers checked offline. Discovery and migration are blocked pending a release-matched Windsurf contract. |
 
-## Package inventory
+### DeepSeek native assessment
 
-| Path in the extracted plugin | Result |
-|---|---|
-| `plugin.json` | Generated portable identity and Codex presentation |
-| `.plugin/plugin.json` | Generated byte-identical copy |
-| `.claude-plugin/plugin.json` | Generated manifest for Claude Code |
-| `.claude-plugin/marketplace.json` | Generated local catalog pointing at the plugin root |
-| `.agents/plugins/marketplace.json` | Generated local Codex catalog pointing at the plugin root |
-| `.codex-plugin/plugin.json` | Omitted because Codex read the portable manifest |
-| `.antigravity-plugin/plugin.json` | Generated native overlay |
-| `.cursor-plugin/plugin.json` | Generated manifest with a relative skill path |
-| `.cursor-plugin/marketplace.json` | Generated local catalog pointing at the plugin root |
-| `.vscode/settings.json` | Generated workspace skill location |
-| `.windsurf/rules/games.md` | Generated read-only routing rule |
-| `.windsurf/workflows/estimate.md` | Generated pointer to the packaged skill |
-| `skills/estimate/SKILL.md` | Included verbatim from the canonical Claude skill |
-| `.dsh/skills/estimate/` | Documented workspace location populated from the extracted skill |
-| DeepSeek bundle and plugin index | Omitted pending a supported package-relative skill mount |
-| `.gemini/` | Omitted under the main-only workflow |
+The prerelease documents Desktop's **Plugins → Add plugin** dialog and accepts
+an npm spec, Git source, tarball or absolute local path. Install and bundle
+activation are separate actions in that manager. The Desktop-supplied `dsh`
+can manage the already initialized `desktop` profile while the app is closed.
+The standalone CLI profile and its config output cannot establish Desktop
+loading. The public upstream release list shows prereleases for the assessed
+surface. [Desktop runtime](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/apps/desktop/README.md) · [Plugin manager UI](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/packages/client/ui-plugin-manager/README.md) · [CLI reference](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/apps/cli/reference/README.md)
 
-## Verification
+The `dsh.bundle.patch` declaration accepts a string or ordered list. Relative
+module references resolve beside the patch. The filesystem provider resolves
+`customSkillDirs` against its process working directory, and the base bundle
+already owns the default filesystem row. A supported package-relative data path
+and an additive provider mount with safe deduplication are still unverified.
+Gamestudio therefore ships no DSH package, compatibility declaration or registry
+entry. Native work needs a verified additive mount, relocation and coexistence
+checks, and an isolated Desktop installation and skill load.
+[Bundle authoring](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/docs/user/develop/basic/publish.md) · [Provider implementation](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/packages/skill/skill-filesystem/src/index.ts) · [Registry compatibility](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.2/docs/user/guide/plugin-market.md)
 
-`make check` checks the generator's inputs, and the regression suite opens the
-generated ZIP to check identity, catalog resolution, the skill's bytes, the
-absence of executable integrations, and README installation order. Negative
-fixtures exercise a missing version, broken identity and changed skill
-requirements. Both downloaded JSON schemas were evaluated with the installed
-VS Code JSON language server against the extracted manifests. The same
-schemas rejected a missing name and an undeclared key in scratch fixtures.
+## Package inventory and migrations
 
-`claude plugin validate --strict --json` returned zero for the catalog and
-plugin roots. `codex plugin list --marketplace games --available --json`
-returned the entry with a temporary local marketplace override. The
-installed DSH 0.2.2-rc.5 returned the filesystem provider in a scratch
-`dsh --profile web --dump-config` run. That check covers the web profile
-composition. Desktop discovery is grounded in the release's Desktop context
-snapshot and filesystem provider source.
+| Path | Result |
+| --- | --- |
+| `plugin.json` | Generated in the portable ZIP with the canonical schema and inline OpenAI presentation. |
+| `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | Retained in the native ZIP with existing identity and default skill discovery. |
+| `.agents/plugins/marketplace.json` | Moved into the portable ZIP. Existing Codex registrations can be replaced using the same marketplace and plugin ID. |
+| `.plugin/plugin.json` | Removed. Copilot CLI uses the portable root. |
+| `.antigravity-plugin/plugin.json` | Removed. The portable root is effective in the selected release. |
+| `.vscode/settings.json` | Removed from the package. VS Code uses direct plugin installation in the Copilot harness. |
+| `.cursor-plugin/plugin.json`, `.cursor-plugin/marketplace.json` | Retained as generated inputs to the existing native ZIP route pending contract evidence. |
+| `.windsurf/rules/games.md`, `.windsurf/workflows/estimate.md` | Retained in the native ZIP pending contract evidence. The portable ZIP contains neither routing file. |
+| `skills/estimate/SKILL.md`, `LICENSE`, `README.md` | Generated in both ZIPs from canonical sources. Native skill bytes and portable body bytes preserve the authored implementation. |
+| `.codex-plugin/plugin.json`, `mcp.json`, hooks and native namespace directories | Unneeded. The standalone plugin has one skill and an inline presentation extension. |
+| `.dsh/skills/estimate/`, DSH native manifest and patch | Workspace location is documented for the prerelease. Native package generation is blocked. |
+| `.gemini/` | No existing Gemini Code Assist review config to migrate. |
 
-### Reference and compatibility decisions
+## Schema and reference provenance
 
-- The reference checkout was [Elephant-Goldfish Model at `ca1b27a`](https://github.com/google/elephant-goldfish-model/tree/ca1b27a90d5a55d5d1f4091833b7919f3789c8f7).
-  Its inspected manifests, catalogs, harness documentation, packaging script,
-  and harness tests have identical contents at the prompt's `e295575`
-  baseline. The reference's portable and Copilot manifests differ. Gamestudio
-  emits identical bytes because the estimate skill has no explicit-only
-  invocation metadata requiring that compatibility exception.
-- [Agent Plugins 1.0.0 schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
-  requires `$schema` and `name` and forbids unknown top-level keys. Its allowed
-  keys are `$schema`, `author`, `description`, `extensions`, `homepage`,
-  `keywords`, `license`, `name`, `repository`, and `version`.
-- Codex reads its presentation fields under `extensions.com.openai`. The
-  portable manifest therefore supplies the Codex metadata directly.
-  [OpenAI packaging and local catalogs](https://developers.openai.com/plugins/build/plugins)
-- Antigravity's overlay takes precedence over the portable root manifest.
-  Skills live in the package's root `skills/` directory. A checkout of the
-  source repository requires a local build and extraction before installation.
-  [Antigravity build guide](https://antigravity.google/docs/build-plugins/)
-  [CLI plugin commands](https://antigravity.google/docs/plugins/?tab=cli)
-  [Antigravity plugin schema](https://antigravity.google/schemas/v1/plugin.json)
-- DeepSeek's installed Desktop release was
-  [0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5)
-  at `9c2670d`. The current checked source was
-  [0.2.3-alpha.4 at `da0d984`](https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8).
-  Both filesystem providers scan `.dsh/skills` and `.agents/skills` and
-  handle the two invocation flags. Desktop has a separate profile. Bundle
-  patches resolve relative plugin module paths beside the patch. The
-  filesystem provider's `customSkillDirs` resolves relative to the process
-  working directory. No verified declarative mechanism was found to mount
-  package-local skill files without executable configuration or modifying
-  another provider. Workspace discovery uses a regular directory, so it
-  requires no Git symlink support. No DSH bundle or index is shipped.
-- Claude's older plugin reference and marketplace documentation links
-  redirected within `code.claude.com`. The older OpenAI Codex plugin guide
-  redirected to ChatGPT Learn. Cursor's plugin link redirected to Grok Build,
-  and the Windsurf workflow and rule links redirected to Devin documentation.
-  Cursor and Windsurf are therefore reported at the offline evidence level.
-  Gemini Code Assist review configuration is omitted because Gamestudio uses a
-  main-only workflow.
+- Agent Plugins [1.0.0](https://agent-plugins.org/specification) is the published
+  interoperable version. The site [pins `bd38355`](https://github.com/agentplugins/agent-plugins-site/blob/main/specification-source.json)
+  for its published source. Some client docs mention 1.1.0. Its [upstream text](https://github.com/agentplugins/agent-plugins-spec/blob/main/spec/1.1.0.md)
+  is a working draft. [Schema index](https://agent-plugins.org/schemas)
+- The offline fixture is the unmodified [1.0.0 manifest schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json),
+  retrieved over HTTPS on 2026-12-14 without redirects. SHA-256
+  `0a4aad95ce337878ad38802ebf0daa3fde76abe3f65400c86bcbb1ec0b3ab883`.
+  The schema has no external `$ref` dependencies. The Draft 2020-12 validator
+  runs with an offline registry. See the [third-party notices](../THIRD_PARTY_NOTICES.md).
+- The [Agent Skills specification](https://agentskills.io/specification) and
+  [Claude's frontmatter reference](https://code.claude.com/docs/en/skills)
+  distinguish portable metadata from Claude-specific fields and tool approvals.
+- The inspected [EGM revision `0ea9ff6`](https://github.com/google/elephant-goldfish-model/commit/0ea9ff6db731676878ede3385cf99a2e4fdf0c16)
+  was published 2026-12-11. Its manifests, native adapters, catalogs, harness docs,
+  packer and tests show why a release must ship its complete resource tree. The
+  reference omits the root `$schema` and ships extra manifests for its own host
+  requirements. Gamestudio targets the recognized 1.0.0 schema and has no
+  packaged resource dependencies outside its estimate skill directory.
+
+## Executed verification
+
+- On macOS arm64 with Python 3.13.18, PyYAML 6.0.3 and jsonschema 4.26.0,
+  `python3.13 -m unittest discover -s tests/framework -p test_plugin.py -v`
+  passed all 6 packaging tests. The tests cover the README order, strict JSON,
+  schema rejection, identity, archive members and modes, catalog paths after
+  relocation, read-only skill metadata, skill body parity and reproducibility.
+- `make PYTHON=python3.13 check` and `make PYTHON=python3.13 build` returned 0.
+  Each suite ran 181 passing tests and reported 6 skipped Godot-runner tests
+  because `godot` was unavailable. The same build from an extracted source
+  archive produced identical archives and `SHA256SUMS`.
+- `claude plugin validate --strict --json` returned 0 for each extracted
+  `.claude-plugin` manifest with no errors or warnings.
+  `codex plugin list --marketplace games --available --json` returned 0 and
+  reported `games@games` version `1.0.0` as available at the extracted portable
+  root. Both used scratch configuration with network access blocked.
+- No plugin was installed or loaded, and no host executed the estimate
+  behavioral cases. Antigravity, Copilot, Cursor, VS Code, Windsurf and DeepSeek
+  did not run native validators. Hosted CI and non-macOS runtime checks remain
+  unverified.
+
+| Plugin archive | SHA-256 |
+| --- | --- |
+| `games-plugin-1.0.0.zip` | `0ec789e120779a0d6b04c4206282a9dcad447772681dc3e375be7d6c5dbfacfd` |
+| `games-portable-plugin-1.0.0.zip` | `cd5036e219aee4b688ec206ed3a140108e7b65a9bf11ec2f8def6a9bb6762c2e` |

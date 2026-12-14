@@ -8,6 +8,11 @@ implementation, executable checks, platform candidates and device acceptance.
 The framework release is set in `project.yaml` under `framework.version`.
 
 - [Installation](#installation)
+  - [Claude Code](#claude-code)
+  - [Codex CLI](#codex-cli)
+  - [Antigravity CLI](#antigravity-cli)
+  - [DeepSeek Harness Desktop](#deepseek-harness-desktop)
+  - [Other hosts](#other-hosts)
 - [Lifecycle commands](#lifecycle-commands)
 - [One game workflow](#one-game-workflow)
 - [Documentation](#documentation)
@@ -28,13 +33,16 @@ make check
 make build
 ```
 
-`make install` creates `.venv/` and installs the pinned `PyYAML==6.0.3` dependency.
+`make install` creates `.venv/` and installs the pinned dependencies from
+`requirements.txt`.
 `make build` checks and packages Gamestudio into reproducible ZIP
 and tar.gz archives under `dist/`, with a file manifest and `SHA256SUMS`.
-It also builds a `games-plugin-*.zip` containing the shared read-only
-`estimate` skill. Extract the plugin ZIP and use its top-level folder for the
-local plugin commands below. The full Gamestudio workflow runs in a Claude Code
-game checkout.
+The build produces two local plugin ZIPs for the read-only `estimate` skill.
+Use `games-plugin-*.zip` for Claude Code and `games-portable-plugin-*.zip` for
+the portable hosts below. Run the local commands from inside the matching
+ZIP's extracted top-level folder. The host's own policies govern tool access.
+See the [host contract and verification record](docs/PLUGIN_HOSTS.md) for the
+tested platforms and evidence.
 
 On Windows, use Git Bash and GNU Make, or run
 `python tools/bootstrap.py install`, followed by
@@ -59,8 +67,9 @@ Run `/start` in that session. It reads an existing brief, preserves decisions
 already made, and asks only for missing material choices. Start at the project
 root so the project instructions, hooks and permissions are available.
 
-For the standalone estimate plugin, use a Claude Code version with local
-marketplaces. From the extracted plugin folder, run:
+For the standalone estimate plugin, use Claude Code **2.1.282** for the
+documented local marketplace route. From the extracted `games-plugin` folder,
+run:
 
 ```bash
 claude plugin marketplace add "$PWD"
@@ -68,16 +77,15 @@ claude plugin install games@games
 claude plugin list
 ```
 
-Open your game workspace and invoke `/games:estimate`. To switch to a newly
-extracted build, remove the old catalog registration and register the new
-folder. Use `claude plugin uninstall games@games` to remove the plugin.
-The plugin manifest and catalog passed strict validation with Claude Code
-2.1.282.
+Open your game workspace and invoke `/games:estimate`. For removal, run
+`claude plugin uninstall games@games`. To switch to a newly extracted build,
+uninstall, run `claude plugin marketplace remove games`, then repeat the
+registration and installation commands from the new folder.
 
 ### Codex CLI
 
-Use a Codex CLI release with `codex plugin add` and portable manifest support.
-From the extracted plugin folder, run:
+Use Codex CLI **0.177.4** for the local marketplace route. From the extracted
+`games-portable-plugin` folder, run:
 
 ```bash
 codex plugin marketplace add "$PWD"
@@ -85,56 +93,56 @@ codex plugin add games@games
 codex plugin list --marketplace games --json
 ```
 
-In the game workspace, check `/skills` for `estimate`. To replace a local
-build, run `codex plugin remove games@games` and
-`codex plugin marketplace remove games`, then register the new folder.
-Codex CLI 0.174.0-alpha.17 listed the package as available from the local catalog.
+In a new session in the game workspace, check `/skills` for `estimate`. To
+replace a local build, including one installed from `games-plugin`, run
+`codex plugin remove games@games` and `codex plugin marketplace remove games`.
+Repeat registration and installation from the new portable folder.
 
 ### Antigravity CLI
 
-Use an Antigravity CLI version that supports local-directory plugins. From the
-extracted plugin folder, run:
+Use Antigravity CLI **1.5.29** for the documented Agent Plugins 1.0.0 route.
+From the extracted `games-portable-plugin` folder, run:
 
 ```bash
-agy plugin validate --json "$PWD"
+agy plugin validate --strict "$PWD"
 agy plugin install "$PWD"
 agy plugin list --json
 ```
 
-Check the installed skill list for `estimate` and invoke it from the game
-workspace. Reinstall from a newly extracted folder when updating. Remove the
-plugin with `agy plugin uninstall games`. The shipped manifest was checked
-against the Antigravity schema. The CLI was unavailable for a native check.
+Check the `games` entry for `estimate`, then open the game workspace. Remove
+the plugin with `agy plugin uninstall games`. When updating, uninstall first
+and repeat the commands from a new portable folder. The root `plugin.json`
+supplies the effective manifest. Local CLI validation remains pending.
 
 ### DeepSeek Harness Desktop
 
-Use [DeepSeek Harness Desktop](https://github.com/deepseek-ai/deepseek-harness/releases)
-with the filesystem skill provider enabled. For workspace discovery, copy the
-packaged `skills/estimate` directory to `.dsh/skills/estimate` inside your game
-workspace. Open the game root in Desktop and look for `estimate` in the
-workspace skill list. To update or remove it, replace or remove that workspace
-copy. The built-in filesystem provider reads this path in Desktop's documented
-source layout. Native installation through Desktop's Plugins UI is unavailable,
-and Desktop skill loading has not been exercised.
+**Prerelease workspace route.** In [DeepSeek Harness Desktop 0.3.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2),
+use a local game workspace with the filesystem skill provider active. Copy
+`skills/estimate` from the extracted portable folder to `.dsh/skills/estimate`
+within the game root. Open that game folder in Desktop and check for `estimate`
+among the workspace skills. To update or remove it, replace or remove the
+workspace copy. This route is documented from release source. Desktop loading
+is untested, and native Plugins-page installation is blocked pending a verified
+package-relative skill mount.
 
 ### Other hosts
 
-- **GitHub Copilot CLI** supports local plugin directories. From the extracted
-  folder run `copilot plugin install "$PWD"` and check `copilot plugin list`.
-  Uninstall with `copilot plugin uninstall games` before installing a newer
-  extracted copy. This route has been checked against the host documentation.
-- **Cursor** can use the packaged manifest as a local development plugin. Follow
-  [Cursor's local plugin setup](https://cursor.com/docs/plugins) for your version,
-  using the extracted folder and checking for `estimate`. Remove the local
-  development copy to uninstall it. Cursor runtime loading is unverified.
-- **VS Code** includes a workspace skill location in the extracted plugin
-  folder. Open it as a workspace folder with access to the game and check the
-  chat skill list for `estimate`. Remove the folder from the workspace to
-  remove the location. This workspace route is checked offline.
-- **Windsurf** can use the extracted folder as a workspace folder. Check
-  Cascade for the `/estimate` workflow and give it access to the game as
-  context. Remove the folder from the workspace to remove that workflow.
-  The rule and workflow paths are checked offline.
+- **GitHub Copilot CLI 1.0.126.** From the extracted portable folder, run
+  `copilot plugin install "$PWD"`. Check `copilot plugin list` for `games` and
+  `/skills list` for `estimate` in the game session. Uninstall with
+  `copilot plugin uninstall games` before installing from a newer folder.
+- **Cursor.** The existing local plugin files are in the native ZIP. The
+  documentation endpoint redirects to Grok, so current Cursor installation and
+  discovery remain unverified.
+- **VS Code 1.150.0.** Open your game with the Copilot harness. In the Command
+  Palette run **Chat: Install Plugin from Source** and select the extracted
+  portable folder. Check the `games` plugin and `estimate` skill in Agent
+  Customizations. To replace it, open the plugin details, select **Uninstall**,
+  and install from the newer folder. Remove the old extracted workspace folder
+  if you previously used it to load the skill.
+- **Windsurf.** The existing rule and workflow are in the native ZIP. The
+  documentation endpoint redirects to Devin, so current Windsurf discovery
+  remains unverified.
 
 ## Lifecycle commands
 

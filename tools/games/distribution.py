@@ -61,11 +61,11 @@ def _build(root: Path) -> list[Path]:
     checksums = safe_path(root, "dist/SHA256SUMS")
     archives = [zip_path, tar_path]
     if get_path(config, "framework.plugin") is not None:
-        plugin_stem = f"games-plugin-{release}"
-        plugin_path = safe_path(root, f"dist/{plugin_stem}.zip")
-        plugin_files = plugin.contents(root, config)
-        _write_zip(plugin_path, plugin_stem, plugin_files)
-        archives.append(plugin_path)
+        packages = plugin.contents(root, config)
+        destinations = [(key, safe_path(root, f"dist/{key}-{release}.zip")) for key in packages]
+        for key, path in destinations:
+            _write_zip(path, path.stem, packages[key])
+            archives.append(path)
     _write_zip(zip_path, stem, files)
     with tar_path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
         with tarfile.open(mode="w", fileobj=compressed, format=tarfile.PAX_FORMAT) as archive:

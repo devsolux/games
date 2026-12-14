@@ -23,6 +23,7 @@ game setup.
 | Git | Source history, changed-file inspection and reproducible project identity | [Git installation](https://git-scm.com/downloads) |
 | Python 3.10 or newer, with `venv` and `pip` | Shared strict configuration parser, framework validation, packaging and game command runner | [Python downloads](https://www.python.org/downloads/); install your distribution's `venv` package if it is separate |
 | PyYAML 6.0.3 | Safe YAML parsing with the project's duplicate-key and schema checks | `make install` installs the exact pin in `requirements.txt` inside `.venv` |
+| jsonschema 4.26.0 | Offline portable plugin manifest tests | `make install` installs the exact pin in `requirements.txt` inside `.venv` |
 | Bash | The event hooks and shared skill configuration bridge | Use an available Bash shell on macOS/Linux; on Windows provide Git Bash, WSL Bash or another supported Bash environment |
 | GNU Make | The documented `make` command surface | Install through your host's package manager; the Python entry points remain available without it |
 | Claude Code | Interactive studio agents and slash commands | Follow the current [official setup instructions](https://code.claude.com/docs/en/setup) |

@@ -2,10 +2,9 @@
 
 ## Gamestudio framework
 
-The distribution includes Gamestudio adapter/validation code, not the external
-3DCodeVerse implementation or its dataset. Its original framework dependency,
-PyYAML 6.0.3, is installed separately; its own distribution carries its license.
-Do not distribute environment package files without their applicable notices.
+The framework installs PyYAML 6.0.3 and jsonschema 4.26.0 separately. Their
+Python distributions include the applicable license notices. The optional
+3DCodeVerse implementation and dataset are external to Gamestudio.
 
 ## Optional 3DCodeVerse producer
 
@@ -25,6 +24,11 @@ authorized review against the project's allowed-license policy. The allowlist
 is a gate on declared rights, not a legal determination.
 
 ## Format references
+
+The framework regression suite includes the unmodified Agent Plugins manifest
+schema 1.0.0 under the Apache License 2.0. The fixture and its license are in
+`tests/framework/fixtures/`. [Published schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
+· [Upstream licensing](https://github.com/agentplugins/agent-plugins-spec/blob/main/LICENSE.md)
 
 The static GLB preflight was implemented from the public Khronos glTF 2.0 format
 contract; no Khronos validator implementation is vendored. It is intentionally

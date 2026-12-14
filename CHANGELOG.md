@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Build a dedicated Agent Plugins 1.0.0 archive for Codex CLI, Antigravity
+  CLI, Copilot CLI and VS Code from the shared `estimate` skill. The Claude
+  Code archive keeps its existing install ID and native skill metadata.
+- Validate the portable manifest offline against a pinned official schema.
+
 ## v1.0.0 — 2026-12-07
 
 ### Added
