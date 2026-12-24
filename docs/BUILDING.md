@@ -1,4 +1,4 @@
-# Building, testing and verifying 1.0.0
+# Building, testing and verifying 2.0.0
 
 The repository provides two related command surfaces: framework maintenance and
 configured game delivery. Both use `tools/games_cli.py`; Make is a small convenience
@@ -34,10 +34,10 @@ Declaring a matrix does not claim those hosted jobs have already executed.
 
 `make build` runs `check` and produces:
 
-- `dist/games-1.0.0.zip`
-- `dist/games-1.0.0.tar.gz`
-- `dist/games-plugin-1.0.0.zip`
-- `dist/games-portable-plugin-1.0.0.zip`
+- `dist/games-2.0.0.zip`
+- `dist/games-2.0.0.tar.gz`
+- `dist/games-plugin-2.0.0.zip`
+- `dist/games-portable-plugin-2.0.0.zip`
 - `dist/SHA256SUMS`
 
 See the [plugin host contracts](PLUGIN_HOSTS.md) for which ZIP to extract.
@@ -83,7 +83,7 @@ of a configured project could contain:
 ```yaml
 schema_version: 1
 framework:
-  version: "1.0.0"
+  version: "2.0.0"
 engine:
   name: Godot
   version: "4.7.2"

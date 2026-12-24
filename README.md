@@ -386,7 +386,7 @@ require another prompt for every file. Host permission rules remain enforced.
 - [Third-party notices and rights boundaries](THIRD_PARTY_NOTICES.md)
 - [Executed validation and outstanding game/device acceptance](docs/VALIDATION.md)
 - [Maintaining Gamestudio](UPGRADING.md)
-- [1.0.0 changes](CHANGELOG.md)
+- [Changelog](CHANGELOG.md)
 - [Plugin packaging and host evidence](docs/PLUGIN_HOSTS.md)
 - [Refactor implementation record](docs/IMPLEMENTATION_PLAN.md)
 - [Contributing](CONTRIBUTING.md)

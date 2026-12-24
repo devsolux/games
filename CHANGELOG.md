@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.0.0 — 2026-12-24
+
 ### Added
 
 - ThreeNative 0.3.43 is the default engine, with a starter scene, the `web` target,
