@@ -468,7 +468,7 @@ class DeliveryTests(unittest.TestCase):
         text = ci.render(self.data)
         self.assertNotRegex(text, r"[&*]id\d+")
         path = self.root / "game-ci.yml"
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
         workflow = load_config(path)
         self.assertEqual(workflow["jobs"]["tests"]["steps"][3], workflow["jobs"]["build"]["steps"][3])
 

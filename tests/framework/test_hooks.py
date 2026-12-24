@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import shutil
 import stat
 import subprocess
 import sys
@@ -14,12 +13,12 @@ import zipfile
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 from games import distribution  # noqa: E402
-from support import framework_fixture, temporary_directory  # noqa: E402
+from support import BASH, framework_fixture, temporary_directory  # noqa: E402
 
 COMMIT_MSG = REPO / ".githooks/commit-msg"
 
 
-@unittest.skipUnless(shutil.which("bash"), "git hooks are shell scripts")
+@unittest.skipUnless(BASH, "git hooks are shell scripts")
 class CommitMessageHookTests(unittest.TestCase):
     def setUp(self):
         self.temporary = temporary_directory(prefix="games-hooks-")
@@ -27,8 +26,8 @@ class CommitMessageHookTests(unittest.TestCase):
         self.message = Path(self.temporary.name) / "COMMIT_EDITMSG"
 
     def run_hook(self, text: str) -> subprocess.CompletedProcess:
-        self.message.write_text(text, encoding="utf-8")
-        return subprocess.run(["bash", str(COMMIT_MSG), str(self.message)], capture_output=True, text=True)
+        self.message.write_text(text, encoding="utf-8", newline="\n")
+        return subprocess.run([BASH, str(COMMIT_MSG), str(self.message)], capture_output=True, text=True)
 
     def test_conventional_subjects_are_accepted(self):
         for text in ("feat: add jump buffering\n", "fix(save): keep the last slot\n\nBody.\n",

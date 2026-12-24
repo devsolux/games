@@ -2,10 +2,15 @@
 
 from pathlib import Path
 import shlex
+import shutil
 import sys
 import tempfile
 
 import yaml
+
+
+# The full path: on Windows a bare "bash" starts the WSL stub in System32, not Git Bash.
+BASH = shutil.which("bash")
 
 
 def temporary_directory(prefix: str = "games-test-"):
@@ -58,4 +63,4 @@ def framework_fixture(root: Path) -> None:
     }.items():
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8", newline="\n")

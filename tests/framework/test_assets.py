@@ -387,8 +387,9 @@ class AssetTests(unittest.TestCase):
         self.assertNotIn(str(Path(sys.executable).parent), text)
 
     def test_public_command_keeps_argument_structure_without_paths(self):
-        argv = ["/home/operator/provider-venv/bin/python", str(assets.TOOLS/"codeverse_bridge.py"),
-                "--checkout", "/home/operator/src/3dcodeverse", "--revision", "a"*40,
+        home = "C:/operator" if sys.platform == "win32" else "/home/operator"
+        argv = [f"{home}/provider-venv/bin/python", str(assets.TOOLS/"codeverse_bridge.py"),
+                "--checkout", f"{home}/src/3dcodeverse", "--revision", "a"*40,
                 "--", "make", "/literal prompt text, not a path", "--track", "static_object"]
         self.assertEqual(assets._public_command(self.root, argv),
                          ["python", "codeverse_bridge.py", "--checkout", "3dcodeverse",

@@ -39,7 +39,7 @@ class FrameworkSyncTests(unittest.TestCase):
     def write(self, root: Path, name: str, text: str) -> None:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8", newline="\n")
 
     def read(self, name: str) -> str:
         return (self.game / name).read_text()

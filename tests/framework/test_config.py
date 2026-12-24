@@ -6,7 +6,6 @@ import copy
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import unittest
@@ -21,7 +20,7 @@ from games.config import (  # noqa: E402
     resolve_code_root, resolve_command, resolve_setting, validate_local,
     validate_project,
 )
-from support import temporary_directory
+from support import BASH, temporary_directory
 
 
 class ConfigFixture(unittest.TestCase):
@@ -274,13 +273,13 @@ class ConfigTests(ConfigFixture):
         self.assertEqual(resolve_code_root(self.root), (None, "unset"))
 
 
-@unittest.skipUnless(shutil.which("bash"), "Bash hook integration needs Bash")
+@unittest.skipUnless(BASH, "Bash hook integration needs Bash")
 class BashConfigTests(ConfigFixture):
     def shell(self, command):
         env = dict(os.environ, GAMES_PYTHON=sys.executable, CLAUDE_PROJECT_DIR=str(self.root))
         env.pop("GAMES_CONFIG_CI", None)
         helper = REPO / ".claude/hooks/yaml-helper.sh"
-        return subprocess.run(["bash", "-c", 'source "$1"; ' + command, "games-test", str(helper)], cwd=self.root, env=env, text=True, capture_output=True)
+        return subprocess.run([BASH, "-c", 'source "$1"; ' + command, "games-test", str(helper)], cwd=self.root, env=env, text=True, capture_output=True)
 
     def test_public_wrappers_preserve_scalar_list_source_and_permissions(self):
         self.base["modes"] = {"rigor": "full", "automation_always_ask": ["a,b", "schema_changes"]}
@@ -346,7 +345,7 @@ class BashConfigTests(ConfigFixture):
         folder = self.root / "docs"
         folder.mkdir()
         env = dict(os.environ, GAMES_PYTHON=sys.executable, CLAUDE_PROJECT_DIR=str(self.root))
-        result = subprocess.run(["bash", str(REPO / ".claude/hooks/yaml-helper.sh"), "resolve_config", "--keys", "rigor"], cwd=folder, env=env, text=True, capture_output=True)
+        result = subprocess.run([BASH, str(REPO / ".claude/hooks/yaml-helper.sh"), "resolve_config", "--keys", "rigor"], cwd=folder, env=env, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("rigor: minimal (default)", result.stdout)
 
