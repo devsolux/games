@@ -179,7 +179,7 @@ fi
 # "Binary file ... matches" line as a TODO.
 if [ -n "$CODE_ROOT" ] && [ -d "$CODE_ROOT" ]; then
     _SS_SRC=(--include='*.gd' --include='*.cs' --include='*.cpp' --include='*.h' --include='*.hpp'
-             --include='*.c' --include='*.py' --include='*.rs' --include='*.lua')
+             --include='*.c' --include='*.py' --include='*.rs' --include='*.lua' --include='*.ts' --include='*.tsx')
     # tr: BSD wc (macOS) right-aligns its count, and these are printed as-is.
     TODO_COUNT=$(grep -rI "${_SS_SRC[@]}" "TODO" "$CODE_ROOT/" 2>/dev/null | wc -l | tr -d ' ')
     FIXME_COUNT=$(grep -rI "${_SS_SRC[@]}" "FIXME" "$CODE_ROOT/" 2>/dev/null | wc -l | tr -d ' ')

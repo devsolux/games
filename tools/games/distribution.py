@@ -20,6 +20,20 @@ from .config import framework_version, get_path, load_project
 # (/create-stories writes the game's docs/IMPLEMENTATION_PLAN.md).
 FRAMEWORK_ONLY = frozenset({"docs/ROADMAP.md", "docs/IMPLEMENTATION_PLAN.md"})
 
+# The ThreeNative starter game. make init ships it; from then on the game owns it,
+# so framework-sync never adds it to a game or replaces it. A game on another
+# engine removes these files (setup-engine, 7.5-scaffold.md).
+STARTER_FILES = frozenset({
+    "index.html", "package.json", "package-lock.json", "threenative.config.ts", "tsconfig.json",
+    "vite.config.mjs", ".github/workflows/game-ci.yml",
+})
+STARTER_ROOTS = ("assets/", "playtests/", "src/", "tests/unit/")
+
+
+def starter(name: str) -> bool:
+    """Whether a shipped file belongs to the game rather than the framework."""
+    return name in STARTER_FILES or (name.startswith(STARTER_ROOTS) and name not in ("src/CLAUDE.md", "src/.gitkeep"))
+
 
 def executable(name: str) -> bool:
     """Shell scripts and git hooks keep their executable bit: git ignores a hook without it."""

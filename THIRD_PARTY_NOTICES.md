@@ -6,6 +6,21 @@ The framework installs PyYAML 6.0.3 and jsonschema 4.26.0 separately. Their
 Python distributions include the applicable license notices. The optional
 3DCodeVerse implementation and dataset are external to Gamestudio.
 
+## ThreeNative engine
+
+npm installs the ThreeNative packages listed in `package.json`; this repository does
+not contain them. Source: https://github.com/ThreeNativeHQ/threenative-engine
+
+The runtime, asset, playtest and CLI packages declare MIT. `@threenative/core` 0.3.43
+declares `MIT AND GPL-2.0-or-later`. Its LICENSE file contains the MIT text, and its
+README assigns the GPL part to Blender scripts in a separate package. No GPL text was
+found in the published core package or in the web build. Ask the maintainers to
+confirm this before a commercial release.
+
+Three.js (MIT) is a dependency of those packages, and small parts of it are in the
+build. `tools/threenative/build.mjs` copies the license files for the shipped
+packages to `build/web/licenses/`. Ship them with the game.
+
 ## Optional 3DCodeVerse producer
 
 Source: https://github.com/gaoypeng/3dcodeverse

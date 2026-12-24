@@ -16,7 +16,7 @@ from pathlib import Path
 import subprocess
 
 from .common import atomic_json, safe_path
-from .distribution import FRAMEWORK_ONLY, contents, executable, version
+from .distribution import FRAMEWORK_ONLY, contents, executable, starter, version
 
 BASE_FILE = ".claude/framework-base.json"
 # Game configuration and the base record itself: the template's copies are only
@@ -108,11 +108,12 @@ def _uncommitted(game: Path, names: list[str]) -> set[str]:
 
 def plan(game: Path, source: Path, base: dict[str, str], take: set[str] = frozenset()) -> dict:
     """Classify every framework file; writes nothing."""
-    upstream = {name: data for name, data in contents(source).items() if name not in FRAMEWORK_ONLY and name not in NEVER_SYNC}
+    upstream = {name: data for name, data in contents(source).items()
+                if name not in FRAMEWORK_ONLY and name not in NEVER_SYNC and not starter(name)}
     actions: dict[str, list] = {"update": [], "add": [], "delete": [], "keep": [], "same": [], "local": []}
     replacing: list[str] = []  # files that hold local changes and are replaced only because of --take
     for name in sorted(set(upstream) | set(base)):
-        if name in NEVER_SYNC or name in FRAMEWORK_ONLY:
+        if name in NEVER_SYNC or name in FRAMEWORK_ONLY or starter(name):
             continue
         new = upstream.get(name)
         path = safe_path(game, name)

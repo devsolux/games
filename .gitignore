@@ -175,3 +175,6 @@ tests/behavioral/results/
 # Reviewed asset evidence is source provenance, not transient process output.
 # Inspect logs for sensitive content before committing; no automatic redaction.
 !/artifacts/assets/*/candidate/generation.log
+
+# ThreeNative generated asset cache and build driver
+/.threenative/

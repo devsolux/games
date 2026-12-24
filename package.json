@@ -1,0 +1,29 @@
+{
+  "name": "gamestudio-threenative",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "test": "node --test --test-reporter=junit --test-reporter-destination=build/test-results/game.xml tests/unit/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --host 127.0.0.1 --outDir build/web/game",
+    "pretest": "node -e \"require('node:fs').mkdirSync('build/test-results', {recursive:true})\"",
+    "playtest": "threenative-playtest --scenario \"playtests/*.playtest.json\" --browser-recipe webgpu --artifacts build/playtest --summary --server-command \"vite preview --host 127.0.0.1 --port $PORT --strictPort --outDir build/web/game\""
+  },
+  "dependencies": {
+    "@threenative/core": "0.3.43",
+    "@threenative/runtime-native": "0.3.44"
+  },
+  "devDependencies": {
+    "@threenative/assets": "0.3.45",
+    "@threenative/playtest": "0.3.43",
+    "@types/three": "0.187.0",
+    "create-threenative": "0.2.48",
+    "playwright": "1.62.1",
+    "typescript": "7.0.2",
+    "vite": "8.2.0"
+  }
+}

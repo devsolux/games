@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Added
+
+- ThreeNative 0.3.43 is the default engine, with a starter scene, the `web` target,
+  a build adapter, hosted CI, browser playtests and an engine reference.
+
+### Changed
+
+- The game runs on ThreeNative's C++/Wasm engine only. The build removes the
+  Three.js fallback, refuses `three` imports in `src/`, and fails if an unreviewed
+  Three.js module is bundled. A browser without WebGPU shows a message.
+- `make framework-sync` leaves the starter game's files to the game. It does not add
+  them to games on another engine.
+- **Breaking:** asset requests no longer accept the 3DCodeVerse `threejs` language or
+  the `scene` track.
+
+### Packaging
+
 - Build a dedicated Agent Plugins 1.0.0 archive for Codex CLI, Antigravity
   CLI, Copilot CLI and VS Code from the shared `estimate` skill. The Claude
   Code archive keeps its existing install ID and native skill metadata.

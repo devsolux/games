@@ -24,7 +24,7 @@ class ConfigError(ValueError):
 
 
 SCHEMA_VERSION = 1
-TARGETS = ("windows-x64", "linux-x64", "macos", "android", "ios")
+TARGETS = ("windows-x64", "linux-x64", "macos", "android", "ios", "web")
 HOSTS = ("linux", "windows", "macos")
 LOCAL_KEYS = frozenset({
     "modes.review_mode", "modes.automation", "modes.automation_always_ask",
@@ -62,8 +62,8 @@ ENUMS = {
     "platform.gamepad_support": ("Full", "Partial", "None"),
     "platform.touch_support": ("Full", "Partial", "None"),
     "accessibility.target": ("none", "standard", "aaa"),
-    "engine.name": ("Godot", "Unity", "Unreal"),
-    "engine.language": ("GDScript", "C#", "C++", "Blueprint"),
+    "engine.name": ("Godot", "Unity", "Unreal", "ThreeNative"),
+    "engine.language": ("GDScript", "C#", "C++", "Blueprint", "TypeScript"),
     "project.kind": ("game", "tool", "engine", "mod", "library"),
     "project.stage": ("Concept", "Systems Design", "Technical Setup", "Pre-Production", "Production", "Polish", "Release"),
     "features.session_state": ("on", "off"),
@@ -342,6 +342,18 @@ def validate_project(data: dict, require_game: bool = False) -> None:
     primary = get_path(data, "platform.primary_test_target")
     profiles = get_path(data, "build.targets", {})
     engine = get_path(data, "engine.name")
+    if engine == "ThreeNative":
+        if any(target != "web" for target in targets):
+            raise ConfigError("Only web has a verified ThreeNative build adapter")
+        if get_path(data, "engine.secondary_languages", []) or get_path(data, "engine.path"):
+            raise ConfigError("ThreeNative uses TypeScript and the project-local npm runtime")
+        if get_path(data, "engine.rendering", "WebGPU") != "WebGPU":
+            raise ConfigError("ThreeNative requires WebGPU")
+        version = get_path(data, "engine.version")
+        if version and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+            raise ConfigError("ThreeNative requires an exact stable engine.version")
+    elif "web" in targets:
+        raise ConfigError("The web adapter requires ThreeNative")
     if primary is not None and primary not in targets:
         raise ConfigError("platform.primary_test_target: must be a member of platform.targets")
     for target, profile in profiles.items():
@@ -351,10 +363,11 @@ def validate_project(data: dict, require_game: bool = False) -> None:
             raise ConfigError("engine.name: required when build profiles exist")
         if engine == "Godot" and "preset" not in profile:
             raise ConfigError(f"build.targets.{target}: Godot requires an export preset")
-        if engine in ("Unity", "Unreal") and "command" not in profile:
+        if engine in ("Unity", "Unreal", "ThreeNative") and "command" not in profile:
             raise ConfigError(f"build.targets.{target}: {engine} requires an explicit command argv list")
     language = get_path(data, "engine.language")
-    allowed_languages = {"Godot": {"GDScript", "C#", "C++"}, "Unity": {"C#"}, "Unreal": {"C++", "Blueprint"}}
+    allowed_languages = {"Godot": {"GDScript", "C#", "C++"}, "Unity": {"C#"}, "Unreal": {"C++", "Blueprint"},
+                         "ThreeNative": {"TypeScript"}}
     if engine and language and language not in allowed_languages[engine]:
         raise ConfigError(f"engine.language: {language!r} is not supported for {engine}")
     if require_game:
@@ -466,7 +479,7 @@ def resolve_code_root(root: str | Path, *, ci: bool = False) -> tuple[str | None
     base, _ = _load_sources(root, ci)
     engine = get_path(base, "engine.name")
     if engine:
-        return {"Godot": "src", "Unity": "Assets", "Unreal": "Source"}[engine], "engine.name"
+        return {"Godot": "src", "Unity": "Assets", "Unreal": "Source", "ThreeNative": "src"}[engine], "engine.name"
     candidates = [path.name for path in Path(root).iterdir() if path.is_dir() and path.name in ("src", "Assets", "Source")]
     return (candidates[0], "detected") if len(candidates) == 1 else (None, "unset")
 

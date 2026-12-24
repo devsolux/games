@@ -132,6 +132,15 @@ class FrameworkSyncTests(unittest.TestCase):
         self.run_sync(take=["CLAUDE.md"], apply=True)
         self.assertEqual(self.read("CLAUDE.md"), "# Framework v2\n")
 
+    def test_the_starter_game_is_never_pushed_into_an_existing_game(self):
+        self.write(self.template, "package.json", "{}\n")
+        self.write(self.template, "src/game.ts", "// starter\n")
+        self.write(self.template, "tools/threenative/build.mjs", "// adapter\n")
+        actions, _ = self.run_sync(apply=True)
+        self.assertEqual(actions["add"], ["tools/threenative/build.mjs"])
+        self.assertFalse((self.game / "package.json").exists())
+        self.assertFalse((self.game / "src/game.ts").exists())
+
     def test_a_second_sync_before_committing_the_first_still_updates(self):
         git(self.game, "init", "-q")
         git(self.game, "add", "-A")

@@ -10,6 +10,9 @@ Do not guess at post-cutoff API signatures — look them up first.
 
 ## Coding Standards
 
+- On ThreeNative, import from `@threenative/*` only. The build refuses `three`
+  imports in this directory. See
+  `docs/engine-reference/threenative/current-best-practices.md`
 - All public APIs require doc comments
 - Gameplay values must be **data-driven** (external config files), never hardcoded
 - Prefer dependency injection over singletons for testability

@@ -229,6 +229,11 @@ case "$ENGINE_LC" in
       [ -n "$UMAJ" ] && [ -n "$UMIN" ] && PROBE="$UMAJ.$UMIN${UPAT:+.$UPAT} (Engine/Build/Build.version)"
     fi
     ;;
+  threenative)
+    # npm installs the engine into the project, so the installed package is the binary.
+    PROBE="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+             node_modules/@threenative/core/package.json 2>/dev/null | head -1)"
+    ;;
 esac
 
 if [ -z "$PROBE" ]; then
@@ -238,6 +243,8 @@ if [ -z "$PROBE" ]; then
     skipped "declared version vs installed binary — no Godot executable found (commands.test, engine.path, PATH). A probe that could not run has not established absence."
   elif [ "$ENGINE_LC" = "unreal" ]; then
     skipped "declared version vs installed engine — no readable Engine/Build/Build.version under engine.path, the editor in commands.test, the launcher folder for the .uproject's EngineAssociation, or UnrealEditor-Cmd on PATH. A probe that could not run has not established absence."
+  elif [ "$ENGINE_LC" = "threenative" ]; then
+    skipped "declared version vs installed engine — node_modules/@threenative/core is not installed. Run npm ci --ignore-scripts. A probe that could not run has not established absence."
   else
     skipped "declared version vs installed binary — no $ENGINE binary found on PATH. A probe that could not run has not established absence."
   fi
@@ -255,7 +262,9 @@ else
 fi
 
 # --- 4/5. Godot: declared rendering + physics vs the real project file --------
-if [ "$ENGINE_LC" != "godot" ]; then
+if [ "$ENGINE_LC" = "threenative" ]; then
+  skipped "project-file checks — ThreeNative config is checked by the target profile validation below and by tests/unit/engine.test.mjs"
+elif [ "$ENGINE_LC" != "godot" ]; then
   skipped "project-file checks — implemented for Godot only; $ENGINE has no single equivalent file this script can read"
 elif [ ! -f project.godot ]; then
   skipped "project-file checks — no project.godot in this repo"

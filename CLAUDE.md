@@ -12,13 +12,15 @@ fallback values. A `CONFIG ERROR` blocks configuration-dependent work.
 Whitelisted `project.local.yaml` preferences apply to a developer session; CI
 never reads them. `.claude/docs/technical-preferences.md` is policy-only.
 
-The template starts with no game engine or targets selected. `/setup-engine`
-records the approved engine, exact version and platform feasibility, then creates
-real engine source/export configuration. Read the selected engine's versioned
+The template ships with ThreeNative selected for the `web` target and a starter
+scene. The C++/Wasm engine is the only engine: never import `three` in `src/`, add
+a `three` dependency, or restore a Three.js fallback. `/setup-engine` verifies this
+choice or records another approved engine, version and platform feasibility. Read the selected engine's versioned
 references on demand. Never infer build or device support from a template label.
 
-<!-- ENGINE-REFERENCE-IMPORT: /setup-engine inserts the chosen engine's
-     @docs/engine-reference/<engine>/VERSION.md import here after selection. -->
+<!-- ENGINE-REFERENCE-IMPORT: /setup-engine keeps the chosen engine's
+     @docs/engine-reference/<engine>/VERSION.md import here. -->
+@docs/engine-reference/threenative/VERSION.md
 
 ## Project structure and standards
 

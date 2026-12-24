@@ -36,7 +36,7 @@ paths:
         required: true
         artifact:
           glob: "project.yaml"
-          pattern: 'name:[[:space:]]*"?(Godot|Unity|Unreal)'
+          pattern: 'name:[[:space:]]*"?(Godot|Unity|Unreal|ThreeNative)'
         description: "Configure the engine and pin its version"
 
       - id: game-brief
@@ -115,7 +115,7 @@ phases:
         required: true
         artifact:
           glob: "project.yaml"
-          pattern: 'name:[[:space:]]*"?(Godot|Unity|Unreal)'
+          pattern: 'name:[[:space:]]*"?(Godot|Unity|Unreal|ThreeNative)'
         description: "Configure engine, pin version, set naming conventions and performance budgets"
 
       - id: test-setup

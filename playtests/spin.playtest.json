@@ -1,0 +1,13 @@
+{
+  "name": "spin",
+  "target": "web",
+  "schemaVersion": 1,
+  "viewport": { "width": 1280, "height": 720 },
+  "warmupFrames": 10,
+  "steps": [{ "kind": "wait", "label": "spinning", "waitTicks": 60, "release": true, "screenshot": true }],
+  "assert": {
+    "diagnostics": { "noConsoleErrors": true, "noNetworkErrors": true, "noRuntimeDiagnostics": true, "runtimeReady": true },
+    "components": [{ "entity": "beacon", "component": "yaw", "changed": true }],
+    "visual": [{ "region": { "x": 440, "y": 160, "width": 400, "height": 400, "minNonblankPixelRatio": 0.05 } }]
+  }
+}

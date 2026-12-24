@@ -24,7 +24,7 @@ EXCLUDED_PARTS = frozenset({
 # edit, so stale test and build evidence read as fresh.
 EXCLUDED_ROOTS = frozenset({
     "build", "builds", "dist", "reports", "test-results", "Library", "Temp",
-    "DerivedDataCache", "Saved", *TOOL_CACHES,
+    "DerivedDataCache", "Saved", ".threenative", *TOOL_CACHES,
 })
 EXCLUDED_PATHS = (
     "production/session-logs/", "production/session-state/", "production/qa/evidence/",

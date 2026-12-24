@@ -41,3 +41,31 @@ framework:
 # or called by make install/build/check. See docs/ASSET_PIPELINE.md.
 assets:
   enabled: false
+
+# ThreeNative owns the renderer, asset compilation, fixed step and input.
+engine:
+  name: ThreeNative
+  version: "0.3.43"
+  language: TypeScript
+  rendering: WebGPU
+specialists:
+  code: gameplay-programmer
+  primary: engine-programmer
+  shader: technical-artist
+  ui: ui-programmer
+platform:
+  targets: [web]
+  primary_test_target: web
+  input_methods: [keyboard, pointer]
+commands:
+  run: npm run dev
+  test: npm test
+  smoke: npm run typecheck && node tools/threenative/smoke.mjs
+testing:
+  framework: node:test
+  report: build/test-results/game.xml
+build:
+  targets:
+    web:
+      command: [node, tools/threenative/build.mjs]
+      artifact: build/web/game

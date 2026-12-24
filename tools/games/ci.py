@@ -1,4 +1,4 @@
-"""Generate the single deterministic game workflow for the Godot pilot adapter."""
+"""Generate the single deterministic game workflow for supported game adapters."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ PINS = {
     "python": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",  # v5
     "upload": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",  # v4
     "download": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",  # v4
+    "node": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",  # v4
     "godot": "chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6",  # v2
     "android": "android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",  # v3
     "java": "actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",  # v4
@@ -29,7 +30,7 @@ class _NoAliasDumper(yaml.SafeDumper):
         return True
 
 
-RUNNERS = {"linux-x64": "ubuntu-24.04", "windows-x64": "windows-2025", "macos": "macos-26", "android": "ubuntu-24.04", "ios": "macos-26"}
+RUNNERS = {"web": "ubuntu-24.04", "linux-x64": "ubuntu-24.04", "windows-x64": "windows-2025", "macos": "macos-26", "android": "ubuntu-24.04", "ios": "macos-26"}
 
 
 def base_steps() -> list[dict]:
@@ -41,28 +42,39 @@ def base_steps() -> list[dict]:
 
 
 def render(data: dict) -> str:
-    if get_path(data, "engine.name") != "Godot" or get_path(data, "engine.language") != "GDScript" or get_path(data, "engine.secondary_languages", []):
-        raise ConfigError("Automatic hosted CI is implemented for Godot/GDScript. /test-setup must provision and verify the chosen Unity/Unreal/.NET toolchain before authoring its single game-ci.yml; do not substitute an untrusted self-hosted PR job.")
+    engine = get_path(data, "engine.name")
+    language = get_path(data, "engine.language")
+    if (engine, language) not in {("ThreeNative", "TypeScript"), ("Godot", "GDScript")} or get_path(data, "engine.secondary_languages", []):
+        raise ConfigError("Automatic hosted CI is implemented for Godot/GDScript and ThreeNative/TypeScript. /test-setup must provision and verify the chosen Unity/Unreal/.NET toolchain before authoring its single game-ci.yml; do not substitute an untrusted self-hosted PR job.")
     targets = get_path(data, "platform.targets")
     if not get_path(data, "testing.report") or not all(resolve_command(data, name, "linux") for name in ("test", "smoke")):
         raise ConfigError("Hosted CI requires a JUnit report path and runnable Linux test/smoke commands from /test-setup")
     version = get_path(data, "engine.version")
-    if not re.fullmatch(r"4\.\d+\.\d+", version):
-        raise ConfigError("The hosted Godot adapter requires an exact stable 4.x.y release")
-    engine_step = {"name": "Install the exact engine and export templates", "uses": PINS["godot"], "with": {"version": version, "use-dotnet": False, "include-templates": True}}
+    if engine == "ThreeNative":
+        setup = [
+            {"name": "Set up Node", "uses": PINS["node"], "with": {"node-version": "24"}},
+            {"name": "Install locked ThreeNative toolchain", "run": "npm ci --ignore-scripts --no-audit --no-fund"},
+        ]
+    else:
+        if not re.fullmatch(r"4\.\d+\.\d+", version):
+            raise ConfigError("The hosted Godot adapter requires an exact stable 4.x.y release")
+        setup = [{"name": "Install the exact engine and export templates", "uses": PINS["godot"],
+                  "with": {"version": version, "use-dotnet": False, "include-templates": True}}]
     validation = base_steps() + [{"name": "Validate committed targets and workflow", "run": "python tools/games_cli.py validate --game --ci\npython tools/games_cli.py game-ci --check"}]
-    tests = base_steps() + [engine_step,
+    tests = base_steps() + setup + [
         {"name": "Run headless tests and smoke gate", "run": "python tools/games_cli.py game-test --ci"},
         {"name": "Retain executed test evidence", "if": "always()", "uses": PINS["upload"], "with": {
             "name": "game-test-evidence", "path": "build/evidence/\nreports/\ntest-results/\nbuild/test-results/", "if-no-files-found": "error", "retention-days": 14,
         }},
     ]
-    builds = base_steps() + [engine_step,
+    android = [
         {"name": "Install Java for Android", "if": "matrix.target == 'android'", "uses": PINS["java"], "with": {"distribution": "temurin", "java-version": "17.0.14+7"}},
         {"name": "Install Android export tools", "if": "matrix.target == 'android'", "uses": PINS["android"], "with": {
             "cmdline-tools-version": "12266719",
             "packages": "platform-tools platforms;android-35 build-tools;35.0.1 ndk;28.1.13356709 cmake;3.10.2.4988404",
         }},
+    ] if "android" in targets else []
+    builds = base_steps() + setup + android + [
         {"name": "Build and inspect unsigned candidate", "env": {"GAMES_BUILD_TARGET": "${{ matrix.target }}"}, "run": 'python tools/games_cli.py game-build --ci --target "$GAMES_BUILD_TARGET"'},
         {"name": "Retrieve the prerequisite test evidence", "uses": PINS["download"], "with": {"name": "game-test-evidence", "path": "."}},
         {"name": "Validate and package candidate with executable modes and evidence", "env": {"GAMES_BUILD_TARGET": "${{ matrix.target }}"}, "run": 'python tools/games_cli.py game-package --ci --target "$GAMES_BUILD_TARGET"'},

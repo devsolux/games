@@ -20,11 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # Engine API references go stale with every release; past this age an agent
 # should refresh before trusting them (docs/ROADMAP.md 6.3).
 REFERENCE_MAX_AGE_DAYS = 90
-ENGINE_REFERENCES = {"Godot": "godot", "Unity": "unity", "Unreal": "unreal"}
+ENGINE_REFERENCES = {"Godot": "godot", "Unity": "unity", "Unreal": "unreal", "ThreeNative": "threenative"}
 
 try:
     import yaml
-    from games.config import ConfigError, framework_version, get_path, load_config, load_project
+    from games.config import TARGETS, ConfigError, framework_version, get_path, load_config, load_project
     from games import assets, ci, distribution, framework_sync, game, plugin
 except ModuleNotFoundError as error:
     print(f"Missing dependency: {error.name}. Run make install or python tools/bootstrap.py install.", file=sys.stderr)
@@ -174,18 +174,18 @@ def main(argv: list[str] | None = None) -> int:
         entry.add_argument("--game", action="store_true")
         entry.add_argument("--ci", action="store_true")
         if name == "doctor":
-            entry.add_argument("--target", choices=tuple(game.GODOT_PLATFORMS))
+            entry.add_argument("--target", choices=TARGETS)
     entry = sub.add_parser("game-test")
     entry.add_argument("--ci", action="store_true")
     for name in ("game-build", "game-package"):
         entry = sub.add_parser(name)
-        entry.add_argument("--target", required=True, choices=tuple(game.GODOT_PLATFORMS))
+        entry.add_argument("--target", required=True, choices=TARGETS)
         entry.add_argument("--ci", action="store_true")
     entry = sub.add_parser("game-ci")
     entry.add_argument("--check", action="store_true")
     entry = sub.add_parser("evidence-check")
     group = entry.add_mutually_exclusive_group(required=True)
-    group.add_argument("--target", choices=tuple(game.GODOT_PLATFORMS))
+    group.add_argument("--target", choices=TARGETS)
     group.add_argument("--tests", action="store_true")
     entry.add_argument("--ci", action="store_true")
     entry = sub.add_parser("framework-sync", help="Update a game's framework files from a template checkout (dry run unless --apply)")

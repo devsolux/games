@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from .process import run_command as _run
 from .assets import check_staged
+from . import threenative
 
 from datetime import datetime, timezone
 import gzip
@@ -236,6 +237,8 @@ def validate_game(root: Path, *, ci: bool = False) -> dict:
         if not safe_path(root, scene.removeprefix("res://")).is_file():
             raise ConfigError("Godot main scene is missing")
         godot_presets(root, data)
+    elif engine == "ThreeNative":
+        threenative.validate(root, data)
     elif engine == "Unity":
         pin = safe_path(root, "ProjectSettings/ProjectVersion.txt")
         if not pin.is_file() or f"m_EditorVersion: {get_path(data, 'engine.version')}" not in pin.read_text(encoding="utf-8-sig").splitlines():
@@ -283,7 +286,10 @@ def engine_version(data: dict) -> tuple[str, str]:
 
 
 def preflight(root: Path, data: dict, target: str | None = None) -> dict:
-    binary, actual = engine_version(data)
+    if get_path(data, "engine.name") == "ThreeNative":
+        binary, actual = threenative.probe(root, data)
+    else:
+        binary, actual = engine_version(data)
     host = host_name()
     if target:
         if target not in get_path(data, "platform.targets"):
@@ -534,7 +540,9 @@ def inspect_artifact(root: Path, target: str, artifact: Path, *, engine: str, em
     paths = [artifact] if artifact.is_file() else list(artifact.rglob("*"))
     if any(path.is_symlink() for path in paths):
         raise ConfigError("Artifact contains a symlink; normalize it in the platform adapter")
-    if target == "windows-x64":
+    if target == "web":
+        threenative.inspect_web(artifact)
+    elif target == "windows-x64":
         with artifact.open("rb") as stream:
             raw = stream.read(64)
             offset = struct.unpack_from("<I", raw, 0x3C)[0] if len(raw) >= 0x40 else 0

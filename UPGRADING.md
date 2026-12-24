@@ -1,5 +1,11 @@
 # Maintaining Gamestudio
 
+`make framework-sync` never adds or replaces the ThreeNative starter game (`src/`,
+`assets/`, `playtests/`, `tests/unit/`, `package.json` and the other files named in
+`tools/games/distribution.py`). To move an existing game to ThreeNative, use
+`/setup-engine`. For an engine upgrade, follow
+`docs/engine-reference/threenative/VERSION.md`.
+
 Gamestudio has one active configuration schema and command surface. There are no
 runtime compatibility aliases, automatic migration scripts, or fallback config
 sources. `framework.version` in `project.yaml` names the framework release.
