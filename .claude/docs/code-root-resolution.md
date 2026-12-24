@@ -7,6 +7,7 @@ Use this procedure whenever a skill reads, scans, counts or writes game source.
 | Committed `engine.name` | Code root | Engine convention |
 |---|---|---|
 | `Godot` | `src/` | Game code under the project resource root |
+| `ThreeNative` | `src/` | TypeScript bundled by Vite from `src/main.ts` and `src/game.ts` |
 | `Unity` | `Assets/` | Scripts under `Assets/`, packages under `Packages/` |
 | `Unreal` | `Source/` | Native game code under `Source/<Module>/`; assets under `Content/` |
 
@@ -21,7 +22,7 @@ Use this procedure whenever a skill reads, scans, counts or writes game source.
 3. Otherwise the root is unresolved. Invalid configuration is an error, not a
    reason to guess a source directory.
 
-`src/` is the Godot convention. A configured Unity or Unreal game keeps its
+`src/` is the Godot and ThreeNative convention. A configured Unity or Unreal game keeps its
 engine-specific paths; the framework does not relocate it to `src/`.
 
 ## Unresolved behavior

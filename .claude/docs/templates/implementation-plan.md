@@ -47,14 +47,14 @@ independently advances a validation state.
 make game-validate
 make game-test
 make game-build TARGET=[selected-target]
-# For the managed Godot/GDScript hosted adapter:
+# For the managed Godot/GDScript and ThreeNative/TypeScript hosted adapters:
 make game-ci
 ```
 
 Read `project.yaml` for the native run/test/smoke commands and test-report path.
 Unity/Unreal/.NET/native workflows require their verified provisioned toolchain
 and are authored at the same canonical path by `/test-setup`; the built-in hosted
-CI generator is Godot/GDScript-only. A custom user-owned canonical workflow
+CI generator covers Godot/GDScript and ThreeNative/TypeScript only. A custom user-owned canonical workflow
 is inspected directly; managed drift checks do not overwrite its custom jobs.
 CI uses committed configuration and the same deterministic entry points; a local
 override does not change its target matrix. `.github/workflows/game-ci.yml` owns

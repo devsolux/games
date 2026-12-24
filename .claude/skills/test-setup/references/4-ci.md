@@ -26,7 +26,7 @@ only and intentionally refuses user-owned workflows.
 
 ## Generate from committed configuration
 
-For the built-in **Godot/GDScript-only hosted adapter**, use the existing entry
+For the built-in **Godot/GDScript and ThreeNative/TypeScript hosted adapters**, use the existing entry
 point after native profiles are configured:
 
 ```bash
@@ -64,11 +64,12 @@ selected target is represented or blocks generation explicitly.
 | Engine | Test ownership | Build ownership | Unavailable capability |
 |--------|----------------|-----------------|------------------------|
 | Godot / GDScript | Bundled `tests/support/run_tests.gd` (or owner-approved gdUnit4) and fresh JUnit output | Exact native export presets with version-matched binary/templates | BLOCKED until runner/templates/native SDKs are configured |
+| ThreeNative / TypeScript | `npm test` (Node runner) and its JUnit output; the smoke command type-checks and starts the Wasm engine | `tools/threenative/build.mjs`, target `web` | Browser playtests need a GPU and a display, so they are a separate local observation, never a CI pass |
 | Unity | Actual EditMode/PlayMode native assemblies and results | Committed deterministic argv build script calling verified editor/build methods | BLOCKED until compatible editor, modules, runner and safe licensing exist |
 | Unreal | Compiled game-module Automation tests and parsed results | Committed deterministic argv adapter using verified UBT/UAT/project targets | BLOCKED until native editor/toolchain and trusted runner exist |
 
-Do not translate a missing Unity/Unreal adapter into Godot commands. Godot is the
-built-in pilot, not a claim that a blank template already exports every OS.
+Do not translate a missing Unity/Unreal adapter into Godot commands. Godot and
+ThreeNative are the built-in adapters, not a claim that a blank template already exports every OS.
 Runner labels and toolchains must match generated configuration and actual
 provisioning; verify current official documentation when setting them.
 

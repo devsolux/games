@@ -23,7 +23,7 @@ up. Work happens on `main` under CLAUDE.md "Git: main only".
 | G1 | Never run against a real engine; no example game exists | `docs/VALIDATION.md` lists real exports, hosted CI, native runs and devices as NOT VERIFIED; `tests/framework` stubs every engine call |
 | G2 | The default (`minimal`) path ends when the last story closes — no route to a shipped build | `workflow-catalog.yaml` minimal path; `/team-release` requires stage Release; nothing at minimal runs `/gate-check` |
 | G3 | The AI cannot see or play the game: launch, screenshot, playthrough, performance and visual checks are manual | `run-and-observe.md` is procedure only; no `game-run`/capture command; `performance.*` keys have no reader |
-| G4 | Only Godot/GDScript is automated; Unity/Unreal have no scaffold, build adapter, JUnit converter or CI | `ci.py` refuses them; Unity's documented NUnit output fails the JUnit gate |
+| G4 | Only Godot/GDScript and ThreeNative/TypeScript (web) are automated; Unity/Unreal have no scaffold, build adapter, JUnit converter or CI | `ci.py` refuses them; Unity's documented NUnit output fails the JUnit gate |
 | G5 | Art and audio stop at specs and prompts; only 3D GLB has a (separately provisioned) pipeline | `art-director`/`sound-designer` must not create assets; `docs/ASSET_PIPELINE.md` |
 | G6 | Workflow and enforcement exist only inside Claude Code; a second AI gets a 40-line `AGENTS.md` | skills use `!` bootstrap, `AskUserQuestion`, `Agent`; hooks are Claude PreToolUse only; no git hooks |
 | G7 | Handoff state is not shared: the session checkpoint and the autonomous decision log are gitignored; stories have no owner/claim field | `.gitignore` (session-state, session-logs); `sprint-status.yaml` vs story status vocabularies differ |

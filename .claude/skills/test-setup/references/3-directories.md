@@ -20,7 +20,7 @@ existing tests. Verify any changed native assembly boundaries.
 # Test Infrastructure
 
 **Engine**: [engine name + version]
-**Test Framework**: [Bundled GDScript runner (`tests/support/run_tests.gd`) | GdUnit4 (owner-approved) | Unity Test Framework | UE Automation]
+**Test Framework**: [Bundled GDScript runner (`tests/support/run_tests.gd`) | GdUnit4 (owner-approved) | Unity Test Framework | UE Automation | Node test runner]
 **CI**: `.github/workflows/game-ci.yml`
 **Setup date**: [date]
 
@@ -55,6 +55,8 @@ production/qa/
 Names follow the engine's language (`.claude/rules/test-standards.md`):
 - **Godot**: file `[system]_[feature]_test.gd`, function `test_[scenario]_[expected]`
   — `combat_damage_test.gd` → `test_base_attack_returns_expected_damage()`
+- **ThreeNative**: file `[system].test.mjs`, `test("[scenario] [expected]")`
+  — `combat.test.mjs` → `test("a base attack returns the expected damage")`
 - **Unity**: class `[System]Tests` in `[System]Tests.cs`, method `[Scenario]_[Expected]`
   — `CombatTests.cs` → `BaseAttack_ReturnsExpectedDamage()`
 - **Unreal**: class `F[System][Scenario]Test`, test name `<Project>.[System].[Scenario]`
@@ -67,7 +69,7 @@ Names follow the engine's language (`.claude/rules/test-standards.md`):
 | Story Type | Required Evidence | Location |
 |---|---|---|
 | Logic | Automated unit test — must pass | `tests/unit/[system]/` |
-| Integration | Integration test OR playtest doc | `tests/integration/[system]/` |
+| Integration | Integration test OR playtest doc | `tests/integration/[system]/` (ThreeNative: `playtests/`) |
 | Visual/Feel | Screenshot + lead sign-off | `production/qa/evidence/` |
 | UI | Retained screenshot of each screen touched | `production/qa/evidence/` |
 | Config/Data | Smoke check pass | `production/qa/smoke-*.md` |

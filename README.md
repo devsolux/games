@@ -163,7 +163,7 @@ package-relative skill mount.
 | `make game-test` | Execute configured tests and smoke checks; reject failed or zero-test runs |
 | `make game-build TARGET=linux-x64` | Build and inspect one unsigned game candidate |
 | `make game-package TARGET=linux-x64` | Package a verified candidate and its evidence, preserving executable modes |
-| `make game-ci` | Generate the canonical Godot/GDScript game workflow |
+| `make game-ci` | Generate the canonical game workflow (ThreeNative/TypeScript or Godot/GDScript) |
 | `make evidence-check TARGET=linux-x64` | Recheck source, commands, reports, artifacts and retained log hashes |
 
 The equivalent interface is `python tools/games_cli.py <command>`. Use the installed
@@ -281,17 +281,36 @@ commands belong to `build.targets`, not the removed scalar `commands.build`.
 
 ## Engines and platform coverage
 
+**ThreeNative is the default engine.** The template ships with it selected, a small
+starter scene and the `web` target. The game runs on ThreeNative's C++ engine,
+compiled to WebAssembly and drawing with WebGPU. There is no Three.js or WebGL2
+fallback: a browser without WebGPU shows a clear message. You need Node 24.
+
+```bash
+npm ci --ignore-scripts        # Install the pinned engine
+npm run dev                    # Play with live reload
+make game-test                 # Unit tests, type check and Wasm engine smoke test
+make game-build TARGET=web     # Build and inspect build/web/game
+npm run playtest               # Play the build in a real browser (needs a GPU and display)
+```
+
+Host the build with the `_headers` file that it contains, so that the engine can use
+worker threads. See the [engine reference](docs/engine-reference/threenative/VERSION.md)
+for pins, upgrade steps and API guidance. Desktop and Android builds of ThreeNative
+have no adapter here yet.
+
 Godot, Unity and Unreal retain their existing specialist and source-root
 workflows. **Unity and Unreal are advice-only for now** ([roadmap](docs/ROADMAP.md)
 5.7): their specialists, rules and engine references guide the work, but the
 framework ships no scaffold, build adapter, test-report converter or generated
 CI for them, so such a project provides and verifies those itself.
-**Godot/GDScript is the built-in hosted CI pilot.** Its target IDs are
+**ThreeNative/TypeScript and Godot/GDScript have built-in hosted CI.** Godot target IDs are
 `windows-x64`, `linux-x64`, `macos`, `android`, and `ios`; only selected targets
-are generated into the matrix. The template starts with none selected.
+are generated into the matrix.
 
 | Target | Built-in candidate gate | Separate acceptance |
 |---|---|---|
+| Web | ThreeNative engine binding, both Wasm binaries and the asset inventory; no upstream Three.js renderer or loader | `npm run playtest`, then supported browsers and devices |
 | Windows | x86-64 PE executable and game content | Native Windows launch and gameplay |
 | Linux | x86-64 ELF, executable permission and content | Native graphics/input/gameplay |
 | macOS | Unsigned app layout, Info.plist, Mach-O and content | Native launch; distribution signing/notarization if required |
@@ -318,7 +337,7 @@ Start **Gamestudio framework checks and distribution** manually from GitHub
 Actions. It checks the framework on Linux, Windows and macOS, then packages it
 after the checks pass. The workflow runs deterministic CLI commands.
 
-A configured Godot/GDScript game gets one generated
+A configured ThreeNative or Godot/GDScript game gets one generated
 `.github/workflows/game-ci.yml`:
 
 1. Validate committed config and exact workflow contents.

@@ -2,16 +2,18 @@
 
 Show the engine-native files to create or reconcile:
 
-- Godot test roots under `tests/unit/` and `tests/integration/`; Unity under
+- Godot test roots under `tests/unit/` and `tests/integration/`; ThreeNative under
+  `tests/unit/` and `playtests/`; Unity under
   `Assets/Tests/EditMode/` and `PlayMode/`; Unreal inside the actual game module.
 - `tests/README.md`, `tests/smoke/critical-paths.md`, and
   `production/qa/evidence/` for retained visual/manual evidence.
 - Runner setup and `commands.test/smoke` plus the fresh `testing.report` glob.
   For Godot that is the bundled runner copied from `assets/godot/` into
   `tests/support/` (no download). gdUnit4 enters the changeset only as a
-  separate download question the owner must approve explicitly.
+  separate download question the owner must approve explicitly. For ThreeNative
+  the starter's `npm test` and smoke script already write the report.
 - `.github/workflows/game-ci.yml`, generated through `make game-ci` for the
-  managed Godot/GDScript adapter (explicitly authored for other provisioned
+  managed Godot/GDScript and ThreeNative/TypeScript adapters (explicitly authored for other provisioned
   engines), with any
   deliberate migration of the previous game workflow. Name preserved custom
   jobs and any changed required-check names; do not alter branch protection

@@ -30,7 +30,8 @@ Do not guess the language from `engine.name`.
 Resolve the relevant configured specialist; `null`, empty and missing are
 unset, never agent names. If no specialist is configured, derive the generic
 agent from the configured engine: Godot → `godot-specialist`, Unity →
-`unity-specialist`, Unreal → `unreal-specialist`. If the engine is unset, report
+`unity-specialist`, Unreal → `unreal-specialist`, ThreeNative →
+`engine-programmer`. If the engine is unset, report
 BLOCKED and route to `/setup-engine`; do not read a Markdown config mirror.
 
 Spawn a specialist only for a named responsibility the primary cannot already

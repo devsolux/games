@@ -295,7 +295,7 @@ just translating text. This mode validates the implementation.
 Determine the engine from validated `engine.name` in `project.yaml`. If it is absent, mark engine-specific extraction NOT ASSESSED and establish the engine before applying engine-specific changes. Then check:
 
 **Layout mirroring**
-- Is RTL layout enabled in the engine? (Godot: `Control.layout_direction`, Unity: `RTL Support` package, Unreal: text direction flags)
+- Is RTL layout enabled in the engine? (Godot: `Control.layout_direction`, Unity: `RTL Support` package, Unreal: text direction flags, ThreeNative: `dir="rtl"` in the web UI; the in-scene `CanvasLayer` HUD is NOT SOURCEABLE for RTL)
 - Are all UI containers set to auto-mirror, or are positions hardcoded?
 - Do progress bars, health bars, and directional indicators mirror correctly?
 

@@ -30,7 +30,7 @@ appropriate design or architecture documentation. Use this when:
 - `architecture` → Generate an Architecture Decision Record (ADR)
 - `concept` → Generate a concept document from prototype
 
-**Path**: Directory or file to analyze, under the code root — `src/` Godot,
+**Path**: Directory or file to analyze, under the code root — `src/` Godot and ThreeNative,
 `Assets/` Unity, `Source/<Module>/` Unreal (`.claude/docs/code-root-resolution.md`)
 - `src/gameplay/combat/` → All combat-related code (Godot)
 - `Assets/Scripts/Core/EventSystem.cs` → Specific file (Unity)

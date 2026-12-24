@@ -28,6 +28,7 @@ the only place its test runner compiles them (`.claude/docs/directory-structure.
 | Engine | Helper root |
 |---|---|
 | Godot | `tests/helpers/` |
+| ThreeNative | `tests/helpers/` — plain `.mjs` modules. `npm test` runs `tests/unit/*.test.mjs` only, so a helper is never counted as a test. |
 | Unity | `Assets/Tests/EditMode/Helpers/` — inside the `EditModeTests` assembly `/test-setup` creates. If PlayMode tests need the same helpers, ask before creating `Assets/Tests/Helpers/TestHelpers.asmdef` and referencing it from both test assemblies. |
 | Unreal | `Source/<Module>/Private/Tests/Helpers/` |
 
@@ -94,7 +95,8 @@ Establish required engine/test-framework facts before generating helpers:
   `tests/support/run_tests.gd`), or gdUnit4 (`gdunit4`) only when the
   owner-approved `addons/gdUnit4/` is installed and `commands.test` invokes it;
   Unity → Unity Test Framework (`unity-test-framework`, NUnit), Unreal → Unreal
-  Automation (`unreal-automation`). NOT ASSESSED when `engine.name` is unset.
+  Automation (`unreal-automation`), ThreeNative → Node's built-in runner
+  (`node:test` with `node:assert/strict`). NOT ASSESSED when `engine.name` is unset.
 
 If `engine.name` is not configured: "Engine not configured. Run `/setup-engine` first."
 
@@ -109,6 +111,7 @@ Scan the engine's test root for patterns already in use (Godot `tests/`, Unity
 Glob pattern="tests/**/*_test.*"                  (Godot)
 Glob pattern="Assets/Tests/**/*Tests.cs"          (Unity)
 Glob pattern="Source/*/Private/Tests/**/*.cpp"    (Unreal)
+Glob pattern="tests/unit/**/*.test.mjs"           (ThreeNative)
 ```
 
 For a representative sample (up to 5 files), read the test files and extract:
@@ -489,7 +492,8 @@ After writing: Verdict: **COMPLETE** — helper files created.
 "Helper files created. To use them in a test:
 - Godot: `class_name` is auto-imported — no explicit import needed
 - Unity: Add `using` directive or reference the test assembly
-- Unreal: `#include \"Tests/Helpers/GameTestHelpers.h\"` (from inside the module)"
+- Unreal: `#include \"Tests/Helpers/GameTestHelpers.h\"` (from inside the module)
+- ThreeNative: `import { … } from \"../helpers/[name].mjs\"`"
 
 ---
 

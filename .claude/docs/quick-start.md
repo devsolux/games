@@ -7,7 +7,8 @@ organizes 49 specialized AI agents into a studio hierarchy that mirrors
 real game development teams, with defined responsibilities, delegation
 rules, and coordination protocols. It includes engine-specialist agents
 for Godot, Unity, and Unreal — each with dedicated sub-specialists for
-major engine subsystems. All design agents and templates are grounded in
+major engine subsystems. ThreeNative, the engine the template ships with, uses
+the existing engine, gameplay, UI and technical-art agents. All design agents and templates are grounded in
 established game design theory (MDA Framework, Self-Determination Theory,
 Flow State, Bartle Player Types). Use whichever engine set matches your project.
 
@@ -84,6 +85,7 @@ Ask yourself: "What department would handle this in a real studio?"
 | Check accessibility compliance | `accessibility-specialist` |
 | Get Unreal Engine advice | `unreal-specialist` |
 | Get Unity advice | `unity-specialist` |
+| Get ThreeNative advice | `engine-programmer` |
 | Get Godot advice | `godot-specialist` |
 | Design GAS abilities/effects | `ue-gas-specialist` |
 | Define BP/C++ boundaries | `ue-blueprint-specialist` |

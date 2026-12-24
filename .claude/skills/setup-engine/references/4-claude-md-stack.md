@@ -63,11 +63,19 @@ authority. Preserve unrelated project guidance and replace any existing
 The Language line follows the primary-language answer above: the first form for
 `[A]` (`engine.language: "C++"`), the second for `[B]` (`"Blueprint"`).
 
+**For ThreeNative:**
+```markdown
+- **Engine**: ThreeNative [version] — C++ engine as Wasm, WebGPU only
+- **Language**: TypeScript
+- **Build System**: Vite through `tools/threenative/build.mjs`
+- **Asset Pipeline**: `@threenative/assets`
+```
+
 ### Engine reference import
 
 In the same CLAUDE.md write, locate and preserve the complete
-`ENGINE-REFERENCE-IMPORT` comment. On first setup the template has no active
-engine import: insert the selected import immediately **below the closing
+`ENGINE-REFERENCE-IMPORT` comment. The template ships with the ThreeNative
+import active. In a file with no active import, insert the selected import immediately **below the closing
 comment**, on its own line. If an active `@docs/engine-reference/<engine>/VERSION.md`
 line already follows that marker, replace that line with the selected import.
 Do not put the import inside the comment or append duplicates. Preserve other
@@ -76,6 +84,7 @@ marker and selected import together in the project/engine truth section:
 - Godot → `@docs/engine-reference/godot/VERSION.md`
 - Unity → `@docs/engine-reference/unity/VERSION.md`
 - Unreal → `@docs/engine-reference/unreal/VERSION.md`
+- ThreeNative → `@docs/engine-reference/threenative/VERSION.md`
 
 Re-running `/setup-engine` for the same engine leaves one selected import;
 changing engines updates that same import after the engine change is approved.

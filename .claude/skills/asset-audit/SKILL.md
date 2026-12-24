@@ -87,7 +87,7 @@ evidence that generated art has passed any check.
 
 ## Phase 2: Scan Asset Directories
 
-Assets live under the engine's asset root: `assets/` on Godot, `Assets/` on
+Assets live under the engine's asset root: `assets/` on Godot and ThreeNative, `Assets/` on
 Unity, `Content/` on Unreal. Resolve the engine and its code root per
 `.claude/docs/code-root-resolution.md`; that code root is the one Phase 3's
 orphan and missing-asset searches read. If it is unresolved, stop:
@@ -97,6 +97,7 @@ Scan the asset root using Glob:
 
 - **Godot** — `assets/art/**/*`, `assets/audio/**/*`, `assets/vfx/**/*`,
   `assets/shaders/**/*`, `assets/data/**/*`
+- **ThreeNative** — `assets/**/*`; compiled output in `.threenative/` is not source
 - **Unity** — `Assets/**/*`, leaving out scripts (`*.cs`, `*.asmdef`) and `*.meta` files
 - **Unreal** — `Content/**/*.uasset` and `Content/**/*.umap`
 
@@ -113,7 +114,7 @@ scanned files — Naming, Size, Format, Orphaned — are
 - Audio: `[category]_[context]_[name]_[variant].[ext]`
 - All files must be lowercase with underscores
 
-These are Godot's conventions. Unity and Unreal name assets in PascalCase, so on
+These are the Godot and ThreeNative conventions. Unity and Unreal name assets in PascalCase, so on
 those engines check names only against a naming rule the art bible states; with
 none, Naming is `NOT ASSESSED — no naming rule for <engine>` (name `/art-bible`).
 

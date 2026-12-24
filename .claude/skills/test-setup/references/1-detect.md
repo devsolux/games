@@ -15,6 +15,8 @@ Detect the actual native project before proposing files. Follow
   with this skill's `assets/godot/` copies), or an owner-approved
   `addons/gdUnit4/bin/GdUnitCmdTool.gd` (capital U). Neither present means
   the bundled runner is to be installed; it needs no download.
+- ThreeNative: `package.json`, `threenative.config.ts`, `tests/unit/*.test.mjs`
+  (Node's built-in runner) and `playtests/*.playtest.json` (browser scenarios).
 - Unity: `ProjectSettings/ProjectVersion.txt`, Packages manifest, and
   `Assets/Tests/EditMode/` / `Assets/Tests/PlayMode/` assemblies.
 - Unreal: the actual `.uproject`, primary module and

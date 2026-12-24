@@ -24,7 +24,7 @@ not choose targets, plan the game, or run AI inside CI.
 
 **Output:** engine-native test roots and runner/report configuration, required
 smoke checks, evidence locations, and `.github/workflows/game-ci.yml`: generated through `tools/games_cli.py` for
-Godot/GDScript, or authored after verified native provisioning for other engines. Framework CI remains separate from game CI.
+Godot/GDScript and ThreeNative/TypeScript, or authored after verified native provisioning for other engines. Framework CI remains separate from game CI.
 
 ---
 
@@ -64,6 +64,8 @@ Godot/GDScript, or authored after verified native provisioning for other engines
   installed into the game's `tests/support/` with no download. gdUnit4 is an
   optional upgrade: downloading it is an external effect that needs the owner's
   explicit approval, and a decline keeps the bundled runner.
+- ThreeNative tests use Node's built-in runner, which the starter already
+  configures. Do not add another test framework without an owner decision.
 - Licensing and protected runner access must be provisioned through approved
   project administration, not secrets exposed to untrusted PR code.
 - **COMPLETE** means the stated infrastructure scope is present and its required

@@ -685,6 +685,7 @@ shared procedure and existing authorization.
 | Engine | Default test framework | Alternatives |
 |--------|------------------------|--------------|
 | Godot | `bundled` (the framework's `tests/support/run_tests.gd`, no download) | `gdunit4` (only after the owner approves its download), `godot-test`, `WAT` |
+| ThreeNative | `node:test` | custom |
 | Unity | `unity-test-framework` | `nunit`, custom |
 | Unreal | `unreal-automation` | Google Test, custom |
 
@@ -1251,20 +1252,22 @@ required at `standard` and `minimal` levels.
 
 **Controls:** Which engine-specific specialist agents are routed to for code
 implementation, review, and architecture validation
-**Values:** `Godot` | `Unity` | `Unreal`
-**Default:** `[UNSET]` — must be configured via `/setup-engine`
+**Values:** `Godot` | `Unity` | `Unreal` | `ThreeNative`
+**Default:** none in the schema. The template ships `ThreeNative` selected; `/setup-engine` changes it
 **Set by:** `/setup-engine`
 **Read by:** `dev-story`, `code-review`, `architecture-decision`, `create-architecture`, `team-combat`, `team-ui`, `team-audio`
 
 `engine` and `specialists` are committed configuration. `/setup-engine` writes
-these once from approved choices. `engine.name` is Godot, Unity or Unreal;
+these once from approved choices. `engine.name` is Godot, Unity, Unreal or ThreeNative;
 `engine.language` is the primary gameplay language. Optional
 `engine.secondary_languages` records additional approved language use (for
 example `GDScript` plus `["C#"]`). `engine.version` is the exact editor version
 for game builds; `engine.path` optionally identifies the configured executable
 or Unreal root. Build host environment may supply executable discovery; local
 configuration cannot replace engine facts. Rendering and physics must fit the
-selected targets and actual 2D/3D project.
+selected targets and actual 2D/3D project. ThreeNative accepts TypeScript, an exact
+`@threenative/core` version and `rendering: WebGPU` only, and rejects `engine.path`
+because npm installs the engine into the project.
 
 > **This is a project attribute, not a mode.** Engine choice drives specialist
 > routing the same way `platform.multiplayer` drives network routing — skills
@@ -1279,6 +1282,7 @@ selected targets and actual 2D/3D project.
 | **Godot** | `godot-gdscript-specialist` (GDScript) or `godot-csharp-specialist` (C#) — driven by `engine.language` | `godot-shader-specialist` | `godot-specialist` | `godot-gdextension-specialist` |
 | **Unity** | `unity-specialist` | `unity-shader-specialist` | `unity-ui-specialist` | `unity-addressables-specialist`, `unity-dots-specialist` |
 | **Unreal** | `unreal-specialist` | `unreal-specialist` | `ue-umg-specialist` | `ue-gas-specialist`, `ue-blueprint-specialist`, `ue-replication-specialist` |
+| **ThreeNative** | `gameplay-programmer` | `technical-artist` | `ui-programmer` | none; the primary engine specialist is `engine-programmer` |
 | **[UNSET]** | No specialist spawned — warning emitted | No specialist spawned | No specialist spawned | None |
 
 ---
@@ -1324,7 +1328,8 @@ by `build.targets`, never a host-selected scalar command.
 ## platform.targets and platform.primary_test_target
 
 **Values:** a unique list drawn from `windows-x64`, `linux-x64`, `macos`,
-`android`, `ios`; primary test target must be a member. **Default:** absent.
+`android`, `ios`, `web`; `web` requires ThreeNative, which accepts no other target;
+primary test target must be a member. **Default:** absent.
 **Set by:** `/setup-engine` using the approved brief's target set.
 **Read by:** onboarding, target validation, deterministic builds/CI, QA and
 release flows. Target labels state intent; they never assert build/device support.
@@ -1344,7 +1349,9 @@ brief has not established them.
 and release artifact checks. Validation and execution share `tools/games`.
 
 A Godot target requires exactly `preset` (the actual named export preset) and
-`artifact`. Unity/Unreal use `command` (a nonempty argv list) and `artifact`.
+`artifact`. ThreeNative requires the shipped
+`command: [node, tools/threenative/build.mjs]` and `artifact: build/web/game`.
+Unity/Unreal use `command` (a nonempty argv list) and `artifact`.
 Commands are executed as explicit arguments, without shell expansion. The
 builder validates real engine/project/profile files before executing a target.
 
@@ -1391,8 +1398,8 @@ conventions into a brief, manifest or spec. **NOT by `/code-review` and NOT by
 > and `validate-commit.sh` does not warn on violations — neither contains any
 > naming logic. If you need enforcement, it has to be added.
 >
-> **Asset filenames.** `validate-assets.sh` warns when a file under Godot's
-> `assets/` has an uppercase letter, a space or a hyphen in its name (it expects
+> **Asset filenames.** `validate-assets.sh` warns when a file under the lowercase
+> `assets/` of Godot and ThreeNative has an uppercase letter, a space or a hyphen in its name (it expects
 > lowercase with underscores), and it takes no config input. `/asset-spec`
 > specifies asset names from `naming.*`. Unity's `Assets/` and Unreal's `Content/`
 > are not naming-checked: those engines name assets in PascalCase. On Godot-C#,

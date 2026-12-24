@@ -34,7 +34,7 @@ gitignore-style and case-insensitively (observed; the docs do not say), so
 `Assets/**/UI/**` also matches a Godot project's `assets/ui/` art. That is why
 the Unity and Unreal code globs below name their file types.
 
-Paths are listed Godot · Unity · Unreal. Folder names are shown in one case;
+Paths are listed Godot and ThreeNative · Unity · Unreal. Folder names are shown in one case;
 each rule's own globs list the case variants (`{AI,Ai,ai}`).
 
 | Rule File | Path Pattern | Enforces |
@@ -53,7 +53,8 @@ each rule's own globs list the case variants (`{AI,Ai,ai}`).
 | `agent-memory.md` | `.claude/agent-memory/**` | The one place an agent may write unasked — and why a temporary absence must never be recorded as a durable fact |
 | `skill-authoring.md` | `.claude/skills/**`, `.claude/agents/**` | A check must be able to report that it did not run — the five obligations for verdicts, defaults, skips, sourcing and derived coverage |
 
-Each engine-facing rule loads on all three engines:
+Each engine-facing rule loads on all four engines (ThreeNative uses the `src/`,
+`assets/` and `tests/` globs):
 
 - **Code rules** (`gameplay`, `engine`, `ai`, `network`, `ui`) match
   `Assets/**/<System>/**/*.cs` and `Source/**/<System>/**/*.{h,cpp}` (`Core`,

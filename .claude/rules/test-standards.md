@@ -11,6 +11,8 @@ paths:
   the expected result:
   - **Godot (bundled runner or gdUnit4):** file `[system]_[feature]_test.gd`,
     function `test_[scenario]_[expected]`
+  - **ThreeNative (Node test runner):** file `[system].test.mjs`, a sentence as
+    the test name: `test("[scenario] [expected]", …)`
   - **Unity (NUnit):** class `[System]Tests` in a file of the same name, method
     `[Scenario]_[Expected]` in PascalCase
   - **Unreal (Automation):** class `F[System][Scenario]Test` — one per test:
@@ -79,6 +81,25 @@ func test_take_damage_reduces_health() -> void:
 
     # Assert
     assert_int(health.current_health).is_equal(75)
+```
+
+ThreeNative, Node test runner (`tests/unit/health.test.mjs`):
+
+```js
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { takeDamage } from "../../src/health.ts";
+
+test("taking damage reduces health", () => {
+  // Arrange
+  const health = { current: 100, max: 100 };
+
+  // Act
+  const result = takeDamage(health, 25);
+
+  // Assert
+  assert.equal(result.current, 75);
+});
 ```
 
 Unity, NUnit (`Assets/Tests/EditMode/HealthTests.cs`):

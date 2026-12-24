@@ -30,6 +30,17 @@ func _physics_process(delta: float) -> void:
     _spatial_grid.query_radius(position, radius, _nearby_cache)
 ```
 
+ThreeNative:
+
+```ts
+private readonly nearby: Enemy[] = []; // Allocated once
+
+override update(ctx: ICtx<State>, dt: number) {
+  this.nearby.length = 0; // Reuse the array
+  this.grid.queryRadius(this.position, this.radius, this.nearby);
+}
+```
+
 Unity:
 
 ```csharp

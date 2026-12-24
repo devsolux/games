@@ -16,7 +16,8 @@ loading the configured game resources/settings or a defined deterministic rule.
 Use the installed engine test framework and actual compile root. For Godot that
 is the bundled runner by default: `tests/unit/bootstrap/project_bootstrap_test.gd`
 with `extends "res://tests/support/test_case.gd"` (gdUnit4 suites only when the
-owner approved that download). Do not write another runner, an `assert(true)`
+owner approved that download). For ThreeNative keep `tests/unit/engine.test.mjs`,
+which proves that only the Wasm engine is bound. Do not write another runner, an `assert(true)`
 placeholder, or a test that fabricates a report merely to satisfy the count gate. Future gameplay stories add tests for
 the behavior they implement; this skill does not implement the game.
 

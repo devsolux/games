@@ -90,7 +90,8 @@ Full-read a story only when its Test Evidence section is missing or ambiguous.
 ### Step 3b-2 — Load test files
 
 Glob the engine's test root (`.claude/docs/directory-structure.md`): Godot
-`tests/unit/**/*_test.*` and `tests/integration/**/*_test.*`; Unity
+`tests/unit/**/*_test.*` and `tests/integration/**/*_test.*`; ThreeNative
+`tests/unit/**/*.test.mjs` and `playtests/*.playtest.json`; Unity
 `Assets/Tests/**/*Tests.cs`; Unreal `Source/*/Private/Tests/**/*.cpp`. With no
 engine configured, say the test index could not be built rather than reading an
 empty glob as "no tests". Build an index: system → [test file paths].

@@ -49,6 +49,7 @@ engine has a native way.
 | `engine.name` | Launch | Capture | Output lands in | Never use | Scaffold needed |
 |---|---|---|---|---|---|
 | Godot 4 | `godot --path . --windowed --resolution 1280x720 <scene>.tscn` | `--write-movie <path>.png --quit-after <N>` | beside the given path, `<name>00000000.png` … | `--headless` | **none** |
+| ThreeNative | `npm run playtest` on the built `build/web/game` (opens a browser window) | `"screenshot": true` on a scenario step | `build/playtest/<scenario>/<label>.png` | `--headless`, `--browser-recipe webgl-software` | one `playtests/*.playtest.json` |
 | Unity 6 | built player `.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0 --scene <Name>` | `ScreenCapture.CaptureScreenshot(<abs path>)` from a bootstrap script | the absolute path you pass | `-batchmode`, `-nographics` | one MonoBehaviour |
 | Unreal 5 | `MSYS_NO_PATHCONV=1 "<UE root>/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W 2>/dev/null || pwd)/<Game>.uproject" <MapURL> -game -windowed -ResX=1280 -ResY=720` | `HighResShot 1280x720 filename=<abs path>` console command | the path you pass (else `Saved/Screenshots/WindowsEditor/`) | `-nullrhi`, `-unattended` alone | one actor or `-ExecCmds` |
 
@@ -69,6 +70,18 @@ autoload that on the wanted condition does
 `await RenderingServer.frame_post_draw`, then
 `get_viewport().get_texture().get_image().save_png(path)`, then
 `get_tree().quit()`.
+
+### ThreeNative — one scenario file
+
+```
+make game-build TARGET=web
+npm run playtest
+```
+
+Give the step that reaches the state a `label` and `"screenshot": true`. The run
+needs a GPU and a display, and fails when WebGPU is missing. `capture.json` beside
+the image names the adapter and `"rendererKind": "webgpu"`. Copy the image and that
+file to the story's evidence folder, because `build/` is disposable.
 
 ### Unity 6 — one MonoBehaviour
 
@@ -220,7 +233,8 @@ not is a story that will be marked `NOT VERIFIED` every time.
 
 ## Finding the engine
 
-None of the three engines installs onto `PATH` on Windows. `engine.path` in
+Godot, Unity and Unreal do not install onto `PATH` on Windows; ThreeNative is in
+`node_modules/`. `engine.path` in
 `project.yaml` is where the editor lives; resolve it before concluding "no
 engine on this machine". Absence of a path is not absence of an engine.
 

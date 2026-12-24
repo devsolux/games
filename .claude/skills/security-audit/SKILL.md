@@ -146,17 +146,19 @@ a security audit". That warning was earned along the **version** axis
 (`File.open` vs `FileAccess`) and the identical hole along the **engine** axis
 shipped anyway. Use the table for `engine.name` resolved in Phase 1.
 
-| Category | Godot | Unity | Unreal |
-|---|---|---|---|
-| 1 — Save / serialization | the Godot list below | **NOT SOURCEABLE** | **NOT SOURCEABLE** |
-| 2 — Network / multiplayer | the Godot list below | `ServerRpc`, `ClientRpc`, `NetworkVariable`, `NetworkObject`, `NetworkManager`, `NetworkBehaviour`, `IsServer`, `IsOwner` | `UFUNCTION`, `Server`, `Client`, `NetMulticast`, `Replicated`, `DOREPLIFETIME`, `GetLifetimeReplicatedProps`, `HasAuthority` |
-| 3 — Input | the Godot list below | `InputSystem`, `PlayerInput`, `ReadValue`, `InputValue` | `EnhancedInput`, `UInputAction`, `InputMappingContext`, `BindAction`, `FInputActionValue` |
-| 4 — Data exposure | engine-agnostic — the list below applies to all three | | |
-| 5, 6 | judgement and manifests, not greps — no engine set needed | | |
+| Category | Godot | Unity | Unreal | ThreeNative |
+|---|---|---|---|---|
+| 1 — Save / serialization | the Godot list below | **NOT SOURCEABLE** | **NOT SOURCEABLE** | `localStorage`, `sessionStorage`, `indexedDB`, `JSON.parse` |
+| 2 — Network / multiplayer | the Godot list below | `ServerRpc`, `ClientRpc`, `NetworkVariable`, `NetworkObject`, `NetworkManager`, `NetworkBehaviour`, `IsServer`, `IsOwner` | `UFUNCTION`, `Server`, `Client`, `NetMulticast`, `Replicated`, `DOREPLIFETIME`, `GetLifetimeReplicatedProps`, `HasAuthority` | `core/net`, `connect(`, `poll(`, `credential`, `fetch(`, `WebSocket` |
+| 3 — Input | the Godot list below | `InputSystem`, `PlayerInput`, `ReadValue`, `InputValue` | `EnhancedInput`, `UInputAction`, `InputMappingContext`, `BindAction`, `FInputActionValue` | `ctx.input`, `justPressed`, `setBinding`, `onIntent`, `addEventListener` |
+| 4 — Data exposure | engine-agnostic — the list below applies to all four | | | |
+| 5, 6 | judgement and manifests, not greps — no engine set needed | | | |
 
 The Unity and Unreal names above are **sourced from this repo's pinned
 references** (`docs/engine-reference/unity/modules/{networking,input}.md`,
 `docs/engine-reference/unreal/modules/{networking,input}.md`), not from recall.
+The ThreeNative names are web platform APIs and the pinned
+`docs/engine-reference/threenative/modules/{networking,input,ui}.md`.
 Verify them against the pin before use and add what the reference documents that
 this table omits — it is a floor, not a complete set.
 
@@ -230,7 +232,7 @@ Grep for: `get_input`, `Input.get_`, `input_map`, user-facing text fields — ch
 Grep case-insensitively in release-facing code for: `api[_-]?key`, `secret`,
 `password`, `token`, `private[_-]?key`, `sk_live`, `BEGIN PRIVATE KEY`, `DEBUG`,
 and the engine's print call (`print(` on Godot, `Debug.Log` on Unity, `UE_LOG`
-on Unreal).
+on Unreal, `console.` on ThreeNative).
 
 ### Category 5: Cheat and Anti-Tamper Vectors
 - Are gameplay-critical values stored only in memory, not in easily-editable files?

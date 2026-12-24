@@ -12,9 +12,10 @@ facts ask about genre/core mechanics, team experience, language constraints,
 rendering/performance budget, permitted asset licenses, offline/network needs,
 and these platform details:
 
-- Desired Windows, Linux, macOS, Android and iOS targets; select only those the
+- Desired Windows, Linux, macOS, Android, iOS and web targets; select only those the
   game actually requires. Canonical IDs are `windows-x64`, `linux-x64`, `macos`,
-  `android`, `ios`.
+  `android`, `ios`, `web`. Only ThreeNative builds `web`, and `web` is its only
+  managed target.
 - Minimum OS/device and architecture, orientation/screens/safe areas, and
   keyboard/mouse, controller and touch behavior. Unknown minimum versions are
   `UNRESOLVED`, never invented.
@@ -22,7 +23,10 @@ and these platform details:
   availability, Apple/Xcode hosts, licensing and device access where relevant.
 - Signing/distribution intent, kept separate from unsigned build validation.
 
-The existing engine integrations are **Godot, Unity and Unreal**. For a 2D game
+The existing engine integrations are **ThreeNative, Godot, Unity and Unreal**.
+The template ships with ThreeNative selected and a starter scene: recommend it for
+a 3D browser game. It needs WebGPU and has no other renderer, so confirm that the
+audience's browsers support that. For a 2D game
 without a C# requirement, Godot/GDScript is the default pilot recommendation;
 Unity is an existing option for an approved C# or editor-heavy requirement;
 Unreal remains available for a game whose 3D needs and actual platform/toolchain
@@ -53,8 +57,8 @@ Offer one recommendation and at most one meaningful alternative when a choice
 is still open. The game owner approves **one engine and the selected target set**.
 Do not re-ask an approved choice. Retain unsupported/missing-toolchain targets as
 named blockers until the owner changes scope; never silently remove them from
-config or CI. Web and console require explicit future integration work in this
-release rather than being accepted under a desktop target label.
+config or CI. Console, and web on an engine other than ThreeNative, require
+explicit future integration work in this release rather than being accepted under a desktop target label.
 
 ## Renderer and physics
 

@@ -58,7 +58,8 @@ Read validated `engine.name`, `engine.language`, `engine.secondary_languages`
 and the `specialists` block from `project.yaml`:
 
 - Primary engine specialist is derived from engine.name (Godot →
-  `godot-specialist`, Unity → `unity-specialist`, Unreal → `unreal-specialist`).
+  `godot-specialist`, Unity → `unity-specialist`, Unreal → `unreal-specialist`, ThreeNative →
+  `engine-programmer`).
 - `specialists.code`, `.shader` and `.ui` select the appropriate registered
   specialist for the files under review; `specialists.additional` records
   approved secondary expertise. Match the actual language of touched files.

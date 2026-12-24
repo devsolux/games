@@ -76,7 +76,8 @@ checks platform feasibility. `/test-setup` establishes an actual test runner,
 JUnit report path, smoke command and canonical game CI workflow. The engine's
 own source/export files remain the build authority.
 
-For example, after approving Godot 4.7.2/GDScript and Linux, the delivery portion
+The template is configured for ThreeNative and `web`; its `project.yaml` is a working
+example. After approving Godot 4.7.2/GDScript and Linux instead, the delivery portion
 of a configured project could contain:
 
 ```yaml
@@ -160,14 +161,15 @@ attestations by a trusted build service.
 
 | Target | Deterministic candidate checks | Further acceptance required |
 |---|---|---|
+| `web` | ThreeNative entry and engine binding, valid `web` and `web-threads` Wasm binaries, complete asset manifest | Browser playtest with WebGPU, supported browsers and devices, hosting headers |
 | `windows-x64` | x86-64 PE executable; Godot PCK content; unsigned preset | Native launch, input, assets, gameplay and release packaging |
 | `linux-x64` | x86-64 ELF executable and executable mode; Godot PCK content | Native launch with required graphics/audio stack and target distribution |
 | `macos` | Real app/ZIP, Info.plist, Mach-O executable and Godot resource pack; signing/notarization disabled | Native launch, quarantine/signing behavior, supported hardware, separate release signing/notarization |
 | `android` | Unsigned APK with manifest, arm64 libraries and assets; SDK/Java present | Appropriate emulator and physical-device gameplay, touch/lifecycle/performance, release signing/store requirements |
 | `ios` | Exported Xcode project plus successful unsigned Release-iphoneos app build on macOS/Xcode | Signed physical-device run, touch/lifecycle/performance, provisioning and store acceptance |
 
-The built-in hosted generator supports **Godot/GDScript only**, with an exact
-stable `4.x.y` version and no secondary language. Godot C# and mixed-language
+The built-in hosted generator supports **ThreeNative/TypeScript** and
+**Godot/GDScript**. Godot needs an exact stable `4.x.y` version and no secondary language. Godot C# and mixed-language
 projects require separately provisioned and verified .NET/native workflows.
 Unity and Unreal retain the existing studio workflows and strict configuration
 contract, but each target needs a real committed `tools/` build adapter, exact
@@ -180,6 +182,20 @@ and `GAMES_UNSIGNED=1`. Their argv is committed under
 `build.targets.<target>.command`; they must invoke the real editor/build system,
 propagate errors and produce all resources under `build/<target>/`. An absent
 adapter, a missing module/license, or an unavailable platform is incomplete setup.
+
+### ThreeNative
+
+`tools/threenative/build.mjs` runs the pinned CLI and copies the license notices.
+`tools/threenative/require-native.mjs` is part of the Vite config. It removes the
+Three.js fallback from each generated engine module, refuses `three` imports in
+`src/`, and stops the build when an upstream module outside its reviewed list is
+bundled. Unknown generated code also stops the build, so review that file before a
+CLI upgrade. The hosted job uses Node 24 and `npm ci --ignore-scripts`.
+
+CI proves the unit tests, the types, the Wasm engine start and the artifact. It has no
+GPU, so it does not prove rendering. Run `npm run playtest` on a machine with a GPU.
+
+### Godot
 
 The Godot Android adapter currently runs on **Linux**. It writes project-owned
 isolated editor settings under `build/toolchain/` and sets `XDG_CONFIG_HOME`,
@@ -220,7 +236,7 @@ verification stages.
 `.github/workflows/framework-ci.yml` checks and packages Gamestudio on manual
 dispatch. A configured game has exactly one `.github/workflows/game-ci.yml`,
 owned by `/test-setup`.
-For the built-in Godot adapter:
+For the built-in ThreeNative and Godot adapters:
 
 ```bash
 make game-ci

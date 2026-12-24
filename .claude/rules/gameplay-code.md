@@ -26,6 +26,14 @@ var damage: float = config.get_value("combat", "base_damage", 10.0)
 var speed: float = stats_resource.movement_speed * delta
 ```
 
+ThreeNative (values from a JSON file in `src/`):
+
+```ts
+import combat from "./combat.json";
+const damage = combat.baseDamage;
+const distance = combat.movementSpeed * dt;
+```
+
 Unity (values from a ScriptableObject):
 
 ```csharp
