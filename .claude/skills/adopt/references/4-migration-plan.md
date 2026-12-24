@@ -53,6 +53,6 @@ evidence must be executed again before it can support completion or release.
 
 **Configuration/CI migration** — show the exact schema mapping and workflow job
 migration when older settings or duplicate test pipelines exist. Reconcile into
-canonical `project.yaml` and `.github/workflows/game-ci.yml`, preserve useful
+canonical `project.yaml` and local commands (`make ci`), preserve useful
 jobs and policy, validate, then retire only redundant active sources. Never
 hand off to a removed migration script or imply a dry run changed files.

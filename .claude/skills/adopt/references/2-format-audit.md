@@ -138,7 +138,7 @@ For each story file found:
 At `workflow: minimal` the Engine reference row applies; TR registry, control
 manifest/version, sprint and architecture traceability are not required. At
 **every tier**, also check the actual native project, test runner/results,
-selected export/build profiles, canonical `.github/workflows/game-ci.yml` and
+selected export/build profiles, the local CI result (`make ci`) and
 `.claude/docs/verification-evidence.md` baseline. A missing build/device result
 is reported as NOT VERIFIED/NOT ASSESSED, never implied by file presence.
 

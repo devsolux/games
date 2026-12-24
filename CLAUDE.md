@@ -63,6 +63,10 @@ See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for examples.
   `make github-push` refuses uncommitted work instead of committing it.
 - If a check fails, fix it first; if you cannot, report the failure instead of
   pushing a broken `main`. Never force-push or rewrite pushed history.
+- CI is local. The `pre-push` hook runs `make ci security` on every push. Never add
+  a `.github/` workflow; `make lint` rejects one. Never use `--no-verify`.
+- Release with `make release` (a rehearsal), then `make release PUBLISH=1` after
+  explicit user authorization. It builds here and uploads to GitHub.
 - Push only to this project's own `origin`. With no origin, or an origin that is
   the upstream template a game was cloned from, commit and tell the user instead
   (`make github-bootstrap` creates the project's own repository).
@@ -77,7 +81,7 @@ Existing design/architecture/story skills own planning. Individual story records
 own acceptance and status; the game implementation plan is a derived summary.
 `/dev-story` owns implementation; accepted vertical slices live in the real game.
 
-`/test-setup` owns one game CI workflow using deterministic commands. Required
+`/test-setup` owns the game's test, smoke and report settings that `make ci` runs. Required
 core tests, smoke/build checks and native/device acceptance are not waived by
 minimal rigor. Execute tests and validate fresh reports/artifacts; never infer
 success from file existence. Follow `.claude/docs/verification-evidence.md` and

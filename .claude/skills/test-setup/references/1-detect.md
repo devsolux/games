@@ -22,15 +22,13 @@ Detect the actual native project before proposing files. Follow
 - Unreal: the actual `.uproject`, primary module and
   `Source/<Module>/Private/Tests/`. Never guess a module from a template name.
 
-Inspect **all** existing workflow files for test/build ownership; existence of
-an unrelated framework CI workflow is not game CI. Read the canonical
-`.github/workflows/game-ci.yml` if present. Identify old `tests.yml` or other
-workflows that execute the same tests, their useful jobs, runner needs, required
-checks and non-game jobs before migration.
+Look for hosted workflows in `.github/workflows/`. They are not allowed: list the
+tests, builds and checks they run, move the useful ones into `commands.*`,
+`build.targets` or a `Makefile` target within the approved changeset, and then remove
+them. Never delete a job whose behavior has no local replacement; report it.
 
 Report found/missing native project, runner, test roots, smoke checks, report
-schema, build profiles and canonical CI. If infrastructure is present, run the
-configuration/drift checks and reuse fresh evidence where applicable; do not
+schema and build profiles. If infrastructure is present, run `make game-validate` and reuse fresh evidence where applicable; do not
 reinitialize it. An early no-change result still names unexecuted game checks.
 `force` fills actual gaps only. Missing native project or an unsupported selected
 target is BLOCKED; inaccessible discovery is NOT ASSESSED.

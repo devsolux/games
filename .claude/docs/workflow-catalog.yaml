@@ -48,11 +48,12 @@ paths:
         description: "Canonical pitch, MVP and acceptance. Use /import-game-brief for an existing source; /brainstorm for ideation. Preserve imported requirements even beyond one page."
 
       - id: test-setup
-        name: "Native Tests and Game CI"
+        name: "Native Tests and Local CI"
         command: /test-setup
         required: true
         artifact:
-          glob: ".github/workflows/game-ci.yml"
+          glob: "project.yaml"
+          pattern: '^[[:space:]]+report:[[:space:]]*[^[:space:]#]'
         description: "One deterministic native test/build pipeline before gameplay. File presence is setup only; nonempty executed tests and per-target artifacts establish verification."
 
       - id: create-stories
@@ -119,12 +120,13 @@ phases:
         description: "Configure engine, pin version, set naming conventions and performance budgets"
 
       - id: test-setup
-        name: "Initial Native Tests and Game CI"
+        name: "Initial Native Tests and Local CI"
         command: /test-setup
         required: true
         artifact:
-          glob: ".github/workflows/game-ci.yml"
-        description: "Establish the native bootstrap/test/build pipeline immediately after engine scaffold, before gameplay. File presence is not executed verification."
+          glob: "project.yaml"
+          pattern: '^[[:space:]]+report:[[:space:]]*[^[:space:]#]'
+        description: "Establish the native bootstrap/test/build commands that make ci runs immediately after engine scaffold, before gameplay. File presence is not executed verification."
 
       - id: import-game-brief
         name: "Import an Existing Game Plan"
@@ -260,8 +262,9 @@ phases:
         command: /test-setup
         required: true
         artifact:
-          glob: ".github/workflows/game-ci.yml"
-        description: "Scaffold the test framework, the CI workflow and an example test. The Technical Setup → Pre-Production gate requires all three at `standard` and `full`. Leads to /test-helpers for fixture generation, /qa-plan per epic, and /smoke-check per sprint."
+          glob: "project.yaml"
+          pattern: '^[[:space:]]+report:[[:space:]]*[^[:space:]#]'
+        description: "Scaffold the test framework, the local CI commands and an example test. The Technical Setup → Pre-Production gate requires all three at `standard` and `full`. Leads to /test-helpers for fixture generation, /qa-plan per epic, and /smoke-check per sprint."
 
   pre-production:
     label: "Pre-Production"

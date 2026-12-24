@@ -1,6 +1,6 @@
 ---
 name: setup-engine
-description: "Configure one engine, verify selected platform feasibility, scaffold the native project and arrange deterministic game CI."
+description: "Configure one engine, verify selected platform feasibility, scaffold the native project and arrange local game CI."
 argument-hint: "[engine] [exact-version] | refresh | upgrade [old-version] [new-version]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/setup-engine/../../hooks/yaml-helper.sh" resolve_config *)
@@ -86,7 +86,7 @@ and dates only for facts actually checked, and keep version pins consistent.
 
 Read `references/7.5-scaffold.md`. Preserve existing native projects; verify real
 export profiles and build modules for each selected target. Immediately arrange
-`/test-setup` for the canonical `.github/workflows/game-ci.yml`, before gameplay
+`/test-setup` for tests and local CI (`make ci`), before gameplay
 implementation. Missing toolchains or native profiles stay explicit blockers.
 
 ## 8. Read Back and Check Readiness
@@ -112,7 +112,7 @@ engine, export templates, platform matrix or dependency versions.
 
 Read `references/11-upgrade.md`. An engine change invalidates previous build and
 runtime evidence until repeated against the new version. Re-check native
-profiles, test runner compatibility and generated game CI after the upgrade.
+profiles, test runner compatibility and rerun `make ci` after the upgrade.
 
 ## 12. Output Summary
 
@@ -128,7 +128,7 @@ write the game-owned setup record `production/engine-setup.md`.
 - `platform.targets` describes approved intent; `build.targets` plus native
   profiles and executed evidence establish what can actually be built.
 - `project.local.yaml` cannot alter engine, build or target truth used by CI.
-- A plan, project file or generated workflow is not a passed build or device test.
+- A plan, project file or configuration is not a passed build or device test.
 - No signing credentials, deployment or publication during setup.
 - GDScript-only projects keep `engine.language: GDScript`; native extensions do
   not imply a second primary language. Mixed projects explicitly record

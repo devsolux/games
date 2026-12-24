@@ -307,7 +307,7 @@ def preflight(root: Path, data: dict, target: str | None = None) -> dict:
             if not (Path(java) / "bin" / ("java.exe" if host == "windows" else "java")).is_file():
                 raise ConfigError("BLOCKED: JAVA_HOME does not contain a Java executable")
             if get_path(data, "engine.name") == "Godot" and host != "linux":
-                raise ConfigError("BLOCKED: automated Godot Android export currently uses an isolated Linux editor configuration; use the Linux CI job")
+                raise ConfigError("BLOCKED: automated Godot Android export currently uses an isolated Linux editor configuration; run the build on a Linux machine or container")
         if get_path(data, "engine.name") == "Godot":
             _require_godot_template(root, data, target, binary, actual)
     # Preflight never opens a window, so it cannot say whether this host can

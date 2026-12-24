@@ -10,8 +10,20 @@
   `npm install --ignore-scripts`.
 - Force fixed versions of `sharp` and `@modelcontextprotocol/sdk`.
 
+### Changed
+
+- CI, builds and releases run locally. The `pre-push` git hook runs `make ci` and
+  `make security`, and the `pre-commit` hook runs fast checks. Both block when a tool is
+  missing: run `make ci-tools` once.
+- **Breaking:** `.github/` and `make game-ci` are gone, and `make lint` rejects a hosted
+  workflow. Existing games: remove `.github/workflows/`, and move a job you still need
+  to a local command.
+
 ### Added
 
+- `make release` rehearses a GitHub release from your machine, for the template or a
+  game. `make release PUBLISH=1` uploads it and verifies the uploaded files.
+- `make ci`, `security`, `audit`, `ci-linux` and `ci-tools`.
 - `make clean-all` removes everything installed and generated, and keeps your files.
 - `make game-install`, `game-dev`, `game-playtest` and `game-doctor`.
 

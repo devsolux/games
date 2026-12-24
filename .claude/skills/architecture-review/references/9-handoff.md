@@ -11,7 +11,7 @@ After completing the review and writing approved files, present:
    Foundation layer before Feature layer)
 2. **Pre-gate checklist**: Check whether these exist via Glob and mark each ✅ or ❌:
    - the engine's test root — `tests/unit/` and `tests/integration/` (Godot), `tests/unit/` and `playtests/` (ThreeNative), `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` (Unity), `Source/<Module>/Private/Tests/` (Unreal) — if ❌: run `/test-setup`
-   - `.github/workflows/game-ci.yml` — if ❌: run `/test-setup`
+   - `testing.report` set in `project.yaml` and `make ci` runnable — if ❌: run `/test-setup`
    - `design/accessibility-requirements.md` — if ❌: run `/ux-design`
    - `design/ux/interaction-patterns.md` — if ❌: run `/ux-design`
    These are infrastructure-presence checks, not proof that tests ran or a

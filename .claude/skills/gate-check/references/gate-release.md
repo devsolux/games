@@ -14,7 +14,7 @@
       subset) reports READY on current evidence. `evidence-check --target <T>`
       passes for every selected target with a real inspected native artifact.
 - [ ] `docs/platform-validation.md` links each selected target's source digest,
-      execution records, CI run, artifact/hash, environment, native core-loop
+      execution records, `make ci security` result, artifact/hash, environment, native core-loop
       observation, and required physical-device evidence. A generated workflow,
       successful export, emulator or unsigned Xcode project proves only its own
       step; no one is inferred to be an installed/tested release.

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Git pre-push hook: the full gate. Nothing repeats it after the push.
+command -v pre-commit >/dev/null 2>&1 || {
+    echo "pre-push: BLOCKED, the local checks did not run. Install the tools with: make ci-tools" >&2
+    exit 1
+}
+# Deleting remote refs pushes no code.
+refs=$(cat)
+if [ -n "$refs" ] && ! printf '%s\n' "$refs" | grep -qv '^(delete) '; then exit 0; fi
+# The gate tests the working tree, so that must be what is pushed.
+if [ -n "$(git status --porcelain)" ]; then
+    echo "pre-push: BLOCKED, commit or stash your changes first; the checks run on the working tree." >&2
+    exit 1
+fi
+# Git exports its own paths to hooks. Tests that create repositories must not inherit them.
+unset $(git rev-parse --local-env-vars)
+exec pre-commit run --hook-stage pre-push --all-files

@@ -37,10 +37,10 @@ action (certification submission, storefront upload or release configuration,
 launch) needs its own explicit user authorization; a completed earlier step
 never authorizes the next.
 
-1. **Build** -- Verify a clean, reproducible build for all target platforms.
+1. **Build** -- Verify a clean, reproducible build for all target platforms, built locally: `make ci security`, then `make game-build TARGET=<target>` for each other target.
 2. **Test** -- Confirm the quality gates for the project's tier (`/gate-check release`): QA sign-off at `workflow: full` (recommended at `standard`), no open S1 Critical bugs at any tier, and no open S2 High or S3 Medium either at `full`.
 3. **Cert** -- When `platform.cert_tier` and the route require it: submit to platform certification, track feedback, iterate.
-4. **Submit** -- When the route includes a storefront: upload final build to storefronts, configure release settings.
+4. **Submit** -- For a GitHub release: rehearse with `make release`, then upload with `make release PUBLISH=1`. When the route includes a storefront: upload final build to storefronts, configure release settings.
 5. **Verify** -- Download and test the distributed build (the store build when Submit applies) on real hardware.
 6. **Launch** -- When the route includes a public launch: flip the switch at the agreed time, monitor first-hour metrics.
 
@@ -78,6 +78,8 @@ Internal build numbers use the format: `MAJOR.MINOR.PATCH.BUILD` where BUILD
 is an auto-incrementing integer from the build system.
 
 Version tags must be applied to the git repository at every release point.
+`make release PUBLISH=1` creates the tag with the GitHub release, on the pushed commit
+it built. No hosted workflow builds or publishes.
 
 A version names exactly one build: an applied tag is never moved or reused. If two
 different changesets claim the same version, the build already tagged keeps it and

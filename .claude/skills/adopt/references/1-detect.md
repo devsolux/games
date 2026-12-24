@@ -45,7 +45,7 @@ Report: "Detected phase: [phase]. Found: [N] GDDs, [M] ADRs, [P] stories."
 
 ---
 
-Read `.github/workflows/game-ci.yml`, native test/compile roots, export/build
-profiles and available verification evidence. An old or unrelated workflow does
-not satisfy canonical game CI. Resolve the actual engine code root before the
+Read `commands.*` and `testing.report` in `project.yaml`, native test/compile roots, export/build
+profiles and available verification evidence. A hosted workflow in
+`.github/workflows/` is a gap: its jobs must move to local commands (`/test-setup`). Resolve the actual engine code root before the
 source count; unavailable discovery is NOT ASSESSED rather than zero files.

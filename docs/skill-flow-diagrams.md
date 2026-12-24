@@ -19,7 +19,7 @@ MINIMAL PATH (modes.rigor: minimal — the default; no /gate-check, stage stays 
   /brainstorm  or  /import-game-brief [path] ──────────────────► design/game-brief.md (canonical brief)
         │                                                          (replaces concept doc, systems index, GDDs)
         ▼
-  /test-setup ─────────────────────────────────────────────────► native tests + .github/workflows/game-ci.yml
+  /test-setup ─────────────────────────────────────────────────► native tests + local CI (make ci)
         │                                                          (before gameplay, at every rigor)
         ▼
   /create-stories ─────────────────────────────────────────────► production/epics/[slug]/story-*.md

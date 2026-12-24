@@ -237,9 +237,11 @@ Then, unless existing authorization already covers this exact action, use
   - `[B] Hold the release — the fix stays on main; no tag, no deploy`
   - `[C] Stop here`
 
-On `[A]`: create an annotated tag `[version]` on the verified commit — the one
-whose candidate passed Phases 4b–5b, not a later head of `main` — push only that
-tag (`git push origin refs/tags/[version]`), and deploy that tag. On `[B]`: no tag, no
+On `[A]`: release the verified commit — the one whose candidate passed Phases 4b–5b.
+When it is the head of `main`, run `make release PUBLISH=1`: it builds locally,
+uploads the packages and creates the tag. When `main` has moved on, do not release
+that later head: create an annotated tag `[version]` on the verified commit and push
+only that tag (`git push origin refs/tags/[version]`). Then deploy that tag. On `[B]`: no tag, no
 deploy. On `[C]`: stop — no tag, no deploy and no bug-file update; the hotfix
 record's Status stays IN PROGRESS, and say so. Either way the fix commit already
 on `main` stays: never force-push, rewrite pushed history or move an applied tag;

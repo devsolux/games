@@ -92,14 +92,14 @@ current, and executes the configured command when it is missing or stale.
 
 ## CI/CD Rules
 
-- Configured game CI runs its automated tests on pushes to main and pull requests.
-  The Gamestudio framework workflow runs on manual dispatch.
-- No merge if tests fail — tests are a blocking gate in CI
+- CI runs locally: `make ci security`. The `pre-push` git hook runs both before
+  every push and blocks a failure. There are no hosted
+  workflows, and `make lint` rejects a `.github/workflows` file.
+- No push if tests fail — tests are a blocking gate
 - Never disable or skip failing tests to make CI pass — fix the underlying issue
-- `/test-setup` owns one authoritative game CI workflow. It invokes the same
-  `tools/games_cli.py game-test` and `game-build --target <target>` commands used
-  locally, with `--ci` to exclude local overrides.
+- `/test-setup` owns the committed test, smoke and report settings. `make ci` runs
+  them with `--ci`, which excludes local overrides.
 - Build only approved `platform.targets` with their configured export profiles.
   Retain logs and artifacts; separately verify native launch and device behavior.
-- PR jobs produce unsigned candidates. Signing and distribution require separate
-  authorized, protected release steps; neither runs an AI agent in CI.
+- `make release` packages unsigned candidates and uploads them only with
+  `PUBLISH=1`. Signing and store distribution are separate authorized steps.

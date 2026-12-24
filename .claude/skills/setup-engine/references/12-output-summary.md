@@ -10,7 +10,7 @@ Report a concise table separating configuration from evidence:
 | Build profiles | Per-target native preset or committed adapter, including missing ones |
 | Host capability | capable / headless-only / blocked with probe evidence |
 | Config/import checks | Command, exit and relevant mismatches |
-| Game CI | Canonical game-ci.yml created/current, or BLOCKED with reason |
+| Local CI | `make ci` result, or BLOCKED with reason |
 | Installed at pin time | Probe result and pin decision, as recorded in the setup record |
 | API/reference risk | This game's overall LOW / MEDIUM / HIGH / NOT ASSESSED with sources (per-area rows in the setup record) |
 | Setup record | `production/engine-setup.md` written / updated, or NOT WRITTEN with reason |

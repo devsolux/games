@@ -59,7 +59,7 @@ this skill.
 - `docs/architecture/architecture.md` exists and names every system in the index
 - No prior `docs/architecture/architecture-review-*.md` report
 - Pre-gate items all exist: `tests/unit/`, `tests/integration/` (the Godot test root),
-  `.github/workflows/game-ci.yml`, `design/accessibility-requirements.md`,
+  `testing.report` in `project.yaml`, `design/accessibility-requirements.md`,
   `design/ux/interaction-patterns.md`
 
 **Input:** `/architecture-review`

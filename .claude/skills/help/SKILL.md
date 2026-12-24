@@ -215,7 +215,7 @@ step is the first of these that applies:
 2. `game-brief` not PRESENT → `/import-game-brief <path>` when a readable source
    brief/plan was supplied or a sole root GAME_BRIEF.md/PROJECT_PLAN.md exists;
    otherwise `/brainstorm`. Multiple independent sources need authority resolved.
-3. `test-setup` not PRESENT → `/test-setup`, for native tests and canonical game CI.
+3. `test-setup` not PRESENT → `/test-setup`, for native tests and local CI.
 4. `create-stories` or `implementation-plan` not PRESENT → `/create-stories`
    with no argument. It preserves existing stories, creates only uncovered scope,
    and compiles the linked implementation summary; no second planning stage.

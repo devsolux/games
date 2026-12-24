@@ -22,7 +22,7 @@ Then use the minimal delivery path:
    actual profiles; validate with `make game-validate`.
 2. `/brainstorm` -- write `design/game-brief.md`, or use
    `/import-game-brief [path]` to reconcile an existing approved brief.
-3. `/test-setup` -- establish deterministic tests, smoke checks and game CI.
+3. `/test-setup` -- establish deterministic tests, smoke checks and local CI.
 4. `/create-stories` -- turn the brief's MVP list into stories under
    `production/epics/<slug>/`; the brief's build order is the plan.
 5. `/dev-story` then `/story-done` -- implement, execute the required checks and
@@ -175,7 +175,7 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/smoke-check` | Run critical path smoke test gate before QA hand-off (PASS/FAIL) |
 | `/soak-test` | Generate a soak test protocol for extended play sessions |
 | `/regression-suite` | Map coverage to GDD critical paths, flag gaps, maintain regression suite |
-| `/test-setup` | Scaffold test framework + CI pipeline for the project's engine (run once) |
+| `/test-setup` | Scaffold test framework + local CI commands for the project's engine (run once) |
 | `/test-helpers` | Generate engine-specific test helper libraries and factory functions |
 | `/test-flakiness` | Detect flaky tests from CI history, flag for quarantine or fix |
 | `/test-evidence-review` | Quality review of test files and manual evidence — ADEQUATE/INCOMPLETE/MISSING |

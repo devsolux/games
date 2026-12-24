@@ -85,10 +85,10 @@
 | `/smoke-check` | Run critical path smoke test gate before QA hand-off |
 | `/soak-test` | Generate a soak test protocol for extended play sessions |
 | `/regression-suite` | Map test coverage to GDD critical paths, identify fixed bugs without regression tests |
-| `/test-setup` | Scaffold the test framework and CI/CD pipeline for the project's engine |
+| `/test-setup` | Scaffold the test framework and local CI commands for the project's engine |
 | `/test-helpers` | Generate engine-specific test helper libraries for the test suite |
 | `/test-evidence-review` | Quality review of test files and manual evidence documents |
-| `/test-flakiness` | Detect non-deterministic (flaky) tests from CI run logs |
+| `/test-flakiness` | Detect non-deterministic (flaky) tests from saved test results |
 | `/skill-test` | Validate skill files for structural compliance and behavioral correctness |
 | `/skill-improve` | Improve a skill using a test-fix-retest loop — diagnose, propose fix, rewrite, verify |
 

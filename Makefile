@@ -21,7 +21,7 @@ require_modules = @test -d node_modules || { echo "error: game packages are not 
 
 .PHONY: asset-doctor asset-generate asset-collect asset-verify asset-stage assets-check
 .PHONY: help install doctor lint test check build clean clean-all init framework-sync
-.PHONY: game-install game-dev game-playtest game-doctor game-validate game-test game-build game-package game-ci evidence-check
+.PHONY: game-install game-dev game-playtest game-doctor game-validate game-test game-build game-package evidence-check
 
 help: ## Show the supported commands.
 	@"$(PYTHON)" tools/bootstrap.py help
@@ -58,6 +58,50 @@ framework-sync: ## Update this game's framework files from a template: make fram
 	$(call require,SOURCE,../games)
 	"$(RUNTIME)" "$(SOURCE)/tools/games_cli.py" --root . framework-sync --source "$(SOURCE)" $(if $(BASE),--base-ref "$(BASE)",) $(foreach path,$(TAKE),--take "$(path)") $(if $(filter 1,$(APPLY)),--apply,)
 
+# -----------------------------------------------------------------------------
+# Local CI and releases. There are no hosted workflows: .githooks/pre-push runs "ci"
+# and "security" before every push, and "release" uploads from this machine.
+# -----------------------------------------------------------------------------
+
+CI_TOOLS = pre-commit gitleaks trivy
+LINUX_IMAGE ?= python:3.10-bookworm
+TRIVY = trivy fs . --quiet --skip-dirs node_modules --skip-dirs .venv --skip-dirs build --skip-dirs dist
+# $(call need,tool): stop when a scanner is missing; an unavailable check is never a pass.
+need = @for tool in $(1); do command -v $$tool >/dev/null 2>&1 || { echo "error: $$tool is not installed (run: make ci-tools)"; exit 1; }; done
+
+.PHONY: ci ci-game ci-linux ci-tools security audit release
+
+ci: check ci-game ## Run every local test and build gate.
+
+ci-game: # Validate, test, build and recheck the primary target.
+	@if test -z "$$("$(RUNTIME)" tools/games/config.py --ci effective testing.report)"; then echo "NOT RUN: game gates; tests are not configured yet (run /test-setup)."; exit 0; fi; \
+	set -e; target="$$("$(RUNTIME)" tools/games/config.py --ci effective platform.primary_test_target)"; \
+	if test -f package.json && ! test -d node_modules; then echo "error: game packages are not installed (run: make game-install)"; exit 1; fi; \
+	for step in "validate --game" "game-test" "game-build --target $$target" "evidence-check --target $$target"; do \
+		"$(RUNTIME)" tools/games_cli.py $$step --ci; \
+	done
+
+ci-linux: ## Run the framework checks on Linux with the oldest supported Python (Docker).
+	$(call need,docker)
+	git ls-files -z --cached --others --exclude-standard | COPYFILE_DISABLE=1 tar --no-xattrs --null -T - -cf - | docker run --rm -i $(LINUX_IMAGE) bash -euc '\
+		mkdir /src && cd /src && tar xf - && pip install -q --disable-pip-version-check --root-user-action=ignore -r requirements.txt && python tools/games_cli.py check'
+
+security: ## Scan for secrets and vulnerable packages.
+	$(call need,gitleaks trivy)
+	@if git rev-parse --git-dir >/dev/null 2>&1; then gitleaks detect --source . --redact --no-banner; else gitleaks detect --source . --no-git --redact --no-banner; fi
+	$(TRIVY) --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1
+
+audit: security ## Run security, then fail on a vulnerability of any severity.
+	$(TRIVY) --scanners vuln,misconfig --exit-code 1
+
+release: ci security ## Rehearse a GitHub release from this machine. Publish it: make release PUBLISH=1.
+	$(GAMES) release $(if $(filter 1,$(PUBLISH)),--publish,)
+
+ci-tools: ## Install the local check tools with Homebrew.
+	@command -v brew >/dev/null 2>&1 || { echo "error: Homebrew is required, or install yourself: $(CI_TOOLS)"; exit 1; }
+	@for tool in $(CI_TOOLS); do command -v $$tool >/dev/null 2>&1 || brew install $$tool; done
+	@echo "Installed: $(CI_TOOLS)"
+
 game-install: ## Install the game's locked npm packages (ThreeNative; needs Node 24).
 	$(require_npm)
 	npm ci --ignore-scripts --no-audit --no-fund
@@ -90,9 +134,6 @@ game-build: ## Build one unsigned candidate: make game-build TARGET=web.
 game-package: ## Archive verified candidate and evidence with file modes: make game-package TARGET=web.
 	$(call require,TARGET,web)
 	$(GAMES) game-package --target "$(TARGET)"
-
-game-ci: ## Generate/check the single game workflow from committed configuration.
-	$(GAMES) game-ci
 
 evidence-check: ## Verify fresh test/build evidence: make evidence-check TARGET=web.
 	$(call require,TARGET,web)
@@ -148,7 +189,7 @@ github-auth: github-check ## Log in to GitHub (once per machine).
 	gh auth login
 
 # Use the repository's git hooks (.githooks/) for every commit, from any tool.
-git-hooks: git-check ## Enable the repository git hooks (Conventional Commits check) in this clone.
+git-hooks: git-check ## Enable the git hooks: message check, fast commit checks, full push gate.
 	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository (run: make git-init)"; exit 1; }
 	git config core.hooksPath .githooks
 

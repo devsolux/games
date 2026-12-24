@@ -83,9 +83,8 @@ contains reports only; game source stays in its engine-native roots.
 2. Write source, scenes, assets and tests into the selected engine project. Apply
    production naming, architecture and error handling. Never place slice source
    under `prototypes/` or mark it throwaway.
-3. Keep the initial game workflow from `/test-setup` aligned with commands and
-   export profiles. Run its deterministic test/build commands locally; verify
-   workflow generation with `python3 tools/games_cli.py game-ci --check`.
+3. Keep the test and build settings from `/test-setup` aligned with the slice, and
+   run them with `make ci`.
 4. Consume current `build/evidence/` records with
    `python3 tools/games_cli.py evidence-check --target <primary_test_target>`.
    Missing/stale evidence routes to `game-test` and `game-build` as needed.

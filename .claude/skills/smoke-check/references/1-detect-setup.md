@@ -12,10 +12,9 @@
 3. Read `commands.test`, `commands.smoke`, `testing.report` and
    `build.targets.<target>` from canonical configuration. Do not substitute
    undocumented engine commands or read a Markdown config mirror.
-4. Check the canonical game workflow with
-   `python3 tools/games_cli.py game-ci --check`. Distinguish valid generated workflow
-   from an actual successful authorized CI run. Missing CI does not erase local
-   evidence but is an explicit release/milestone gap.
+4. Read the last `make ci` evidence under `build/evidence/` and check that it matches
+   the current source with `python3 tools/games_cli.py evidence-check --tests`. Stale
+   or missing evidence is an explicit release/milestone gap.
 5. Find the current QA plan/sprint or minimal brief milestone. Load the project's
    smoke checklist when present and state the source used. No QA plan is expected
    at minimal rigor; the current stories still define the critical path.

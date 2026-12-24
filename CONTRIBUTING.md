@@ -21,8 +21,8 @@ Never hide a missing check behind a passing default or weaken a test to pass.
 ## Required checks
 
 ```bash
-make install
-make check
+make install ci-tools
+make ci security
 make build
 ```
 
@@ -37,7 +37,7 @@ checks structure; it does not claim semantic reasoning was exercised.
 
 For game build changes, inspect exact engine/version APIs and run the applicable
 real exports in provisioned environments. Keep one authoritative game workflow;
-preserve security boundaries and never pass signing secrets into PR builds.
+preserve security boundaries and never pass signing secrets into test builds.
 
 ## Style and compatibility
 

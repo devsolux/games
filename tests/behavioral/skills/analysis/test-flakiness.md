@@ -105,7 +105,7 @@ None. Flakiness detection is an advisory quality skill; no gates are invoked.
 ### Case 3: No Result Data — List options and stop
 
 **Fixture:**
-- No `test-results/` directory, no `.github/` directory, no `Saved/Logs/`
+- No `test-results/` directory, no `build/evidence/` directory, no `Saved/Logs/`
 - No log path is given
 
 **Input:** `/test-flakiness scan`

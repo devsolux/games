@@ -53,7 +53,7 @@ those types. It adds no code.
 3. Run `make game-test`. If a binding changed, `requireNative` stops with
    "Unrecognized ThreeNative engine binding". Review the new code before you edit
    the plugin.
-4. Run `make game-build TARGET=web`, `npm run playtest` and `make game-ci`.
+4. Run `make ci security` and `make game-playtest`.
 5. Update this file, `breaking-changes.md` and the module notes.
 
 `--ignore-scripts` is deliberate. The core postinstall patches upstream Three.js

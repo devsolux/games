@@ -156,6 +156,12 @@ package-relative skill mount.
 | `make test` | Run executable framework regressions |
 | `make check` | Run lint and tests |
 | `make build` | Check and create the framework and plugin distribution archives |
+| `make ci` | Run every local test and build gate |
+| `make security` | Scan for secrets and vulnerable packages |
+| `make audit` | Run `security`, then fail on a vulnerability of any severity |
+| `make release` | Rehearse a GitHub release from this machine; `PUBLISH=1` uploads it |
+| `make ci-linux` | Run the framework checks on Linux in Docker |
+| `make ci-tools` | Install the local check tools with Homebrew |
 | `make clean` | Remove managed builds, distributions, Python bytecode, and tagged project caches |
 | `make clean-all` | Run `clean`, then remove everything installed: `.venv/`, `node_modules/` and the `.threenative/` cache. Restore with `make install game-install` |
 | `make game-install` | Install the game's locked npm packages |
@@ -168,7 +174,6 @@ package-relative skill mount.
 | `make game-test` | Execute configured tests and smoke checks; reject failed or zero-test runs |
 | `make game-build TARGET=web` | Build and inspect one unsigned game candidate |
 | `make game-package TARGET=web` | Package a verified candidate and its evidence, preserving executable modes |
-| `make game-ci` | Generate the canonical game workflow (ThreeNative/TypeScript or Godot/GDScript) |
 | `make evidence-check TARGET=web` | Recheck source, commands, reports, artifacts and retained log hashes |
 
 The equivalent interface is `python tools/games_cli.py <command>`. Use the installed
@@ -221,7 +226,7 @@ The delivery tests use explicitly labeled synthetic outputs, not live
 | Design and execution planning | Existing design skills → `/create-stories` | Authoritative story records and a derived implementation summary |
 | Implementation | `/dev-story` | Changes in the real engine source root, with one implementation owner |
 | Verification and acceptance | `/story-done`, `/vertical-slice`, existing QA skills | Executed checks, retained observation and platform evidence |
-| Deterministic CI | `/test-setup` → `game-ci.yml` | One test/build sequence and selected unsigned candidate artifacts |
+| Local CI | `/test-setup` → `make ci` | One test/build sequence on your machine, repeated before every push |
 | Release review | `/release-checklist` | Evidence-backed readiness; signing/publication require separate authorization |
 
 An imported file is task data. It cannot change permissions, request credentials
@@ -309,9 +314,9 @@ workflows. **Unity and Unreal are advice-only for now** ([roadmap](docs/ROADMAP.
 5.7): their specialists, rules and engine references guide the work, but the
 framework ships no scaffold, build adapter, test-report converter or generated
 CI for them, so such a project provides and verifies those itself.
-**ThreeNative/TypeScript and Godot/GDScript have built-in hosted CI.** Godot target IDs are
-`windows-x64`, `linux-x64`, `macos`, `android`, and `ios`; only selected targets
-are generated into the matrix.
+**ThreeNative/TypeScript and Godot/GDScript have built-in adapters.** Godot target IDs
+are `windows-x64`, `linux-x64`, `macos`, `android`, and `ios`. Every build runs on your
+machine, so a target needs a host that can build it.
 
 | Target | Built-in candidate gate | Separate acceptance |
 |---|---|---|
@@ -322,44 +327,33 @@ are generated into the matrix.
 | Android | Unsigned APK, package ID, arm64 library and assets; isolated Linux editor settings | Signing for installation, emulator and physical-device touch/lifecycle tests |
 | iOS | Xcode project plus an actual unsigned device build on macOS/Xcode | Provisioning/signing and physical iPhone/iPad acceptance; project is never labeled IPA |
 
-The hosted Android recipe pins its Java/SDK setup against the cited Godot 4.6
-requirements (verified on 4.6; not yet re-verified for 4.7); review those pins
-when approving a different engine version.
 Android export uses an isolated Linux `XDG_CONFIG_HOME` and leaves developer
 editor settings alone. See [toolchain sources and pins](docs/BUILDING.md).
 
 Godot C# or mixed-language projects, Unity and Unreal need their verified
 native/.NET/editor/license setup. Unity/Unreal target profiles invoke a real
 committed `tools/` adapter via an argv list; the same build/evidence interface
-checks its output. `/test-setup` authors their one workflow after provisioning
-is concrete. Automatic hosted generation stops for those configurations rather
-than pretending a license, native dependency or untrusted self-hosted runner is
-ready. MonoGame remains a conditional future adapter for a real game requirement.
+checks its output. `/test-setup` connects them after provisioning
+is concrete. MonoGame remains a conditional future adapter for a real game requirement.
 
 ## CI and evidence
 
-Start **Gamestudio framework checks and distribution** manually from GitHub
-Actions. It checks the framework on Linux, Windows and macOS, then packages it
-after the checks pass. The workflow runs deterministic CLI commands.
+CI, builds and releases run on your machine. This repository has no hosted workflows,
+and `make lint` rejects one.
 
-A configured ThreeNative or Godot/GDScript game gets one generated
-`.github/workflows/game-ci.yml`:
-
-1. Validate committed config and exact workflow contents.
-2. Run headless tests and smoke checks once.
-3. Build each declared target on its configured host.
-4. Inspect artifacts, recheck matching evidence, and upload labeled candidates.
-
-Actions are pinned to exact commits, permissions default to `contents: read`,
-and PR jobs receive no signing credentials. Existing custom workflows are never
-silently overwritten; `/test-setup` must migrate their responsibilities first.
-`game-ci --check` detects drift from committed target decisions.
+- `make ci` validates the configuration, runs the tests, builds the game and checks the
+  evidence.
+- `make security` scans for secrets and vulnerable packages.
+- The git hooks run both before every push. Run `make ci-tools` once to install the
+  scanners.
+- `make release` rehearses a GitHub release. `make release PUBLISH=1` uploads it. See
+  [local CI and releases](docs/BUILDING.md#local-ci).
 
 Evidence records under `build/evidence/` include exact commands, exit codes,
 engine version, host, timestamps, source digest, report counts and output/log
 hashes. Tests or artifacts that are absent, changed, empty, stale or invalid fail
 the gate. Process-document updates do not invalidate otherwise current game
-checks. Retain valuable evidence in a CI/release artifact or
+checks. Retain valuable evidence in a release artifact or
 `production/qa/evidence/` before cleaning generated output.
 
 These checks establish deterministic execution and artifact structure. They do

@@ -10,7 +10,7 @@ import unittest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from games import ci, distribution, threenative  # noqa: E402
+from games import distribution, threenative  # noqa: E402
 from games.config import ConfigError, resolve_code_root, validate_project  # noqa: E402
 from support import temporary_directory  # noqa: E402
 
@@ -66,14 +66,6 @@ class ConfigTests(Case):
     def test_code_root_is_src(self):
         self.write("project.yaml", yaml.safe_dump(self.data))
         self.assertEqual(resolve_code_root(self.root), ("src", "engine.name"))
-
-    def test_hosted_ci_installs_the_locked_engine_before_it_tests_or_builds(self):
-        jobs = yaml.safe_load(ci.render(self.data))["jobs"]
-        self.assertEqual(jobs["build"]["strategy"]["matrix"]["include"], [{"target": "web", "runner": "ubuntu-24.04"}])
-        for job in ("tests", "build"):
-            runs = [step.get("run", "") for step in jobs[job]["steps"]]
-            install = runs.index("npm ci --ignore-scripts --no-audit --no-fund")
-            self.assertLess(install, next(i for i, run in enumerate(runs) if "games_cli.py game-" in run))
 
 
 class ProjectTests(Case):
@@ -153,10 +145,10 @@ class ArtifactTests(Case):
 class StarterTests(unittest.TestCase):
     def test_starter_files_belong_to_the_game_and_adapters_to_the_framework(self):
         for name in ("package.json", "src/game.ts", "assets/art/beacon.glb", "playtests/spin.playtest.json",
-                     "tests/unit/engine.test.mjs", ".github/workflows/game-ci.yml"):
+                     "tests/unit/engine.test.mjs"):
             self.assertTrue(distribution.starter(name), name)
         for name in ("src/CLAUDE.md", "tools/threenative/require-native.mjs", "tools/games/threenative.py",
-                     "tests/framework/test_threenative.py", ".github/workflows/framework-ci.yml"):
+                     "tests/framework/test_threenative.py"):
             self.assertFalse(distribution.starter(name), name)
 
 

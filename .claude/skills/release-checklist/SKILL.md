@@ -69,9 +69,9 @@ Read native/runtime and device records from `production/qa/evidence/` and
 tester and retained media; open an image before describing it. Signed or
 repackaged artifacts need their own identity and final-candidate acceptance.
 
-Distinguish a structurally validated game workflow from actual authorized CI
-runs with logs and downloadable artifacts. A green YAML parse is not build
-execution. Unavailable CI run access is a named release reproducibility gap.
+Require a current local CI run: `make ci security` on the candidate commit, with its
+logs under `build/evidence/`. Then run `make release`, which rehearses the whole
+release and publishes nothing. A missing or stale run is a named release gap.
 
 ## Phase 3: Assess Required Quality and Platform Behavior
 
@@ -111,7 +111,7 @@ with unselected ones explicitly N/A.
 
 Include separate states for:
 
-- Configuration/toolchain and actual CI run.
+- Configuration/toolchain and the local CI run.
 - Test/smoke execution and evidence freshness.
 - Build/export and artifact inspection.
 - Native launch and complete player loop.
@@ -144,7 +144,7 @@ READY describes the assessed candidate. It does not authorize release execution.
 Present the target matrix, critical findings and prerequisites. Within existing
 scope, write `production/releases/release-checklist-<version>.md`; otherwise ask
 “May I write this release checklist?” after presenting it. Retain evidence
-needed beyond `make clean` in the authorized CI/release artifact or record.
+needed beyond `make clean` in the release artifact or record.
 Use `python3 tools/games_cli.py game-package --target <target>` for a verified
 unsigned transfer archive with receipts/logs and preserved executable modes.
 The package is transport evidence, not native/device approval. Never put
@@ -157,5 +157,5 @@ secrets, signing credentials or sensitive device identifiers in logs.
 - Passing checklist: `/gate-check release`, then the existing launch/release
   workflow when the owner authorizes that release scope.
 
-PR jobs produce unsigned candidates. Signing belongs to an authorized protected
-release step; no automatic store submission, tagging, commit or publication.
+`make release` rehearses with unsigned candidates; `make release PUBLISH=1` uploads them
+to GitHub and needs explicit authorization. Signing is a separate authorized step; no automatic store submission, tagging, commit or publication.

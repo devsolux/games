@@ -50,7 +50,7 @@ Read before asking:
   `.claude/docs/code-root-resolution.md` before counting code. Unknown roots
   mean NOT ASSESSED, never "no source code".
 - Existing GDDs, ADRs, story files, prototypes, milestones, session checkpoint,
-  `.github/workflows/game-ci.yml` and any other game-test workflows.
+  test settings in `project.yaml`, and any hosted workflow to migrate.
 - Read `.git/config` if accessible. Identify its actual destination and compare
   it with the user's approved game repository before any later push is proposed.
   Never assume the upstream template remote belongs to this game. Do not run git

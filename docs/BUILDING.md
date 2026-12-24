@@ -28,9 +28,8 @@ python tools/bootstrap.py install
 .venv/Scripts/python.exe tools/games_cli.py build
 ```
 
-On macOS/Linux, use `.venv/bin/python`. The minimum Python version is included in
-the framework's hosted CI matrix alongside Linux, Windows and macOS checks.
-Declaring a matrix does not claim those hosted jobs have already executed.
+On macOS/Linux, use `.venv/bin/python`. `make ci-linux` runs the
+same checks on Linux with the minimum Python version.
 
 `make build` runs `check` and produces:
 
@@ -175,14 +174,12 @@ attestations by a trusted build service.
 | `android` | Unsigned APK with manifest, arm64 libraries and assets; SDK/Java present | Appropriate emulator and physical-device gameplay, touch/lifecycle/performance, release signing/store requirements |
 | `ios` | Exported Xcode project plus successful unsigned Release-iphoneos app build on macOS/Xcode | Signed physical-device run, touch/lifecycle/performance, provisioning and store acceptance |
 
-The built-in hosted generator supports **ThreeNative/TypeScript** and
-**Godot/GDScript**. Godot needs an exact stable `4.x.y` version and no secondary language. Godot C# and mixed-language
-projects require separately provisioned and verified .NET/native workflows.
-Unity and Unreal retain the existing studio workflows and strict configuration
-contract, but each target needs a real committed `tools/` build adapter, exact
-editor version and trusted licensing/toolchain setup. Their hosted workflows
-must be authored and verified through `/test-setup`; generation refuses to
-substitute the Godot adapter or an untrusted self-hosted pull-request runner.
+The built-in adapters support **ThreeNative/TypeScript** and **Godot/GDScript**. Godot
+needs an exact stable `4.x.y` version and no secondary language. Godot C# and
+mixed-language projects need a separately provisioned and verified .NET/native
+toolchain. Unity and Unreal keep the strict configuration contract, but each target
+needs a real committed `tools/` build adapter, the exact editor version and its license
+on the build machine.
 
 Generic adapters receive `GAMES_TARGET`, `GAMES_ARTIFACT` (an absolute destination)
 and `GAMES_UNSIGNED=1`. Their argv is committed under
@@ -197,19 +194,19 @@ adapter, a missing module/license, or an unavailable platform is incomplete setu
 Three.js fallback from each generated engine module, refuses `three` imports in
 `src/`, and stops the build when an upstream module outside its reviewed list is
 bundled. Unknown generated code also stops the build, so review that file before a
-CLI upgrade. The hosted job uses Node 24 and `npm ci --ignore-scripts`.
+CLI upgrade. Use Node 24 and `make game-install`.
 
-CI proves the unit tests, the types, the Wasm engine start and the artifact. It has no
-GPU, so it does not prove rendering. Run `npm run playtest` on a machine with a GPU.
+`make ci` proves the unit tests, the types, the Wasm engine start and the artifact. It
+does not prove rendering. Run `make game-playtest` on a machine with a GPU.
 
 ### Godot
 
 The Godot Android adapter currently runs on **Linux**. It writes project-owned
 isolated editor settings under `build/toolchain/` and sets `XDG_CONFIG_HOME`,
 leaving the developer's global settings and export-template data directory alone.
-It requires `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and `JAVA_HOME`. The generated
-workflow provisions Java 17, Android platform 35/build-tools 35.0.1, NDK
-28.1.13356709 and CMake 3.10.2.4988404 from the reviewed Godot 4.6 instructions
+It requires `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and `JAVA_HOME`. Install
+Java 17, Android platform 35/build-tools 35.0.1, NDK
+28.1.13356709 and CMake 3.10.2.4988404, from the reviewed Godot 4.6 instructions
 (verified on 4.6; not yet re-verified for 4.7). Review these requirements against
 any different approved engine release before treating its Android setup as verified.
 
@@ -240,27 +237,41 @@ human playtests, screenshots, native launch observation, signed device testing
 or release approval. See `.claude/docs/verification-evidence.md` for the separate
 verification stages.
 
-`.github/workflows/framework-ci.yml` checks and packages Gamestudio on manual
-dispatch. A configured game has exactly one `.github/workflows/game-ci.yml`,
-owned by `/test-setup`.
-For the built-in ThreeNative and Godot adapters:
+### Local CI
 
-```bash
-make game-ci
-.venv/bin/python tools/games_cli.py game-ci --check
-```
+Tests, scans, builds and releases run on your machine. There are no hosted workflows,
+and `make lint` rejects a file in `.github/workflows/`.
 
-The generated workflow validates committed config, runs tests, then builds only
-selected targets after the test job passes. Build jobs retrieve those test
-receipts, verify the combined source/artifact evidence, and upload mode-preserving
-candidate packages. Existing custom game CI or an old `tests.yml` requires a
-reviewed migration; the generator refuses to discard it. Workflows use pinned
-action commit SHAs, read-only contents permissions, no persisted checkout
-credentials, no Claude invocation, and no signing/publishing steps.
+| Command | Checks |
+|---|---|
+| `make ci` | Framework checks, then the game's validation, tests, primary build and evidence |
+| `make security` | Secrets in the full history; high and critical vulnerabilities |
+| `make audit` | `make security`, then every severity |
+| `make ci-linux` | Framework checks on Linux with Python 3.10, in Docker |
 
-Hosted images and installed SDKs can evolve despite action/engine pins. Successful
-CI proves the checks it actually ran on that source and runner; it does not
-establish reproducible toolchain images or readiness on every user's device.
+The git hooks run them for you: `pre-commit` checks staged changes in seconds, and
+`pre-push` runs `make ci` and `make security`. A missing tool blocks the push; install
+the tools with `make ci-tools`. For a periodic audit, start `make audit` from `launchd`
+or `cron`. Windows has no local check on macOS or Linux: run `make check` on a Windows
+machine before you claim support for it.
+
+### Releases
+
+`make release` runs `make ci security`, builds the files and shows what it would
+upload. It publishes nothing. `make release PUBLISH=1` does the same, uploads the files
+with the GitHub CLI, creates the tag on the exact pushed commit, then downloads every
+file again and compares it. Log in once with `make github-auth`.
+
+| | Gamestudio template | A game |
+|---|---|---|
+| Version | `framework.version` | `project.version` |
+| Notes | The `## v<version>` section of `CHANGELOG.md` | `docs/patch-notes/<version>.md` from `/patch-notes` |
+| Files | Template and plugin archives | The verified unsigned package of every selected target |
+
+A release needs a clean `main` that matches `origin/main`, and a version whose tag does
+not exist. A game never publishes to the template's repository. Build each target other
+than the primary one with `make game-build TARGET=<target>` first; a missing or stale
+target stops the release.
 
 ## Primary references reviewed for the adapter
 
@@ -273,9 +284,6 @@ against (verified on 4.6; not yet re-verified for 4.7).
 - [Godot: editor data and configuration paths](https://docs.godotengine.org/en/4.6/tutorials/io/data_paths.html)
 - [Godot 4.6.1 Android exporter source](https://github.com/godotengine/godot/blob/4.6.1-stable/platform/android/export/export_plugin.cpp)
 - [Godot 4.6.1 Apple exporter source](https://github.com/godotengine/godot/blob/4.6.1-stable/editor/export/editor_export_platform_apple_embedded.cpp)
-- [setup-godot action inputs and platform support](https://github.com/chickensoft-games/setup-godot)
-- [GitHub artifact upload: permission loss and tar workaround](https://github.com/actions/upload-artifact#permission-loss)
-- [GitHub hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
 ## Optional asset commands
 

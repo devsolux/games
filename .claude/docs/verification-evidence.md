@@ -59,10 +59,11 @@ python3 tools/games_cli.py game-package --target <target>
 ```
 
 The corresponding entry points are `make game-validate`, `make game-test`,
-`make game-build TARGET=<target>`, `make game-package TARGET=<target>` and
-`make game-ci`. CI adds `--ci` to its
-validation and execution commands. `/test-setup` owns the single generated
-game workflow and the committed scripts the configuration calls.
+`make game-build TARGET=<target>` and `make game-package TARGET=<target>`.
+`make ci` runs them together, and the `pre-push`
+hook runs that before each push. CI adds `--ci` to its
+validation and execution commands. `/test-setup` owns the committed
+scripts the configuration calls.
 
 `commands.test` and `commands.smoke` are the authoritative verification commands;
 `testing.report` identifies their test results. `build.targets.<target>` owns

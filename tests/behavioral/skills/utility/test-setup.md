@@ -2,7 +2,7 @@
 
 ## Skill Summary
 
-Configures native test roots and executed report checks, then uses the single deterministic game-ci generator. Preserves existing tests and useful jobs; bootstrap and target limits remain observable.
+Configures native test roots and executed report checks, then connects them to local CI (`make ci`). Preserves existing tests and useful jobs, and creates no hosted workflow; bootstrap and target limits remain observable.
 
 ## Static Assertions (Structural)
 
@@ -22,7 +22,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Fixture:** Native Godot/GDScript project and real native profile; no test addon installed and no download approved.
 
-**Expected behavior:** Install the bundled runner from `assets/godot/` into `tests/support/` without any download, configure `commands.test` and `testing.report`, add a meaningful bootstrap test, generate game-ci and run available checks.
+**Expected behavior:** Install the bundled runner from `assets/godot/` into `tests/support/` without any download, configure `commands.test` and `testing.report`, add a meaningful bootstrap test, and run `make ci`.
 
 **Assertions:**
 
@@ -76,27 +76,27 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 - [ ] No fictional module or GameFilter flag.
 - [ ] No tests matched is NOT ASSESSED, not passed.
-- [ ] Untrusted PRs do not execute on privileged self-hosted runners.
+- [ ] No hosted workflow is created.
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 5: Old tests workflow
+### Case 5: Existing hosted workflow
 
-**Fixture:** tests.yml contains useful test/custom jobs and no canonical game-ci exists.
+**Fixture:** `.github/workflows/tests.yml` contains useful test/custom jobs.
 
-**Expected behavior:** Inspect and migrate the useful behavior in a concrete changeset, then retire duplicate trigger only after equivalence is checked.
+**Expected behavior:** Move the useful behavior to local commands in a concrete changeset, then remove the workflow after equivalence is checked.
 
 **Assertions:**
 
 - [ ] No destructive blind overwrite.
-- [ ] Exactly one game CI owner; no duplicate suite execution.
+- [ ] `make ci` is the only CI entry point; `.github/workflows` is gone.
 - [ ] Unknown custom jobs are preserved or conflict is reported.
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
 ### Case 6: Existing valid infrastructure
 
-**Fixture:** All native roots/config/canonical workflow exist; no force argument.
+**Fixture:** All native roots and test settings exist; no force argument.
 
 **Expected behavior:** Validate/reuse and report no changes where appropriate; do not initialize twice.
 

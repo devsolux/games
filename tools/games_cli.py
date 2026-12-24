@@ -25,10 +25,18 @@ ENGINE_REFERENCES = {"Godot": "godot", "Unity": "unity", "Unreal": "unreal", "Th
 try:
     import yaml
     from games.config import TARGETS, ConfigError, framework_version, get_path, load_config, load_project
-    from games import assets, ci, distribution, framework_sync, game, plugin
+    from games import assets, distribution, framework_sync, game, plugin, release
 except ModuleNotFoundError as error:
     print(f"Missing dependency: {error.name}. Run make install or python tools/bootstrap.py install.", file=sys.stderr)
     sys.exit(2)
+
+
+def refuse_hosted_workflows(root: Path) -> None:
+    """Checks, builds and releases run on the developer's machine, never on hosted runners."""
+    hosted = sorted(path.name for path in (root / ".github/workflows").glob("*") if path.is_file())
+    if hosted:
+        raise ValueError(f"Remove .github/workflows ({', '.join(hosted)}): checks, builds and releases run locally "
+                         "(make ci security, make release)")
 
 
 def lint(root: Path) -> None:
@@ -81,14 +89,9 @@ def lint(root: Path) -> None:
     scripts += sorted(path for path in githooks.iterdir() if path.is_file()) if githooks.is_dir() else []
     for path in scripts:
         subprocess.run([bash, "-n", str(path)], check=True)
-    for path in (root / ".github/workflows").glob("*.yml"):
-        workflow = load_config(path)
-        if not workflow.get("jobs"):
-            raise ValueError(f"Workflow has no jobs: {path}")
-        if workflow.get("permissions") != {"contents": "read"}:
-            raise ValueError(f"Workflow must default to contents: read: {path}")
+    refuse_hosted_workflows(root)
     assets.check_staged(root)
-    print(f"PASS: strict config, {len(agents)} agents, {len(skills)} skills/catalog specs, {len(scripts)} shell scripts and workflows")
+    print(f"PASS: strict config, {len(agents)} agents, {len(skills)} skills/catalog specs, {len(scripts)} shell scripts")
 
 
 def run_tests(root: Path) -> None:
@@ -167,6 +170,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("lint", "test", "check", "build"):
         sub.add_parser(name)
+    entry = sub.add_parser("release", help="Rehearse a GitHub release from this machine; --publish uploads it")
+    entry.add_argument("--publish", action="store_true")
     initialize = sub.add_parser("init")
     initialize.add_argument("--dest", required=True)
     for name in ("validate", "doctor"):
@@ -181,8 +186,6 @@ def main(argv: list[str] | None = None) -> int:
         entry = sub.add_parser(name)
         entry.add_argument("--target", required=True, choices=TARGETS)
         entry.add_argument("--ci", action="store_true")
-    entry = sub.add_parser("game-ci")
-    entry.add_argument("--check", action="store_true")
     entry = sub.add_parser("evidence-check")
     group = entry.add_mutually_exclusive_group(required=True)
     group.add_argument("--target", choices=TARGETS)
@@ -218,6 +221,8 @@ def main(argv: list[str] | None = None) -> int:
             run_tests(root)
         elif args.command == "build":
             distribution.build(root)
+        elif args.command == "release":
+            release.release(root, publish=args.publish)
         elif args.command == "init":
             distribution.initialize(root, args.dest)
         elif args.command == "validate":
@@ -231,8 +236,6 @@ def main(argv: list[str] | None = None) -> int:
             game.game_build(root, args.target, ci=args.ci)
         elif args.command == "game-package":
             game.package_candidate(root, args.target, ci=args.ci)
-        elif args.command == "game-ci":
-            ci.generate(root, check=args.check)
         elif args.command == "framework-sync":
             framework_sync.sync(root, args.source, base_ref=args.base_ref, take=args.take, apply=args.apply)
         elif args.command == "asset-doctor":

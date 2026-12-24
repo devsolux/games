@@ -122,8 +122,8 @@ owned by `/setup-engine`; import does not certify them. A supplied engine choice
 already approved by the user is carried forward without another engine question.
 
 - Engine/platform setup missing: continue with `/setup-engine` using this input.
-- Engine project exists but its game CI is absent: `/test-setup` creates the one
-  `.github/workflows/game-ci.yml` before gameplay implementation.
+- Engine project exists but its tests are not configured: `/test-setup` sets up the
+  tests and local CI before gameplay implementation.
 - `minimal`: `/create-stories` consumes this brief and writes the derived
   `docs/IMPLEMENTATION_PLAN.md` alongside the story set.
 - `standard` / `full`: resume the first missing step in the existing workflow

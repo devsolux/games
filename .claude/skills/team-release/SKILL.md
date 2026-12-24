@@ -180,7 +180,7 @@ Delegate to **release-manager**:
 ### Phase 3: Quality Gate (parallel)
 Delegate in parallel:
 - **qa-lead**: Execute full regression test suite. Test all critical paths. Verify no open bugs at the severities `/gate-check release` blocks for this `workflow`: S1 at every tier, S2 and S3 too at `full`. Sign off on quality.
-- **devops-engineer**: Build release artifacts for all target platforms. Verify builds are clean and reproducible. Run automated tests in CI.
+- **devops-engineer**: Build release artifacts for all target platforms. Verify builds are clean and reproducible. Run `make ci security`, build every other target with `make game-build TARGET=<target>`, then rehearse with `make release`.
 - **security-engineer** *(if game has online features, multiplayer, or player data)*: Conduct pre-release security audit. Review authentication, anti-cheat, data privacy compliance. Sign off on security posture.
 - **network-programmer** *(if game has multiplayer)*: Sign off on netcode stability. Verify lag compensation, reconnect handling, and bandwidth usage under load.
 
@@ -238,7 +238,7 @@ Before tagging or deploying, use `AskUserQuestion`:
 - Options: `[A] Yes, deploy` / `[B] Staging only — hold production` / `[C] Stop here`
 
 Only after explicit approval, delegate to **release-manager** + **devops-engineer**:
-- Tag the release in version control
+- Publish the GitHub release from this machine: `make release PUBLISH=1`. It uploads the verified packages and creates the tag on the exact pushed commit. It needs `project.version`, `docs/patch-notes/<version>.md` and a clean, pushed `main`
 - Finalize the changelog drafted in Polish (`/changelog`), adding what changed since the gate
 - Deploy to staging for final smoke test
 - Deploy to production (only if the user approved production above)

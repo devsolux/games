@@ -624,9 +624,9 @@ gate checks.
 /test-setup
 ```
 
-Scaffolds the engine's test root, meaningful deterministic baseline tests and
-`.github/workflows/game-ci.yml` through the shared generator. The committed
-`commands.test`, `commands.smoke` and `testing.report` drive local and CI runs;
+Scaffolds the engine's test root and meaningful deterministic baseline tests, which
+`make ci` runs locally. The committed
+`commands.test`, `commands.smoke` and `testing.report` drive every run;
 zero executed tests cannot pass. `/test-helpers` can follow once there are
 systems to test.
 
@@ -644,8 +644,7 @@ systems to test.
 - `docs/architecture/architecture.md`, at least 3 ADRs covering Foundation-layer
   systems, an `/architecture-review` report and
   `docs/architecture/requirements-traceability.md`
-- The test framework in the engine's test root, generated
-  `.github/workflows/game-ci.yml` and successful meaningful test/smoke evidence
+- The test framework in the engine's test root and successful meaningful test/smoke evidence
   from the committed commands (`/test-setup`)
 - `design/accessibility-requirements.md` and `design/ux/interaction-patterns.md`
   (`/ux-design accessibility`, `/ux-design patterns`)
@@ -1320,13 +1319,16 @@ Coordinates release-manager, QA, and DevOps through:
 
 Pushing commits to `main` is routine (CLAUDE.md "Git: main only"); the
 `validate-push` hook warns only when a push would publish another branch. A
-release is a tag on `main`, created and pushed deliberately with explicit
+release is a tag on `main`, published deliberately with explicit
 authorization:
 
 ```bash
-git tag -a v1.0.0 -m "v1.0.0"
-git push origin refs/tags/v1.0.0
+make release            # Rehearse: check, build and list the uploads
+make release PUBLISH=1  # Upload to GitHub and create the tag
 ```
+
+Both run on your machine. Set `project.version` and write the notes with
+`/patch-notes <version>` first.
 
 ### Step 7.4: Post-Launch
 

@@ -27,7 +27,7 @@ No build, artifact or device state follows automatically from another column.
 | [target] | [actual paths and command] | [result] | [actual candidate] | [actual values] | [evidence-check] |
 
 **CI execution:** [authorized run URL and retained logs/artifacts, or NOT VERIFIED]
-**Workflow structure:** [game-ci --check result, separate from executed CI]
+**Local CI:** [`make ci security` result, date and commit]
 **Artifact content check:** [expected executable/content/assets actually inspected]
 **Candidate native observation:** [OS/device, tester, date, steps, retained media]
 

@@ -28,13 +28,17 @@ changing code or instructions.
   configuration fallbacks.
 - `tools/games_cli.py` exposes deterministic lifecycle, tests, builds and evidence.
   CI executes those commands without an LLM. Do not add another orchestrator.
+- CI and releases are local. The `pre-push` hook runs `make ci security`. Never add a
+  `.github/` workflow and never bypass the hooks with `--no-verify`. `make release`
+  rehearses a release; `make release PUBLISH=1` uploads it and needs explicit
+  authorization.
 - Never call an empty, skipped, failed, stale or unavailable check successful.
   A real game/target claim needs the corresponding engine/native/device evidence.
 - Use the engine's actual source root. Accepted slices belong to production
   source; explicitly disposable prototypes have an extraction/rejection decision.
 - Preserve existing permission deny rules and user modifications. Cleanup may
   remove only generated output the tool owns; do not use destructive Git resets.
-- Before finishing run `make check`, the affected meaningful regression tests,
+- Before finishing run `make ci security`, the affected meaningful regression tests,
   and `git diff --check`. `make build` creates reproducible release archives.
   Report executed results honestly; no native platform claim from mocked fixtures.
 

@@ -104,8 +104,8 @@ After confirmation:
    store stays in sync with VERSION.md.
 
 4. Verify native editor/export-template versions and all `build.targets` profiles;
-   update only the approved changeset and regenerate canonical game CI with
-   `make game-ci`. Existing evidence for the old pin is stale until repeated.
+   update only the approved changeset and rerun every gate with
+   `make ci`. Existing evidence for the old pin is stale until repeated.
 
 ### Step 6 — Post-Upgrade Reminder
 

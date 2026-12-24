@@ -21,7 +21,7 @@ existing tests. Verify any changed native assembly boundaries.
 
 **Engine**: [engine name + version]
 **Test Framework**: [Bundled GDScript runner (`tests/support/run_tests.gd`) | GdUnit4 (owner-approved) | Unity Test Framework | UE Automation | Node test runner]
-**CI**: `.github/workflows/game-ci.yml`
+**CI**: local, `make ci`
 **Setup date**: [date]
 
 ## Directory Layout
@@ -76,9 +76,8 @@ Names follow the engine's language (`.claude/rules/test-standards.md`):
 
 ## CI
 
-Tests run automatically on every push to `main` and on every pull request.
-A failed or empty test suite fails its CI job. Required-check/branch-protection
-configuration must be verified separately; creating this workflow does not set it.
+Tests run locally: the `pre-push` git hook runs `make ci security` before every push,
+and a failed or empty test suite blocks it.
 ````
 
 The README and this skill's completion summary name the same evidence path —

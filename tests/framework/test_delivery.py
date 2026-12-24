@@ -18,7 +18,7 @@ from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from games import ci, game
+from games import game
 from games.common import generated_dir, sha256, source_digest
 from games.config import ConfigError
 from support import game_fixture, python_command, temporary_directory
@@ -446,57 +446,6 @@ class DeliveryTests(unittest.TestCase):
             archive.writestr("assets/game.pck", b"GDPCfixture")
         with self.assertRaisesRegex(ConfigError, "arm64 native"):
             game.inspect_artifact(self.root, "android", apk, engine="Godot")
-
-    def test_ci_has_exact_matrix_dependencies_pins_and_no_credentials(self):
-        import yaml
-        workflow = yaml.safe_load(ci.render(self.data))
-        self.assertEqual(workflow["permissions"], {"contents": "read"})
-        self.assertEqual(workflow["jobs"]["build"]["needs"], ["tests"])
-        self.assertEqual(workflow["jobs"]["build"]["strategy"]["matrix"]["include"], [{"target": "linux-x64", "runner": "ubuntu-24.04"}])
-        for job in workflow["jobs"].values():
-            for step in job["steps"]:
-                if "uses" in step:
-                    self.assertRegex(step["uses"], r"@[a-f0-9]{40}$")
-        self.assertNotIn("secrets.", ci.render(self.data))
-        self.assertNotIn("claude ", ci.render(self.data))
-
-    def test_generated_ci_passes_the_frameworks_own_strict_yaml_lint(self):
-        # The engine step is shared by the tests and build jobs; it must not be
-        # written as an anchor/alias, which load_config (and make lint) rejects.
-        from games.config import load_config
-        self.data["platform"]["targets"] = ["linux-x64"]
-        text = ci.render(self.data)
-        self.assertNotRegex(text, r"[&*]id\d+")
-        path = self.root / "game-ci.yml"
-        path.write_text(text, encoding="utf-8")
-        workflow = load_config(path)
-        self.assertEqual(workflow["jobs"]["tests"]["steps"][3], workflow["jobs"]["build"]["steps"][3])
-
-    def test_ci_generation_is_idempotent_and_never_overwrites_custom_workflow(self):
-        path = ci.generate(self.root)
-        ci.generate(self.root, check=True)
-        path.write_text(path.read_text() + "# drift\n")
-        with self.assertRaisesRegex(ConfigError, "stale"):
-            ci.generate(self.root, check=True)
-        path.write_text("name: custom\n")
-        with self.assertRaisesRegex(ConfigError, "user-owned"):
-            ci.generate(self.root)
-        self.assertEqual(path.read_text(), "name: custom\n")
-
-    def test_previous_tests_workflow_requires_explicit_migration(self):
-        folder = self.root / ".github/workflows"
-        folder.mkdir(parents=True)
-        (folder / "tests.yml").write_text("name: existing\n")
-        with self.assertRaisesRegex(ConfigError, "Migrate"):
-            ci.generate(self.root)
-
-    def test_dotnet_or_mixed_godot_does_not_get_incompatible_hosted_ci(self):
-        for primary, secondary in (("C#", []), ("GDScript", ["C#"])):
-            data = copy.deepcopy(self.data)
-            data["engine"]["language"] = primary
-            data["engine"]["secondary_languages"] = secondary
-            with self.subTest(primary=primary, secondary=secondary), self.assertRaises(ConfigError):
-                ci.render(data)
 
 
 if __name__ == "__main__":

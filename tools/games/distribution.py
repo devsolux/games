@@ -25,7 +25,7 @@ FRAMEWORK_ONLY = frozenset({"docs/ROADMAP.md", "docs/IMPLEMENTATION_PLAN.md"})
 # engine removes these files (setup-engine, 7.5-scaffold.md).
 STARTER_FILES = frozenset({
     "index.html", "package.json", "package-lock.json", "threenative.config.ts", "tsconfig.json",
-    "vite.config.mjs", ".github/workflows/game-ci.yml",
+    "vite.config.mjs",
 })
 STARTER_ROOTS = ("assets/", "playtests/", "src/", "tests/unit/")
 

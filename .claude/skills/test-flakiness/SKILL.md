@@ -36,7 +36,7 @@ explains likely causes, and recommends whether to quarantine or fix each one.
 
 **Modes:**
 - `/test-flakiness [ci-log-path]` — analyse a specific CI run log file
-- `/test-flakiness scan` — scan all available CI logs in `.github/` or
+- `/test-flakiness scan` — scan all available test results in `build/evidence/` or
   standard log output directories
 - `/test-flakiness registry` — read existing regression-suite.md quarantine
   section and provide remediation guidance for already-known flaky tests
@@ -47,11 +47,11 @@ explains likely causes, and recommends whether to quarantine or fix each one.
 
 ## 2. Locate CI Log Data
 
-### Option A — GitHub Actions (preferred)
+### Option A — Saved test results (preferred)
 
 Check for test result artifacts:
 ```bash
-ls -t .github/ 2>/dev/null
+ls -t build/evidence/ build/test-results/ 2>/dev/null
 ls -t test-results/ 2>/dev/null
 ```
 
@@ -61,7 +61,7 @@ run. An owner-approved gdUnit4 also writes JUnit-compatible XML under `reports/`
 (its default report folder, `res://reports/`). Check `reports/`, and any
 `test-results/` you saved runs into, for `.xml` files.
 
-For Unity projects: game-ci test runner outputs NUnit XML to `test-results/`
+For Unity projects: the test runner outputs NUnit XML to `test-results/`
 by default.
 
 For Unreal projects: automation logs go to `Saved/Logs/`. Grep for

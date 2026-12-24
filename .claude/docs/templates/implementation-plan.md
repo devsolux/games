@@ -47,18 +47,15 @@ independently advances a validation state.
 make game-validate
 make game-test
 make game-build TARGET=[selected-target]
-# For the managed Godot/GDScript and ThreeNative/TypeScript hosted adapters:
-make game-ci
+# Every gate for the primary target, then the scans:
+make ci security
 ```
 
 Read `project.yaml` for the native run/test/smoke commands and test-report path.
-Unity/Unreal/.NET/native workflows require their verified provisioned toolchain
-and are authored at the same canonical path by `/test-setup`; the built-in hosted
-CI generator covers Godot/GDScript and ThreeNative/TypeScript only. A custom user-owned canonical workflow
-is inspected directly; managed drift checks do not overwrite its custom jobs.
-CI uses committed configuration and the same deterministic entry points; a local
-override does not change its target matrix. `.github/workflows/game-ci.yml` owns
-game CI. Framework checks belong to the framework workflow.
+Unity/Unreal/.NET/native projects need their verified provisioned toolchain before
+`make ci` can pass. All builds run locally from committed configuration; a local
+override does not change the targets. A target that this machine cannot build is
+BLOCKED until it is built on a machine that can.
 
 ## Verification and Definition of Done
 

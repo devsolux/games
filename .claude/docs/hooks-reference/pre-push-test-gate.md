@@ -1,5 +1,9 @@
 # Hook: pre-push-test-gate
 
+> **Shipped:** `.githooks/pre-push` already runs `make ci` and `make security` through
+> `.pre-commit-config.yaml`. Extend those targets for a new check. The script below is
+> a reference for projects that do not use them.
+
 ## Trigger
 
 Runs before any push. Mandatory for pushes to `main`, the project's only

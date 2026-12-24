@@ -58,7 +58,7 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 ### Case 4: Minimal route with missing test setup
 
-**Fixture:** Lean brief and stories exist but game-ci.yml is absent.
+**Fixture:** Lean brief and stories exist but `testing.report` is not configured.
 
 **Expected behavior:** Name test-setup as the immediate prerequisite before gameplay implementation.
 
@@ -95,9 +95,9 @@ None. This utility does not introduce director agents or duplicate an existing p
 
 **Case Verdict:** PASS / FAIL / PARTIAL / NOT ASSESSED
 
-### Case 7: Workflow present without execution
+### Case 7: Tests configured without execution
 
-**Fixture:** game-ci.yml and platform summary exist but no fresh test/build evidence is available.
+**Fixture:** Test settings and platform summary exist but no fresh test/build evidence is available.
 
 **Expected behavior:** Describe configured/present artifacts and explicitly unverified checks.
 
