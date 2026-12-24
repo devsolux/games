@@ -92,8 +92,8 @@ current, and executes the configured command when it is missing or stale.
 
 ## CI/CD Rules
 
-- CI runs locally: `make ci security`. The `pre-push` git hook runs both before
-  every push and blocks a failure. There are no hosted
+- CI runs locally: `make ci security`. Run it on demand; no hook
+  or trigger starts it. There are no hosted
   workflows, and `make lint` rejects a `.github/workflows` file.
 - No push if tests fail — tests are a blocking gate
 - Never disable or skip failing tests to make CI pass — fix the underlying issue

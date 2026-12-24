@@ -11,7 +11,7 @@ prompts and auto-fixes never run inside these commands.
 | `make game-build TARGET=<target>` | Any other selected target |
 | `make release` | All of the above, then every target's package; `PUBLISH=1` uploads it |
 
-The `pre-push` hook runs `make ci security` before every push. `make ci` starts the
+Nothing starts these commands automatically. `make ci` starts the
 game gates as soon as `testing.report` is configured, so set `commands.test`,
 `commands.smoke` and `testing.report` here. Install the tools with `make ci-tools`.
 

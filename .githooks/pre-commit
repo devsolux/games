@@ -1,8 +1,0 @@
-#!/bin/sh
-# Git pre-commit hook: fast checks from .pre-commit-config.yaml.
-# `pre-commit install` refuses to work with core.hooksPath, so this calls it directly.
-command -v pre-commit >/dev/null 2>&1 || {
-    echo "pre-commit: BLOCKED, the local checks did not run. Install the tools with: make ci-tools" >&2
-    exit 1
-}
-exec pre-commit run --hook-stage pre-commit

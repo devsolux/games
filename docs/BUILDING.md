@@ -249,9 +249,8 @@ and `make lint` rejects a file in `.github/workflows/`.
 | `make audit` | `make security`, then every severity |
 | `make ci-linux` | Framework checks on Linux with Python 3.10, in Docker |
 
-The git hooks run them for you: `pre-commit` checks staged changes in seconds, and
-`pre-push` runs `make ci` and `make security`. A missing tool blocks the push; install
-the tools with `make ci-tools`. For a periodic audit, start `make audit` from `launchd`
+Run them when you want them; no commit or push starts them. Install the scanners once
+with `make ci-tools`. For a periodic audit, start `make audit` from `launchd`
 or `cron`. Windows has no local check on macOS or Linux: run `make check` on a Windows
 machine before you claim support for it.
 

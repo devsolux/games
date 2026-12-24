@@ -12,9 +12,8 @@
 
 ### Changed
 
-- CI, builds and releases run locally. The `pre-push` git hook runs `make ci` and
-  `make security`, and the `pre-commit` hook runs fast checks. Both block when a tool is
-  missing: run `make ci-tools` once.
+- CI, builds and releases run locally and on demand. No commit, push or hosted
+  workflow starts them.
 - **Breaking:** `.github/` and `make game-ci` are gone, and `make lint` rejects a hosted
   workflow. Existing games: remove `.github/workflows/`, and move a job you still need
   to a local command.

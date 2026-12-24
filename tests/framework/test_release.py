@@ -1,4 +1,4 @@
-"""Local release and push gates. GitHub is a labeled fake; nothing is published."""
+"""Local releases. GitHub is a labeled fake; nothing is published."""
 
 import contextlib
 import io
@@ -14,7 +14,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import games_cli  # noqa: E402
 from games import release  # noqa: E402
-from support import BASH, framework_fixture, temporary_directory  # noqa: E402
+from support import framework_fixture, temporary_directory  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 CHANGELOG = "# Log\n\n## Unreleased\n\n- next\n\n## v1.0.0 — 2026-01-01\n\n### Added\n\n- this\n\n## v0.9.0 — 2025-01-01\n\n- old\n"
@@ -144,7 +144,7 @@ class LocalOnlyTests(unittest.TestCase):
 
     @unittest.skipUnless((REPO / ".git").exists(), "needs the repository index")
     def test_a_new_game_can_make_its_first_commit(self):
-        # The pre-commit hook checks whitespace in everything a first commit adds.
+        # "git diff --check" covers everything that a first commit adds.
         empty = subprocess.run(["git", "hash-object", "-t", "tree", "--stdin"], cwd=REPO, input="", check=True, capture_output=True, text=True).stdout.strip()
         result = subprocess.run(["git", "diff", "--check", empty], cwd=REPO, capture_output=True, text=True)
         self.assertEqual(result.stdout, "")
@@ -158,14 +158,8 @@ class LocalOnlyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Remove .github/workflows .x.yml"):
                 games_cli.refuse_hosted_workflows(root)
 
-    @unittest.skipUnless(BASH and sys.platform != "win32", "runs hooks with an empty PATH")
-    def test_hooks_block_when_their_tools_are_missing(self):
-        for name in ("pre-commit", "pre-push"):
-            with self.subTest(name=name):
-                result = subprocess.run([BASH, str(REPO / ".githooks" / name)], env={"PATH": "/nonexistent"}, input="",
-                                        capture_output=True, text=True)
-                self.assertEqual(result.returncode, 1)
-                self.assertIn("BLOCKED", result.stderr)
+    def test_no_git_hook_starts_the_checks(self):
+        self.assertEqual([path.name for path in (REPO / ".githooks").iterdir()], ["commit-msg"])
 
 
 if __name__ == "__main__":

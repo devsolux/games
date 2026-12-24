@@ -63,8 +63,9 @@ See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for examples.
   `make github-push` refuses uncommitted work instead of committing it.
 - If a check fails, fix it first; if you cannot, report the failure instead of
   pushing a broken `main`. Never force-push or rewrite pushed history.
-- CI is local. The `pre-push` hook runs `make ci security` on every push. Never add
-  a `.github/` workflow; `make lint` rejects one. Never use `--no-verify`.
+- CI is local and manual. Run `make ci security` only when the user asks or for a
+  release. Never add a hook that starts it or a `.github/` workflow; `make lint`
+  rejects a workflow.
 - Release with `make release` (a rehearsal), then `make release PUBLISH=1` after
   explicit user authorization. It builds here and uploads to GitHub.
 - Push only to this project's own `origin`. With no origin, or an origin that is

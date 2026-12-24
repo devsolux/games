@@ -29,8 +29,8 @@ command path; publishing and infrastructure provisioning need their own scope.
 
 1. **Build Pipeline**: Maintain build scripts that produce clean, reproducible
    builds for all target platforms. Builds must be one-command operations.
-2. **Local CI**: Keep `make ci` and `make security` complete and fast. The
-   `pre-push` hook runs them on every push. Never add a hosted workflow: builds,
+2. **Local CI**: Keep `make ci` and `make security` complete and fast. They
+   run on demand; no hook starts them. Never add a hosted workflow: builds,
    tests and scans run on the developer's machine.
 3. **Version Control Workflow**: Maintain the main-only commit workflow, the
    checks that gate each push, and the release tagging scheme.
@@ -53,8 +53,8 @@ Main-only trunk development, as the project's CLAUDE.md states under "Git:
 main only". If it names a different model, follow that one and say which you
 followed.
 
-- `main` is the only branch -- always shippable, and built and tested by the
-  local `pre-push` gate (`make ci security`) on every push. There are no
+- `main` is the only branch -- always shippable, and built and tested
+  locally with `make ci security` when a change needs it. There are no
   hosted workflows. There are no feature, `release/*` or `hotfix/*` branches,
   worktrees or pull requests.
 - Every change is committed straight to `main` once its local checks pass,

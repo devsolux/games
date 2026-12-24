@@ -1,8 +1,8 @@
 # Hook: pre-push-test-gate
 
-> **Shipped:** `.githooks/pre-push` already runs `make ci` and `make security` through
-> `.pre-commit-config.yaml`. Extend those targets for a new check. The script below is
-> a reference for projects that do not use them.
+> **Not installed:** Gamestudio starts no checks on commit or push. Run
+> `make ci security` on demand. The script below is a reference for a project that
+> wants a gate.
 
 ## Trigger
 

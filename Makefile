@@ -59,11 +59,10 @@ framework-sync: ## Update this game's framework files from a template: make fram
 	"$(RUNTIME)" "$(SOURCE)/tools/games_cli.py" --root . framework-sync --source "$(SOURCE)" $(if $(BASE),--base-ref "$(BASE)",) $(foreach path,$(TAKE),--take "$(path)") $(if $(filter 1,$(APPLY)),--apply,)
 
 # -----------------------------------------------------------------------------
-# Local CI and releases. There are no hosted workflows: .githooks/pre-push runs "ci"
-# and "security" before every push, and "release" uploads from this machine.
+# Local CI and releases, on demand. No hook and no hosted workflow starts them.
 # -----------------------------------------------------------------------------
 
-CI_TOOLS = pre-commit gitleaks trivy
+CI_TOOLS = gitleaks trivy
 LINUX_IMAGE ?= python:3.10-bookworm
 TRIVY = trivy fs . --quiet --skip-dirs node_modules --skip-dirs .venv --skip-dirs build --skip-dirs dist
 # $(call need,tool): stop when a scanner is missing; an unavailable check is never a pass.
@@ -189,7 +188,7 @@ github-auth: github-check ## Log in to GitHub (once per machine).
 	gh auth login
 
 # Use the repository's git hooks (.githooks/) for every commit, from any tool.
-git-hooks: git-check ## Enable the git hooks: message check, fast commit checks, full push gate.
+git-hooks: git-check ## Enable the repository git hook (Conventional Commits message check).
 	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository (run: make git-init)"; exit 1; }
 	git config core.hooksPath .githooks
 

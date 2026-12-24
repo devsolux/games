@@ -26,7 +26,7 @@ game setup.
 | jsonschema 4.26.0 | Offline portable plugin manifest tests | `make install` installs the exact pin in `requirements.txt` inside `.venv` |
 | Bash | The event hooks and shared skill configuration bridge | Use an available Bash shell on macOS/Linux; on Windows provide Git Bash, WSL Bash or another supported Bash environment |
 | GNU Make | The documented `make` command surface | Install through your host's package manager; the Python entry points remain available without it |
-| pre-commit, gitleaks, trivy | The commit and push gates in `.githooks/`; a missing tool blocks the commit or push | `make ci-tools` (Homebrew), or your own package manager |
+| gitleaks, trivy | The scans in `make security`; a missing tool stops the scan with an error | `make ci-tools` (Homebrew), or your own package manager |
 | GitHub CLI (`gh`) | Publishes a release with `make release PUBLISH=1` | [GitHub CLI](https://cli.github.com), then `make github-auth` |
 | Docker | Optional: `make ci-linux` runs the framework checks on Linux | [Docker installation](https://docs.docker.com/get-docker/) |
 | Claude Code | Interactive studio agents and slash commands | Follow the current [official setup instructions](https://code.claude.com/docs/en/setup) |

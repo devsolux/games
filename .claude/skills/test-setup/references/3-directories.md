@@ -76,8 +76,7 @@ Names follow the engine's language (`.claude/rules/test-standards.md`):
 
 ## CI
 
-Tests run locally: the `pre-push` git hook runs `make ci security` before every push,
-and a failed or empty test suite blocks it.
+Tests run locally and on demand with `make ci`. A failed or empty test suite fails it.
 ````
 
 The README and this skill's completion summary name the same evidence path —

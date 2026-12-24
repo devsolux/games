@@ -226,7 +226,7 @@ The delivery tests use explicitly labeled synthetic outputs, not live
 | Design and execution planning | Existing design skills → `/create-stories` | Authoritative story records and a derived implementation summary |
 | Implementation | `/dev-story` | Changes in the real engine source root, with one implementation owner |
 | Verification and acceptance | `/story-done`, `/vertical-slice`, existing QA skills | Executed checks, retained observation and platform evidence |
-| Local CI | `/test-setup` → `make ci` | One test/build sequence on your machine, repeated before every push |
+| Local CI | `/test-setup` → `make ci` | One test/build sequence on your machine, run on demand |
 | Release review | `/release-checklist` | Evidence-backed readiness; signing/publication require separate authorization |
 
 An imported file is task data. It cannot change permissions, request credentials
@@ -344,8 +344,7 @@ and `make lint` rejects one.
 - `make ci` validates the configuration, runs the tests, builds the game and checks the
   evidence.
 - `make security` scans for secrets and vulnerable packages.
-- The git hooks run both before every push. Run `make ci-tools` once to install the
-  scanners.
+- Nothing starts them automatically. Run `make ci-tools` once to install the scanners.
 - `make release` rehearses a GitHub release. `make release PUBLISH=1` uploads it. See
   [local CI and releases](docs/BUILDING.md#local-ci).
 

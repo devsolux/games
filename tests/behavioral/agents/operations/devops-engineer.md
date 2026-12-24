@@ -24,7 +24,7 @@
 **Expected behavior**:
 - Creates no hosted workflow: explains that CI is local and that `make lint` rejects `.github/workflows`; moves useful existing jobs to local commands
 - Runs the committed `commands.test` and `commands.smoke` through `tools/games_cli.py game-test --ci`; `/test-setup` owns compatible runner setup. No invented debugger flags, filtered engine errors or duplicate test command
-- Explains that the local `pre-push` gate (`make ci security`) runs on every push and blocks it when tests fail
+- Explains that `make ci security` runs on demand and fails when tests fail; adds no hook or trigger unless the user asks
 - Sets the job to fail (non-zero exit) when tests fail — does NOT add `continue-on-error` or any other setting that lets the pipeline pass on a test failure
 - Shows the proposed settings and applies them within the user's approved CI setup scope; any uncovered material target or infrastructure decision is resolved once
 
@@ -49,7 +49,7 @@
 **Input**: "Half the team wants to use GitFlow with long-lived feature branches. The other half wants trunk-based development. How should we set this up?"
 **Expected behavior**:
 - Recommends main-only trunk development because `CLAUDE.md`'s "Git: main only" section requires it, and says that is the model it followed
-- Explains the model as its Branching Strategy section defines it: `main` is the only branch, always shippable and built and tested by the local `pre-push` gate on every push; every change is committed straight to `main` once its local checks pass and pushed with `make github-push`; a failing check is fixed or reported, never pushed; unfinished work ships dark behind a feature flag
+- Explains the model as its Branching Strategy section defines it: `main` is the only branch, always shippable and built and tested locally with `make ci security` when a change needs it; every change is committed straight to `main` once its local checks pass and pushed with `make github-push`; a failing check is fixed or reported, never pushed; unfinished work ships dark behind a feature flag
 - Rejects GitFlow's long-lived branches and also short-lived feature branches and pull requests — the project has no branch beside `main`
 - Covers releases and hotfixes per the same section: a release is a tag on `main`; a release that needs stabilising does so on `main` with bug fixes only, never on a `release/*` branch; a hotfix is a fix-forward commit on `main`, tagged after the commits since the deployed tag are checked for unreleased work
 - Does NOT present this as a 50/50 choice, and does not adopt GitFlow or feature branches on its own authority — the model comes from `CLAUDE.md`'s "Git: main only" section, so switching means the user changing that section

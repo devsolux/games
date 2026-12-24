@@ -64,7 +64,7 @@ Effort: **S** ≈ a session, **M** ≈ a few sessions, **L** ≈ a week or more.
 |---|---|---|---|---|
 | 1.1 | Build a tiny pilot game (one-screen 2D arcade, Godot 4.x/GDScript) through the minimal path on a machine with Godot installed; fix every framework break it exposes | separate repo from `make init`, framework fixes here | playable build on Linux and Windows, stories Complete with retained screenshots, every framework fix has a regression test | L |
 | 1.2 | Run `make ci` and `make release` for the pilot on its build machines | pilot repo | locally built Linux/Windows candidates in a rehearsed release | M |
-| 1.3 | ~~Run framework CI on every push to `main`, plus a weekly schedule~~ — superseded (owner decision 2026-12-24): CI, builds and releases run locally | `.githooks/`, `Makefile`, `tools/games/release.py` | `make ci security` blocks a bad push; `make release` uploads from the build machine | Done |
+| 1.3 | ~~Run framework CI on every push to `main`, plus a weekly schedule~~ — superseded (owner decision 2026-12-24): CI, builds and releases run locally | `Makefile`, `tools/games/release.py` | `make ci security` runs on demand; `make release` uploads from the build machine | Done |
 | 1.4 | ~~Pin and provision gdUnit4~~ — superseded (owner decision 2026-10-21): the framework bundles a dependency-free Godot runner installed by `/test-setup` (`0cd145f`); gdUnit4 is an optional, owner-approved upgrade | `test-setup` assets | pilot tests run headless locally and in CI from a fresh checkout with no download | Done |
 | 1.5 | Keep the pilot as the living example: link it from README, refresh it on every framework release | README, `docs/VALIDATION.md` | VALIDATION lists real exports and hosted CI as VERIFIED with dates | S |
 
