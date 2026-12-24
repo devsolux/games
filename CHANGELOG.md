@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security
+
+- Update Vite to 8.2.6 in the starter game. Vite 8.2.0, which v2.0.0 ships, has a
+  critical remote code execution flaw (CVE-2026-140097). Existing games: set the same
+  `vite` version and `overrides` in `package.json`, then run
+  `npm install --ignore-scripts`.
+- Force fixed versions of `sharp` and `@modelcontextprotocol/sdk`.
+
 ### Added
 
 - `make clean-all` removes everything installed and generated, and keeps your files.
