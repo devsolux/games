@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from games import distribution
 from games.cleanup import CACHE_TAG
 from games.common import generated_dir, output_lock, safe_path
-from bootstrap import clean
+from bootstrap import clean, clean_all
 from support import framework_fixture, temporary_directory
 
 
@@ -100,6 +100,57 @@ class DistributionTests(unittest.TestCase):
         self.assertFalse((self.root / "dist").exists())
         self.assertTrue((self.root / ".venv").exists())
         self.assertTrue((self.root / "LICENSE").is_file())
+
+    def installed(self) -> None:
+        for name in (".venv/pyvenv.cfg", ".venv/bin/python", "node_modules/pkg/index.js", "package.json",
+                     "threenative.config.ts", ".threenative/public/a.glb", ".threenative/share.json",
+                     ".scratch/framework-tests/old/x", ".scratch/clean-ab12cd_9/node_modules/x"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture")
+
+    def test_clean_all_removes_installed_content_and_keeps_user_files(self):
+        self.installed()
+        (generated_dir(self.root, "dist") / "x").write_text("output")
+        keep = ("project.local.yaml", "production/notes.md", ".scratch/clean-notes/mine", "assets/art/a.glb")
+        for name in keep:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("retain")
+        clean_all(self.root)
+        clean_all(self.root)
+        for name in (".venv", "node_modules", "dist", ".threenative/public", ".scratch/framework-tests", ".scratch/clean-ab12cd_9"):
+            self.assertFalse((self.root / name).exists(), name)
+        # Without its deploy key a published game could never be updated again.
+        self.assertEqual((self.root / ".threenative/share.json").read_text(), "fixture")
+        for name in keep:
+            self.assertEqual((self.root / name).read_text(), "retain")
+
+    def test_clean_all_removes_nothing_when_one_folder_is_not_ours(self):
+        self.installed()
+        generated_dir(self.root, "dist")
+        (self.root / ".venv/pyvenv.cfg").unlink()
+        with self.assertRaisesRegex(ValueError, "Refusing to remove .venv"):
+            clean_all(self.root)
+        self.assertTrue((self.root / "node_modules/pkg/index.js").is_file())
+        self.assertTrue((self.root / "dist").is_dir())
+
+    def test_clean_all_deletes_package_links_but_never_their_targets(self):
+        self.installed()
+        outside = self.base / "outside"
+        outside.mkdir()
+        (outside / "precious").write_text("retain")
+        try:
+            (self.root / "node_modules/linked").symlink_to(outside, target_is_directory=True)
+        except OSError:
+            self.skipTest("Host account cannot create symlinks")
+        clean_all(self.root)
+        self.assertFalse((self.root / "node_modules").exists())
+        self.assertEqual((outside / "precious").read_text(), "retain")
+        (self.root / "node_modules").symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "Refusing to remove node_modules"):
+            clean_all(self.root)
+        self.assertTrue((outside / "precious").is_file())
 
     def test_clean_removes_bytecode_and_tagged_caches_without_touching_other_data(self):
         source = self.root / "tools/script.py"

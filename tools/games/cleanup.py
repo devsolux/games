@@ -10,10 +10,17 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
+import tempfile
 
 from .common import EXCLUDED_PARTS, EXCLUDED_PATHS, EXCLUDED_ROOTS, MANAGED_OUTPUTS, TOOL_CACHES, output_lock
 
 CACHE_TAG = b"Signature: 8a477f597d28d172789f06886806bc55"
+# Installed content: folder -> a file that proves what owns it.
+INSTALLED = {".venv": ".venv/pyvenv.cfg", "node_modules": "package.json", ".threenative": "threenative.config.ts"}
+# ThreeNative's deploy records. The key in share.json is the only way to update a published game.
+KEEP = {".threenative": ("share.json", "store.json")}
+SCRATCH = re.compile(r"framework-tests|clean-[a-z0-9_]{8}")  # Test fixtures and interrupted cleans.
 BYTECODE = re.compile(r".+\.(?:cpython|pypy)-[a-zA-Z0-9_-]+(?:\.opt-[0-9]+)?\.pyc")
 
 
@@ -109,3 +116,51 @@ def clean(root: Path) -> None:
             print(f"Removed {count} Python bytecode files")
     for name in removed:
         print(f"Removed tool-owned {name}/")
+
+
+def _installed(root: Path, tracked: set[PurePosixPath]) -> list[Path]:
+    """Installed folders that are safe to remove. Refuses all of them if one is not."""
+    found = []
+    for name, proof in INSTALLED.items():
+        path = root / name
+        if not path.exists() and not path.is_symlink():
+            continue
+        # Packages contain symlinks of their own; removal deletes those links and never follows them.
+        if (_is_link(path) or not path.is_dir() or os.path.ismount(path) or not (root / proof).is_file()
+                or any(entry.is_relative_to(PurePosixPath(name)) for entry in tracked)):
+            raise ValueError(f"Refusing to remove {name}: it is a link, has tracked files, or {proof} is missing")
+        found.append(path)
+    if os.name == "nt" and Path(sys.prefix).resolve() == (root / ".venv").resolve():
+        raise ValueError("Deactivate .venv first: Windows cannot remove the Python that is running")
+    return found
+
+
+def _writable(function, path, _error) -> None:
+    """Retry a read-only file, which Windows refuses to delete."""
+    os.chmod(path, stat.S_IWRITE)
+    function(path)
+
+
+def clean_all(root: Path) -> None:
+    """Clean, then remove what make install and make game-install created."""
+    installed = _installed(root, _tracked_paths(root))
+    clean(root)
+    scratch = root / ".scratch"
+    if scratch.is_symlink() or (scratch.exists() and _is_link(scratch)):
+        raise ValueError("Refusing to use a .scratch link")
+    scratch.mkdir(exist_ok=True)
+    for path in installed:
+        # Move first: an interrupted delete then leaves no half-installed folder behind.
+        moved = Path(tempfile.mkdtemp(prefix="clean-", dir=scratch)) / path.name
+        path.rename(moved)
+        kept = [name for name in KEEP.get(path.name, ()) if (moved / name).is_file()]
+        for name in kept:
+            path.mkdir(exist_ok=True)
+            (moved / name).rename(path / name)
+        print(f"Removed {path.name}/" + (f" (kept {', '.join(kept)})" if kept else ""))
+    for path in scratch.iterdir():
+        if SCRATCH.fullmatch(path.name) and path.is_dir() and not _is_link(path):
+            shutil.rmtree(path, onerror=_writable)
+    if not any(scratch.iterdir()):
+        scratch.rmdir()
+    print("Restore with: make install" + (" game-install" if (root / "package.json").is_file() else ""))

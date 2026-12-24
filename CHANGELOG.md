@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added
+
+- `make clean-all` removes everything installed and generated, and keeps your files.
+- `make game-install`, `game-dev`, `game-playtest` and `game-doctor`.
+
+### Fixed
+
+- `make install check` in one command uses the new environment.
+- `make github-push GITHUB_COMMIT_MSG=...` accepts quotes and no longer runs them as
+  shell code. It needs Git only, not the GitHub CLI.
+- A missing `TARGET`, `DEST` or similar argument shows an example command.
+- `make help` lists the Git and GitHub commands.
+
 ## v2.0.0 — 2026-12-24
 
 ### Added

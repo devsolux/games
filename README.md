@@ -157,14 +157,19 @@ package-relative skill mount.
 | `make check` | Run lint and tests |
 | `make build` | Check and create the framework and plugin distribution archives |
 | `make clean` | Remove managed builds, distributions, Python bytecode, and tagged project caches |
+| `make clean-all` | Run `clean`, then remove everything installed: `.venv/`, `node_modules/` and the `.threenative/` cache. Restore with `make install game-install` |
+| `make game-install` | Install the game's locked npm packages |
+| `make game-dev` | Play the game with live reload |
+| `make game-playtest` | Play the web build in a real browser and check it |
+| `make game-doctor TARGET=web` | Check the installed engine and toolchain |
 | `make init DEST=../my-game` | Copy the template to a new project directory |
 | `make framework-sync SOURCE=../games` | In a game: update its framework files from a newer template checkout. Dry run unless `APPLY=1`; keeps files the game changed (replace one with `TAKE=path`), never touches `project.yaml` or uncommitted work. See [UPGRADING](UPGRADING.md) |
 | `make game-validate` | Validate a configured game and its actual target export profiles |
 | `make game-test` | Execute configured tests and smoke checks; reject failed or zero-test runs |
-| `make game-build TARGET=linux-x64` | Build and inspect one unsigned game candidate |
-| `make game-package TARGET=linux-x64` | Package a verified candidate and its evidence, preserving executable modes |
+| `make game-build TARGET=web` | Build and inspect one unsigned game candidate |
+| `make game-package TARGET=web` | Package a verified candidate and its evidence, preserving executable modes |
 | `make game-ci` | Generate the canonical game workflow (ThreeNative/TypeScript or Godot/GDScript) |
-| `make evidence-check TARGET=linux-x64` | Recheck source, commands, reports, artifacts and retained log hashes |
+| `make evidence-check TARGET=web` | Recheck source, commands, reports, artifacts and retained log hashes |
 
 The equivalent interface is `python tools/games_cli.py <command>`. Use the installed
 virtual environment or an interpreter with the pinned dependency. `--root` is a
@@ -287,11 +292,11 @@ compiled to WebAssembly and drawing with WebGPU. There is no Three.js or WebGL2
 fallback: a browser without WebGPU shows a clear message. You need Node 24.
 
 ```bash
-npm ci --ignore-scripts        # Install the pinned engine
-npm run dev                    # Play with live reload
+make game-install              # Install the pinned engine
+make game-dev                  # Play with live reload
 make game-test                 # Unit tests, type check and Wasm engine smoke test
 make game-build TARGET=web     # Build and inspect build/web/game
-npm run playtest               # Play the build in a real browser (needs a GPU and display)
+make game-playtest             # Play the build in a real browser (needs a GPU and display)
 ```
 
 Host the build with the `_headers` file that it contains, so that the engine can use

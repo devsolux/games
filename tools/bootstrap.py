@@ -20,6 +20,10 @@ def clean(root: Path = ROOT) -> None:
     cleanup.clean(root)
 
 
+def clean_all(root: Path = ROOT) -> None:
+    cleanup.clean_all(root)
+
+
 def install(root: Path = ROOT) -> None:
     """Install the declared dependency into this checkout, never globally."""
     if sys.version_info < (3, 10):
@@ -45,18 +49,20 @@ def install(root: Path = ROOT) -> None:
 
 
 def show_help() -> None:
-    for line in (ROOT / "Makefile").read_text().splitlines():
-        if ":" in line and "##" in line and not line.startswith(("\t", "#")):
-            name = line.split(":", 1)[0]
-            print(f"{name:17} {line.split('##', 1)[1].strip()}")
+    rows = [(line.split(":", 1)[0], line.split("##", 1)[1].strip())
+            for line in (ROOT / "Makefile").read_text(encoding="utf-8").splitlines()
+            if ":" in line and "##" in line and not line.startswith(("\t", "#"))]
+    width = max(len(name) for name, _ in rows)
+    for name, text in rows:
+        print(f"{name:{width}}  {text}")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("help", "install", "clean"))
+    parser.add_argument("command", choices=("help", "install", "clean", "clean-all"))
     args = parser.parse_args()
     try:
-        {"help": show_help, "install": install, "clean": clean}[args.command]()
+        {"help": show_help, "install": install, "clean": clean, "clean-all": clean_all}[args.command]()
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

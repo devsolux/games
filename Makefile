@@ -8,12 +8,20 @@ PYTHON ?= python
 else
 PYTHON ?= python3
 endif
-VENV_PYTHON := $(firstword $(wildcard .venv/bin/python .venv/Scripts/python.exe))
-RUNTIME := $(if $(VENV_PYTHON),$(VENV_PYTHON),$(PYTHON))
+# Resolved when a recipe runs, so "make install check" uses the environment that install just made.
+RUNTIME = $(or $(firstword $(shell ls .venv/bin/python .venv/Scripts/python.exe 2>/dev/null)),$(PYTHON))
 GAMES = "$(RUNTIME)" tools/games_cli.py
 
+# $(call require,NAME,example): stop with a usage line when an argument is missing.
+require = @test -n "$($(1))" || { echo "error: set $(1), e.g. make $@ $(1)=$(2)"; exit 1; }
+# npm targets exist only for a game with a package.json (the ThreeNative starter).
+require_npm = @test -f package.json || { echo "error: no package.json; this game does not use npm"; exit 1; }; \
+	command -v npm >/dev/null 2>&1 || { echo "error: Node 24 with npm is required - https://nodejs.org"; exit 1; }
+require_modules = @test -d node_modules || { echo "error: game packages are not installed (run: make game-install)"; exit 1; }
+
 .PHONY: asset-doctor asset-generate asset-collect asset-verify asset-stage assets-check
-.PHONY: help install doctor lint test check build clean init game-validate game-test game-build game-package game-ci evidence-check framework-sync
+.PHONY: help install doctor lint test check build clean clean-all init framework-sync
+.PHONY: game-install game-dev game-playtest game-doctor game-validate game-test game-build game-package game-ci evidence-check
 
 help: ## Show the supported commands.
 	@"$(PYTHON)" tools/bootstrap.py help
@@ -39,12 +47,35 @@ build: check ## Build reproducible versioned template and plugin archives with c
 clean: ## Remove managed builds, distributions, and disposable project caches.
 	"$(PYTHON)" -B tools/bootstrap.py clean
 
+clean-all: ## Run clean, then remove .venv, node_modules and the engine cache. Restore: make install game-install.
+	"$(PYTHON)" -B tools/bootstrap.py clean-all
+
 init: ## Install a template into a new directory: make init DEST=/path/my-game.
+	$(call require,DEST,../my-game)
 	$(GAMES) init --dest "$(DEST)"
 
 framework-sync: ## Update this game's framework files from a template: make framework-sync SOURCE=../games [APPLY=1] [BASE=<commit>] [TAKE="path ..."]
-	@test -n "$(SOURCE)" || { echo "error: set SOURCE to the template checkout, e.g. make framework-sync SOURCE=../games"; exit 1; }
+	$(call require,SOURCE,../games)
 	"$(RUNTIME)" "$(SOURCE)/tools/games_cli.py" --root . framework-sync --source "$(SOURCE)" $(if $(BASE),--base-ref "$(BASE)",) $(foreach path,$(TAKE),--take "$(path)") $(if $(filter 1,$(APPLY)),--apply,)
+
+game-install: ## Install the game's locked npm packages (ThreeNative; needs Node 24).
+	$(require_npm)
+	npm ci --ignore-scripts --no-audit --no-fund
+
+game-dev: ## Play the game with live reload.
+	$(require_npm)
+	$(require_modules)
+	npm run dev
+
+game-playtest: ## Play build/web/game in a real browser and check it (needs a GPU and a display).
+	$(require_npm)
+	$(require_modules)
+	@test -f build/web/game/index.html || { echo "error: no web build (run: make game-build TARGET=web)"; exit 1; }
+	npm run playtest
+
+game-doctor: ## Check the installed engine and toolchain: make game-doctor TARGET=web.
+	$(call require,TARGET,web)
+	$(GAMES) doctor --game --target "$(TARGET)"
 
 game-validate: ## Validate the selected engine, target declarations, and real export profiles.
 	$(GAMES) validate --game
@@ -52,16 +83,19 @@ game-validate: ## Validate the selected engine, target declarations, and real ex
 game-test: ## Execute configured tests and smoke check; reject zero-test reports.
 	$(GAMES) game-test
 
-game-build: ## Build one unsigned candidate: make game-build TARGET=linux-x64.
+game-build: ## Build one unsigned candidate: make game-build TARGET=web.
+	$(call require,TARGET,web)
 	$(GAMES) game-build --target "$(TARGET)"
 
-game-package: ## Archive verified candidate and evidence with file modes: make game-package TARGET=linux-x64.
+game-package: ## Archive verified candidate and evidence with file modes: make game-package TARGET=web.
+	$(call require,TARGET,web)
 	$(GAMES) game-package --target "$(TARGET)"
 
 game-ci: ## Generate/check the single game workflow from committed configuration.
 	$(GAMES) game-ci
 
-evidence-check: ## Verify fresh test/build evidence: make evidence-check TARGET=linux-x64.
+evidence-check: ## Verify fresh test/build evidence: make evidence-check TARGET=web.
+	$(call require,TARGET,web)
 	$(GAMES) evidence-check --target "$(TARGET)"
 
 
@@ -69,20 +103,25 @@ asset-doctor: ## Inspect the optional pinned 3DCodeVerse environment; no generat
 	$(GAMES) asset-doctor
 
 asset-generate: ## Preview an approved request; execute only with EXECUTE=1 (never in CI).
+	$(call require,REQUEST,design/assets/requests/ASSET-001.yaml)
 	$(GAMES) asset-generate --request "$(REQUEST)" $(if $(filter 1,$(EXECUTE)),--execute,)
 
 asset-collect: ## Validate and collect explicit run outputs: REQUEST=... HANDOFF=...
+	$(call require,REQUEST,design/assets/requests/ASSET-001.yaml)
+	$(call require,HANDOFF,design/assets/handoffs/ASSET-001.yaml)
 	$(GAMES) asset-collect --request "$(REQUEST)" --handoff "$(HANDOFF)"
 
 asset-verify: ## Recheck a candidate's hashes and geometry budgets: CANDIDATE=...
+	$(call require,CANDIDATE,build/asset-candidates/<name>)
 	$(GAMES) asset-verify --candidate "$(CANDIDATE)"
 
 asset-stage: ## Stage reviewed GLB data without overwriting: CANDIDATE=... REVIEW=...
+	$(call require,CANDIDATE,build/asset-candidates/<name>)
+	$(call require,REVIEW,design/assets/reviews/ASSET-001.yaml)
 	$(GAMES) asset-stage --candidate "$(CANDIDATE)" --review "$(REVIEW)"
 
 assets-check: ## Verify all staged asset evidence offline; never invoke a model.
 	$(GAMES) assets-check
-
 
 # -----------------------------------------------------------------------------
 # GitHub — CLI auth, local repo init, gh repo create, push (override as needed)
@@ -105,8 +144,7 @@ git-check:
 github-check: git-check
 	@command -v gh >/dev/null 2>&1 || { echo "error: GitHub CLI (gh) is required — https://cli.github.com"; exit 1; }
 
-# Interactive: authenticate gh with GitHub (run once per machine)
-github-auth: github-check
+github-auth: github-check ## Log in to GitHub (once per machine).
 	gh auth login
 
 # Use the repository's git hooks (.githooks/) for every commit, from any tool.
@@ -114,7 +152,7 @@ git-hooks: git-check ## Enable the repository git hooks (Conventional Commits ch
 	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository (run: make git-init)"; exit 1; }
 	git config core.hooksPath .githooks
 
-git-init:
+git-init: git-check ## Create the local Git repository on branch main.
 	@if test -d .git; then \
 		echo "Git repository already initialized (.git exists)."; \
 	else \
@@ -151,7 +189,7 @@ github-initial-commit:
 	fi
 
 # Create private repo on GitHub and set origin (skips if origin already exists)
-github-repo-create: github-check
+github-repo-create: github-check ## Create the private GitHub repository and set origin.
 	@if git remote get-url origin >/dev/null 2>&1; then \
 		echo "Remote origin already exists:"; \
 		git remote -v; \
@@ -168,7 +206,7 @@ github-remote-ssh: github-check
 	git remote add origin "$(GIT_REMOTE_SSH)"
 	@echo "Added origin $(GIT_REMOTE_SSH) — run: git push -u origin main"
 
-github-verify:
+github-verify: git-check ## Show the remote and branches.
 	@echo "=== git remote -v ==="
 	@git remote -v
 	@echo ""
@@ -180,7 +218,7 @@ github-verify:
 # - Local commits ahead of origin/main: no-op; use github-push when ready.
 # - Remote commits ahead of local main: fast-forward only.
 # - Diverged history or a dirty worktree during an update: stop without changing files.
-github-pull: git-check
+github-pull: git-check ## Fast-forward main from GitHub; never overwrites local work.
 	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository"; exit 1; }
 	@git remote get-url origin >/dev/null 2>&1 || { echo "error: no origin remote (run: make github-repo-create or github-remote-ssh)"; exit 1; }
 	@BRANCH=$$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true); \
@@ -227,8 +265,10 @@ github-pull: git-check
 # a timestamp. Shortcut that commits everything with an explicit message, which
 # the commit-msg hook validates: make github-push GITHUB_COMMIT_MSG='fix: what changed'
 GITHUB_COMMIT_MSG ?=
+# Read from the environment below, so quotes in a message are never shell code.
+export GITHUB_COMMIT_MSG
 
-github-push: github-check
+github-push: git-check ## Push committed work on main to GitHub.
 	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository"; exit 1; }
 	@git remote get-url origin >/dev/null 2>&1 || { echo "error: no origin remote (run: make github-repo-create or github-remote-ssh)"; exit 1; }
 	@# Stop on a lock instead of deleting it: it may belong to a live git process.
@@ -243,8 +283,8 @@ github-push: github-check
 		exit 1; \
 	fi
 	@if [ -n "$$(git status --porcelain)" ]; then \
-		if [ -n "$(GITHUB_COMMIT_MSG)" ]; then \
-			git add -A && git commit -m "$(GITHUB_COMMIT_MSG)" || exit 1; \
+		if [ -n "$$GITHUB_COMMIT_MSG" ]; then \
+			git add -A && git commit -m "$$GITHUB_COMMIT_MSG" || exit 1; \
 		else \
 			echo "error: uncommitted changes. Commit them with a Conventional Commits message first,"; \
 			echo "       or run: make github-push GITHUB_COMMIT_MSG='fix: what changed'"; \
@@ -255,7 +295,7 @@ github-push: github-check
 	git push -u origin main
 
 # Full flow (sequential — safe with make -j): init → main → commit → gh create → verify
-github-bootstrap:
+github-bootstrap: ## Set up Git, create the GitHub repository and push, in one step.
 	@$(MAKE) github-check
 	@$(MAKE) git-init
 	@$(MAKE) git-main

@@ -61,6 +61,14 @@ Cleanup rejects managed output containing tracked files, symlinks, or nested
 repositories and stops when an output lock is held. It preserves source,
 virtual environments, engine caches, and retained production evidence.
 
+`make clean-all` runs `clean` first, then removes what the install commands created:
+`.venv/`, `node_modules/`, the `.threenative/` cache and leftover test folders in
+`.scratch/`. It keeps `project.local.yaml`, production records, your own `.scratch/`
+notes and ThreeNative's deploy records (`.threenative/share.json` and `store.json`).
+If one folder is a link, has tracked files or was not created by the install commands,
+it removes nothing. Restore with `make install game-install`. On Windows, deactivate
+`.venv` first.
+
 ## Configuring an actual game
 
 Place the supplied game requirements in `GAME_BRIEF.md` or `PROJECT_PLAN.md`, then
@@ -124,14 +132,13 @@ engine, targets, build profiles and test commands cannot be changed locally.
 
 ```bash
 make game-validate
-.venv/bin/python tools/games_cli.py doctor --game --target linux-x64
+make game-doctor TARGET=linux-x64
 make game-test
 make game-build TARGET=linux-x64
 make evidence-check TARGET=linux-x64
 make game-package TARGET=linux-x64
 ```
 
-Use `.venv/Scripts/python.exe` for the explicit doctor command on Windows.
 The game engine must be installed at the configured path or discoverable on
 `PATH`; `GODOT` can specify its executable. Every execution verifies the binary's
 reported version against the committed exact version. An unavailable or
