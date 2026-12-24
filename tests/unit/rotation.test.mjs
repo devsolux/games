@@ -12,5 +12,5 @@ test("rotation uses elapsed engine time", () => {
 test("stopped and reversed movement stay bounded", () => {
   assert.equal(advance(1, 0, 3), 1);
   assert.equal(advance(0, -1, 1), 2 * Math.PI - 1);
-  assert.ok(advance(6, 2, 1) < 2);
+  assert.ok(Math.abs(advance(6, 2, 1) - (8 - 2 * Math.PI)) < 1e-12);
 });
