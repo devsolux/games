@@ -17,8 +17,8 @@ provider's Python interpreter.
 **Implemented intake:** self-contained core static GLB meshes/scenes, retained
 editable code, render files, provenance and reports. Authoring previews support
 the documented tracks/languages, but articulated/graphics outputs cannot be
-collected through the static GLB gate. URDF, HTML/Three.js programs and GLSL are
-not silently converted into native game assets.
+collected through the static GLB gate. The provider's Three.js languages are not
+accepted: a request that names one is refused. URDF and GLSL are not silently converted into native game assets.
 
 **Verification level:** the runner and intake/staging pipeline have executable
 offline regression coverage with clearly labeled synthetic subprocess fixtures.
@@ -248,6 +248,7 @@ extra file, including an `.import` sidecar, fails the inventory.
 | Engine | Raw source-art destination | Still required |
 |---|---|---|
 | Godot | `assets/art/generated/*.glb` | Actual import, materials/scale/orientation and runtime observation |
+| ThreeNative | `assets/art/generated/*.glb` | Load with `ctx.assets.model`, then check materials, scale and orientation in a playtest |
 | Unity | `Assets/Art/Generated/*.glb` | Provision and verify the game's chosen importer; no importer is assumed installed |
 | Unreal | `art-source/generated/*.glb` | Import/convert in the actual editor into native Content assets; raw GLB is not `.uasset` |
 

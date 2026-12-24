@@ -462,7 +462,7 @@ class AssetTests(unittest.TestCase):
                 validate_local({"assets": setting})
 
     def test_invalid_request_fields_and_budgets_are_rejected(self):
-        variants = [{"id": "not-an-asset"}, {"track": "unknown"}, {"prompt": "--help"},
+        variants = [{"id": "not-an-asset"}, {"track": "unknown"}, {"track": "scene"}, {"language": "threejs"}, {"prompt": "--help"},
                     {"budgets": {**self.request["budgets"], "max_triangles": True}},
                     {"budgets": {**self.request["budgets"], "max_extent_m": [10**400, 1, 1]}},
                     {"destination": "../outside.glb"}, {"unknown": "ignored?"}]

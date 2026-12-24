@@ -27,12 +27,11 @@ from .process import run_command, utc_now
 
 TOOLS = Path(__file__).resolve().parents[1]
 TRACK_LANGUAGES = {
-    "static_object": ("blender", "cadquery", "threejs"),
+    "static_object": ("blender", "cadquery"),
     "articulated_object": ("urdf_blender",),
-    "scene": ("scene_threejs",),
     "graphics": ("glsl_shader", "opengl_python"),
 }
-SOURCE_SUFFIXES = {".py", ".js", ".mjs", ".ts", ".json", ".yaml", ".yml", ".toml",
+SOURCE_SUFFIXES = {".py", ".json", ".yaml", ".yml", ".toml",
                    ".md", ".txt", ".glsl", ".vert", ".frag", ".urdf", ".xml", ".obj", ".mtl"}
 MAX_BUNDLE_BYTES = 128 * 1024 * 1024
 # Desktop metadata Finder/Explorer write while a reviewer browses renders. Only
@@ -125,7 +124,7 @@ def _reference(root: Path, reference: dict, label: str) -> Path:
 def _destination(root: Path, data: dict, destination: str) -> Path:
     engine = get_path(data, "engine.name")
     prefixes = {"Godot": "assets/art/generated", "Unity": "Assets/Art/Generated",
-                "Unreal": "art-source/generated"}
+                "Unreal": "art-source/generated", "ThreeNative": "assets/art/generated"}
     if engine not in prefixes:
         raise ValueError("Select the approved engine before preparing a game asset request")
     path = safe_path(root, destination, prefix=prefixes[engine])
@@ -342,8 +341,8 @@ def collect(root: Path, request_path: str, handoff_path: str) -> Path:
     """Intake explicitly selected output files; never guess a run or execute source."""
     data = load_project(root)
     request = load_request(root, request_path, data)
-    if request["track"] not in ("static_object", "scene"):
-        raise ValueError("Only static-object/static-scene GLB intake is implemented; articulated/graphics outputs require their own verifier")
+    if request["track"] != "static_object":
+        raise ValueError("Only static-object GLB intake is implemented; articulated/graphics outputs require their own verifier")
     handoff_file = safe_path(root, handoff_path)
     if not handoff_file.is_file() or handoff_file.stat().st_size > 64*1024:
         raise ValueError("Missing or oversized asset handoff")
@@ -397,8 +396,7 @@ def collect(root: Path, request_path: str, handoff_path: str) -> Path:
         destination = f"source/{index:03d}-{path.name}"
         files[destination] = path
         source_names.append(destination)
-    code_suffixes = {".py"} if request["language"] in ("blender", "cadquery") else {".js", ".mjs", ".ts"}
-    if not any(Path(name).suffix in code_suffixes for name in source_names):
+    if not any(Path(name).suffix == ".py" for name in source_names):
         raise ValueError("The handoff must retain executable generation source for the selected language")
     render_names, render_hashes = [], set()
     for index, name in enumerate(_paths(handoff["renders"], "renders", minimum=2, maximum=8)):
@@ -545,8 +543,7 @@ def verify_bundle(root: Path, bundle: Path) -> dict:
             or generation.get("execution", {}).get("exit_code") != 0
             or generation.get("execution", {}).get("log_sha256") != sha256(safe_path(bundle, "generation.log"))):
         raise ValueError("Retained generation execution/provenance binding is invalid")
-    code_suffixes = {".py"} if request["language"] in ("blender", "cadquery") else {".js", ".mjs", ".ts"}
-    if not any(Path(name).suffix in code_suffixes for name in evidence["sources"]):
+    if not any(Path(name).suffix == ".py" for name in evidence["sources"]):
         raise ValueError("Editable generation source is missing")
     render_hashes = set()
     for name in evidence["renders"]:
